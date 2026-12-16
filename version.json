@@ -1,6 +1,6 @@
 {
   "app": "Route-Point",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "date": "2026-12-16",
-  "notes": "• 🗺️ Naprawiona pusta mapa po wgraniu pliku .json: automatyczne czyszczenie nieaktualnego profilu (np. po trybie Demo), przez który filtr ukrywał wszystkie punkty z nowej bazy.\n• 📍 Naprawiony błąd pustych współrzędnych (null -> 0,0) przy Centrali HQ i punktach startowych + jawna inicjalizacja warstwy Canvas i dopasowanie mapy po imporcie."
+  "notes": "• 🫧 Pełny motyw iOS 18 Liquid Glass: uniwersalny iOS Select Sheet dla wszystkich list wyboru, szklane okna dialogowe, symetryczna karta punktu na mapie z czystym × i gładka pigułka wyszukiwarki.\n• 📱 Nowa nawigacja: 2 pigułki na dole (Plan | Trasy) + osobna karta Dane i Ustawienia wysuwana z góry spod koła zębatego ⚙️.\n• 🗺️ Plan krok po kroku (1 → 2 → 3): 💡 Proponowane punkty po drodze (korytarz trasy), 🌦️ pogoda live (Open-Meteo z korektą ETA) oraz niezawodne klikanie kropek po przefiltrowaniu na 1 opiekuna.\n• 🏨 Szybkie propozycje hoteli z własnym suwakiem progu km (80–350 km, domyślnie 200 km): automatyczny alert noclegu, lista 3–5 prawdziwych hoteli z okolicy (zjazd z trasy, telefon, wybór 1 kliknięciem) oraz ⭐ Moje sprawdzone hotele."
 }

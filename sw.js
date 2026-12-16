@@ -1,4 +1,4 @@
-const CACHE_NAME = 'route-point-pwa-v1.0.2';
+const CACHE_NAME = 'route-point-pwa-v1.1.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,11 +41,14 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never intercept live routing/geocoding/external JSON sync or map tiles
+  // Never intercept live routing, geocoding, weather, hotels, or map tiles
   if (
     url.hostname.includes('osrm.org') ||
     url.hostname.includes('photon.komoot.io') ||
     url.hostname.includes('nominatim.openstreetmap.org') ||
+    url.hostname.includes('open-meteo.com') ||
+    url.hostname.includes('overpass-api.de') ||
+    url.hostname.includes('overpass.kumi.systems') ||
     url.hostname.includes('basemaps.cartocdn.com') ||
     url.hostname.includes('tile.openstreetmap.org') ||
     url.hostname.includes('arcgisonline.com')
