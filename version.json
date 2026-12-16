@@ -1,6 +1,6 @@
 {
   "app": "Route-Point",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "date": "2026-12-16",
-  "notes": "• 📝 Nowa pigułka Feedback (zamiast Trasy): historia i notatki z wizyt per punkt z oceną 🟢 Pozytywna / 🟡 Neutralna / 🔴 Negatywna, dodawanie po numerze punktu, z karty na mapie i z przystanku na trasie, zapis trwały w IndexedDB.\n• 📊 Eksport Feedbacku do CSV (Excel — UTF-8 BOM, polskie znaki) oraz przełącznik 🎨 kolorowania kropek na mapie według ostatniej oceny.\n• 🗺️ Silnik Plan 1:1 jak w TerenOptima: bezpośrednie wpisywanie pojedynczych i wielu numerów punktów naraz (np. 2172, 1054), wybór źródła startu, pogoda live (Open-Meteo), model korków szczytu, propozycje po drodze i suwak progu hotelu (80–350 km).\n• ✨ Smukła, jednoliniowa pigułka trybu zaznaczania w stylu iOS 18 Liquid Glass."
+  "notes": "• ✨ Monochromatyczne ikony wektorowe (SF Symbols) w górnym pasku, dolnych pigułkach (Plan | Feedback) i głównych akcjach — koniec z pstrokatymi emoji.\n• 🔎 Rozwijana lupka wyszukiwania: domyślnie kompaktowa szklana ikona, rozwijana płynnie w pełny pasek po kliknięciu.\n• 🧹 Czystsza mapa: usunięty pływający przycisk „Zaznaczaj” z mapy (zostaje w Plan → Krok 2) oraz usunięty zdublowany przycisk motywu z górnego paska (zostaje w Ustawieniach ⚙️).\n• 🎨 Subtelniejszy styl ocen Feedback: stonowane, pastelowe kropki statusu z miękką poświatą zamiast krzykliwych emoji — spójne z motywem iOS 18 Liquid Glass."
 }

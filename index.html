@@ -31,12 +31,12 @@
       --primary: #c94a61;
       --primary-soft: rgba(201, 74, 97, 0.13);
       --ruby-grad: linear-gradient(180deg, #e0657c 0%, #c94a61 55%, #b1384f 100%);
-      --success: #16a34a;
-      --success-soft: rgba(22, 163, 74, 0.14);
-      --warn: #d97706;
-      --warn-soft: rgba(245, 158, 11, 0.17);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.13);
+      --success: #2e9e5b;
+      --success-soft: rgba(46, 158, 91, 0.13);
+      --warn: #c78f20;
+      --warn-soft: rgba(212, 155, 39, 0.15);
+      --danger: #cf4a54;
+      --danger-soft: rgba(207, 74, 84, 0.13);
       --blue: #007aff;
       --blue-soft: rgba(0, 122, 255, 0.13);
       --shadow-pill: 0 10px 28px rgba(18, 22, 30, 0.13), 0 2px 6px rgba(18, 22, 30, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
@@ -140,28 +140,59 @@
       background: var(--primary-soft); padding: 2px 7px; border-radius: 999px;
     }
 
-    /* Seamless Glass Search Pill */
-    .search-wrap { position: relative; flex: 1 1 260px; max-width: 420px; min-width: 0; }
+    /* Expandable iOS 18 Liquid Glass Search Orb -> Pill */
+    .search-wrap {
+      position: relative;
+      margin-left: auto;
+      width: 46px;
+      flex: 0 0 46px;
+      min-width: 46px;
+      transition: flex 0.26s var(--ease-spring), width 0.26s var(--ease-spring), max-width 0.26s var(--ease-spring);
+    }
+    .search-wrap.expanded {
+      flex: 1 1 260px;
+      width: auto;
+      max-width: 420px;
+      min-width: 0;
+    }
     .search-pill {
       height: 46px; width: 100%; border-radius: 999px;
       background: var(--glass-bg);
       backdrop-filter: blur(26px) saturate(200%); -webkit-backdrop-filter: blur(26px) saturate(200%);
       border: 1px solid var(--glass-border); box-shadow: var(--shadow-pill);
-      display: flex; align-items: center; gap: 7px; padding: 0 11px 0 14px;
+      display: flex; align-items: center; justify-content: center; gap: 0; padding: 0;
+      cursor: pointer;
+      transition: padding 0.22s var(--ease-spring), gap 0.22s ease;
     }
+    .search-wrap.expanded .search-pill {
+      justify-content: flex-start;
+      gap: 7px;
+      padding: 0 9px 0 8px;
+      cursor: text;
+    }
+    .search-orb-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: none;
+      background: transparent; color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; padding: 0; transition: color 0.14s ease, transform 0.12s ease;
+    }
+    .search-orb-btn:active { transform: scale(0.91); }
+    .search-wrap.expanded .search-orb-btn { color: var(--primary); width: 30px; height: 30px; }
     .search-pill input.search-field {
+      display: none;
       flex: 1; min-width: 0; width: auto !important;
       border: none !important; outline: none !important; background: transparent !important;
       box-shadow: none !important; padding: 0 !important; border-radius: 0 !important;
       color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500;
     }
+    .search-wrap.expanded .search-pill input.search-field { display: block; }
     .search-pill input.search-field::placeholder { color: var(--text-muted); }
     .search-clear {
-      display: none; width: 24px; height: 24px; border-radius: 50%;
+      display: none; width: 26px; height: 26px; border-radius: 50%;
       border: none; background: var(--input-well); color: var(--text-muted);
-      font-size: 15px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 16px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .search-clear.visible { display: inline-flex; }
+    .search-wrap.expanded .search-clear { display: inline-flex; }
     .search-results {
       display: none; position: absolute; top: 54px; left: 0; right: 0;
       max-height: 360px; overflow-y: auto;
@@ -182,7 +213,7 @@
 
     /* Top Right Actions Pill */
     .top-actions-pill {
-      margin-left: auto; height: 46px; padding: 0 5px; border-radius: 999px;
+      height: 46px; padding: 0 5px; border-radius: 999px;
       background: var(--glass-bg);
       backdrop-filter: blur(26px) saturate(200%); -webkit-backdrop-filter: blur(26px) saturate(200%);
       border: 1px solid var(--glass-border); box-shadow: var(--shadow-pill);
@@ -587,10 +618,28 @@
       font-size: 11.5px; font-weight: 800; transition: all 0.15s var(--ease-spring);
     }
     .sent-btn:active { transform: scale(0.95); }
-    .sent-btn .sent-ico { font-size: 20px; line-height: 1; }
-    .sent-btn.active-pos { background: var(--success-soft); border-color: var(--success); color: var(--success); box-shadow: 0 4px 12px rgba(22, 163, 74, 0.18); }
-    .sent-btn.active-neu { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18); }
-    .sent-btn.active-neg { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.18); }
+    /* Subtle Muted Pastel Feedback Status Dots & Monochrome UI Icons */
+    .ui-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .fb-dot {
+      display: inline-block;
+      width: 7.5px; height: 7.5px; border-radius: 50%;
+      flex-shrink: 0; vertical-align: middle;
+    }
+    .fb-dot.pos { background: #2e9e5b; box-shadow: 0 0 0 2.5px rgba(46, 158, 91, 0.22); }
+    .fb-dot.neu { background: #d49b27; box-shadow: 0 0 0 2.5px rgba(212, 155, 39, 0.24); }
+    .fb-dot.neg { background: #cf4a54; box-shadow: 0 0 0 2.5px rgba(207, 74, 84, 0.22); }
+    .fb-dot-lg { width: 11px; height: 11px; }
+    .fb-dot-lg.pos { box-shadow: 0 0 0 4px rgba(46, 158, 91, 0.20); }
+    .fb-dot-lg.neu { box-shadow: 0 0 0 4px rgba(212, 155, 39, 0.22); }
+    .fb-dot-lg.neg { box-shadow: 0 0 0 4px rgba(207, 74, 84, 0.20); }
+    .fb-swatch-trio { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; }
+    .chip { display: inline-flex; align-items: center; gap: 6px; }
+    .chip.active .fb-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45); }
+
+    .sent-btn { gap: 7px; padding: 11px 6px; }
+    .sent-btn.active-pos { background: var(--success-soft); border-color: rgba(46, 158, 91, 0.55); color: var(--success); box-shadow: 0 4px 12px rgba(46, 158, 91, 0.14); }
+    .sent-btn.active-neu { background: var(--warn-soft); border-color: rgba(212, 155, 39, 0.55); color: var(--warn); box-shadow: 0 4px 12px rgba(212, 155, 39, 0.14); }
+    .sent-btn.active-neg { background: var(--danger-soft); border-color: rgba(207, 74, 84, 0.55); color: var(--danger); box-shadow: 0 4px 12px rgba(207, 74, 84, 0.14); }
 
     .fb-note-card {
       background: var(--glass-solid);
@@ -737,8 +786,8 @@
     @media (max-width: 900px) {
       .brand-name, .brand-ver { display: none; }
       .brand-pill { padding: 0 7px; }
-      .search-wrap { flex: 1 1 0% !important; min-width: 0 !important; max-width: none !important; }
-      .search-pill { padding: 0 9px 0 12px; }
+      .search-wrap.expanded { flex: 1 1 0% !important; min-width: 0 !important; max-width: none !important; }
+      .search-wrap.expanded .search-pill { padding: 0 8px 0 8px; }
       #btnToggleSidebar { display: none; }
       .desktop-tabs { display: none; }
       .mobile-dock { display: inline-flex; }
@@ -782,22 +831,34 @@
         </svg>
       </span>
       <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.2</span>
+      <span class="brand-ver">v1.2.1</span>
     </div>
 
-    <div class="search-wrap">
-      <div class="search-pill">
-        <span aria-hidden="true" style="font-size:14px;opacity:0.65;">🔎</span>
+    <div class="search-wrap" id="searchWrap">
+      <div class="search-pill" id="searchPill">
+        <button type="button" class="search-orb-btn" id="btnOpenSearch" title="Szukaj punktu, miasta lub sektora" aria-label="Szukaj">
+          <svg class="ui-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+        </button>
         <input type="text" class="search-field" id="searchInput" placeholder="Wpisz numer, miasto, ulicę lub sektor..." autocomplete="off" />
-        <button type="button" class="search-clear" id="btnClearSearch" aria-label="Wyczyść">×</button>
+        <button type="button" class="search-clear" id="btnClearSearch" aria-label="Zamknij wyszukiwanie">×</button>
       </div>
       <div class="search-results" id="searchResults"></div>
     </div>
 
     <div class="top-actions-pill">
-      <button type="button" class="icon-btn" id="btnToggleSidebar" title="Zwiń / rozwiń panel boczny">◧</button>
-      <button type="button" class="icon-btn" id="btnTheme" title="Tryb jasny / ciemny">🌙</button>
-      <button type="button" class="icon-btn" id="btnSettingsGear" title="Dane, baza .json, eksport CSV i ustawienia">⚙️</button>
+      <button type="button" class="icon-btn" id="btnToggleSidebar" title="Zwiń / rozwiń panel boczny" aria-label="Panel boczny">
+        <svg class="ui-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="btnSettingsGear" title="Dane, baza .json, eksport CSV i ustawienia" aria-label="Ustawienia">
+        <svg class="ui-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -810,16 +871,16 @@
 
   <!-- Feedback Color Map Legend Pill -->
   <div class="fb-legend-pill" id="fbLegendPill">
-    <span>🟢 Poz.</span>
-    <span>🟡 Neutr.</span>
-    <span>🔴 Neg.</span>
+    <span class="row-flex" style="gap:5px;"><span class="fb-dot pos"></span>Poz.</span>
+    <span class="row-flex" style="gap:5px;"><span class="fb-dot neu"></span>Neutr.</span>
+    <span class="row-flex" style="gap:5px;"><span class="fb-dot neg"></span>Neg.</span>
   </div>
 
   <!-- Separate Top-Down Settings & Data Card (opens from Gear Icon) -->
   <div class="settings-backdrop" id="settingsBackdrop"></div>
   <section class="settings-drop-card" id="settingsDropCard" aria-label="Dane i ustawienia">
     <div class="settings-drop-head">
-      <div class="settings-drop-title">⚙️ Dane i ustawienia <span class="badge badge-ok" id="dataStatusBadge">Brak bazy</span></div>
+      <div class="settings-drop-title"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg> Dane i ustawienia <span class="badge badge-ok" id="dataStatusBadge">Brak bazy</span></div>
       <button type="button" class="circle-close-btn" id="btnCloseSettings" aria-label="Zamknij">×</button>
     </div>
     <div class="settings-drop-body">
@@ -850,14 +911,14 @@
 
       <div class="card">
         <div class="step-head" style="margin-bottom:6px;">
-          <div class="step-title">📝 Feedback i oceny na mapie</div>
+          <div class="step-title"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg><span>Feedback i oceny na mapie</span></div>
           <span class="badge badge-ruby" id="settingsFbCnt">0 notatek</span>
         </div>
         <label class="check-row" style="padding:4px 0 8px;">
-          <span>🎨 Koloruj punkty na mapie oceną (🟢/🟡/🔴)</span>
+          <span>Koloruj punkty na mapie oceną <span class="fb-swatch-trio"><span class="fb-dot pos"></span><span class="fb-dot neu"></span><span class="fb-dot neg"></span></span></span>
           <input type="checkbox" id="chkColorByFeedbackSettings" />
         </label>
-        <button type="button" class="btn btn-ok btn-block" id="btnExportCsvSettings">📊 Eksportuj Feedback do CSV (Excel)</button>
+        <button type="button" class="btn btn-ok btn-block" id="btnExportCsvSettings"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Eksportuj Feedback do CSV (Excel)</span></button>
       </div>
 
       <div class="card">
@@ -885,7 +946,7 @@
           <input type="checkbox" id="chkShowPlanned" checked />
         </label>
         <label class="check-row">
-          <span>🌙 Tryb ciemny (iOS Liquid Glass)</span>
+          <span>Tryb ciemny (iOS Liquid Glass)</span>
           <input type="checkbox" id="chkDarkTheme" />
         </label>
         <details style="margin-top:6px;">
@@ -896,7 +957,7 @@
 
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div>
-          <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.2.0</div>
+          <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.2.1</div>
           <div class="muted">Offline-first • Dane i Feedback lokalnie</div>
         </div>
         <button type="button" class="btn btn-xs" id="btnCheckUpdate">🔄 Sprawdź</button>
@@ -906,9 +967,6 @@
 
   <!-- Floating Map Orbs -->
   <div class="map-orbs">
-    <button type="button" class="orb-btn" id="btnPickMode" title="Szybkie dodawanie punktów kliknięciem na mapie">
-      <span>👆</span><span>Zaznaczaj</span>
-    </button>
     <button type="button" class="orb-btn round" id="btnFitRoute" title="Dopasuj mapę do trasy lub aktywnego terenu">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
@@ -929,15 +987,15 @@
     <div class="sheet-drag-head" id="sheetDragHead">
       <div class="sheet-grab"></div>
       <div class="sheet-head-row">
-        <div class="sheet-head-title" id="sheetHeadTitle">🗺️ Plan trasy</div>
+        <div class="sheet-head-title" id="sheetHeadTitle">Plan trasy</div>
         <button type="button" class="circle-close-btn" id="btnCloseMobileSheet" aria-label="Zwiń na mapę">×</button>
       </div>
     </div>
 
     <div class="desktop-tabs">
       <div class="seg-bar-2" id="desktopTabBar">
-        <button type="button" class="seg-btn active" data-tab="plan">🗺️ Plan <span class="badge badge-ruby" id="deskPlanCnt">0</span></button>
-        <button type="button" class="seg-btn" data-tab="feedback">📝 Feedback <span class="badge" id="deskFbCnt">0</span></button>
+        <button type="button" class="seg-btn active" data-tab="plan"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><path d="M8.5 16.5C10.5 13 13.5 13 15.5 9.5"/><path d="M18 3.5a3.5 3.5 0 0 0-3.5 3.5c0 2.4 3.5 5.5 3.5 5.5s3.5-3.1 3.5-5.5A3.5 3.5 0 0 0 18 3.5z"/></svg><span>Plan</span><span class="badge badge-ruby" id="deskPlanCnt">0</span></button>
+        <button type="button" class="seg-btn" data-tab="feedback"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg><span>Feedback</span><span class="badge" id="deskFbCnt">0</span></button>
       </div>
     </div>
 
@@ -1060,7 +1118,7 @@
               <button type="button" class="btn btn-xs btn-danger" id="btnClearRoute">🧹 Wyczyść</button>
             </div>
             <div class="grid-2" style="margin-bottom:8px;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnStepPickMap">📍 Klikaj na mapie</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnStepPickMap"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Klikaj na mapie</span></button>
               <button type="button" class="btn btn-sm" id="btnAddNearest4">+ 4 najbliższe</button>
             </div>
             <label class="flbl" for="inpStepAddNumber">Wpisz numer (lub kilka po przecinku / spacji) albo miasto:</label>
@@ -1138,8 +1196,8 @@
       <section class="tab-pane" id="pane-feedback">
         <div class="card">
           <div class="step-head" style="margin-bottom:6px;">
-            <div class="step-title">📝 Feedback i historia punktów</div>
-            <button type="button" class="btn btn-xs btn-ok" id="btnExportCsvTab">📊 CSV</button>
+            <div class="step-title"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg><span>Feedback i historia punktów</span></div>
+            <button type="button" class="btn btn-xs btn-ok" id="btnExportCsvTab"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>CSV</span></button>
           </div>
           <label class="flbl" for="inpFbSearch">Wpisz numer punktu lub miasto, aby dodać notatkę albo sprawdzić historię:</label>
           <div class="row-flex" style="margin-bottom:5px;">
@@ -1149,7 +1207,7 @@
           <div class="inline-dd" id="fbSearchDd"></div>
 
           <label class="check-row" style="padding:7px 0 0;margin-top:4px;border-top:0.5px solid var(--hairline);">
-            <span>🎨 Koloruj kropki na mapie oceną (🟢/🟡/🔴)</span>
+            <span>Koloruj kropki na mapie oceną <span class="fb-swatch-trio"><span class="fb-dot pos"></span><span class="fb-dot neu"></span><span class="fb-dot neg"></span></span></span>
             <input type="checkbox" id="chkColorByFeedbackTab" />
           </label>
         </div>
@@ -1163,8 +1221,8 @@
           <div class="muted" id="fbSelMeta" style="margin-bottom:8px;"></div>
           <div class="row-flex" style="margin-bottom:9px;flex-wrap:wrap;" id="fbSelBadges"></div>
           <div class="grid-2">
-            <button type="button" class="btn btn-sm btn-primary" id="btnFbAddForSelected">📝 Dodaj notatkę</button>
-            <button type="button" class="btn btn-sm" id="btnFbZoomSelected">🎯 Pokaż na mapie</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnFbAddForSelected"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg><span>Dodaj notatkę</span></button>
+            <button type="button" class="btn btn-sm" id="btnFbZoomSelected"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Pokaż na mapie</span></button>
           </div>
         </div>
 
@@ -1172,9 +1230,9 @@
         <div class="card">
           <div class="chips" id="fbFilterChips" style="margin-bottom:9px;">
             <button type="button" class="chip active" data-fb-filter="all">Wszystkie (0)</button>
-            <button type="button" class="chip" data-fb-filter="pos">🟢 Pozytywne (0)</button>
-            <button type="button" class="chip" data-fb-filter="neu">🟡 Neutralne (0)</button>
-            <button type="button" class="chip" data-fb-filter="neg">🔴 Negatywne (0)</button>
+            <button type="button" class="chip" data-fb-filter="pos"><span class="fb-dot pos"></span>Pozytywne (0)</button>
+            <button type="button" class="chip" data-fb-filter="neu"><span class="fb-dot neu"></span>Neutralne (0)</button>
+            <button type="button" class="chip" data-fb-filter="neg"><span class="fb-dot neg"></span>Negatywne (0)</button>
           </div>
           <div id="fbHistoryList"></div>
         </div>
@@ -1185,11 +1243,11 @@
   <!-- Mobile Bottom 2-Pill Dock: Plan | Feedback -->
   <nav class="mobile-dock" id="mobileDock" aria-label="Nawigacja dolna">
     <button type="button" class="dock-pill-btn" id="dockPlanBtn" data-dock-tab="plan">
-      <span>🗺️ Plan</span>
+      <svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><path d="M8.5 16.5C10.5 13 13.5 13 15.5 9.5"/><path d="M18 3.5a3.5 3.5 0 0 0-3.5 3.5c0 2.4 3.5 5.5 3.5 5.5s3.5-3.1 3.5-5.5A3.5 3.5 0 0 0 18 3.5z"/></svg><span>Plan</span>
       <span class="dock-cnt" id="dockPlanCnt">0</span>
     </button>
     <button type="button" class="dock-pill-btn" id="dockFbBtn" data-dock-tab="feedback">
-      <span>📝 Feedback</span>
+      <svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg><span>Feedback</span>
       <span class="dock-cnt" id="dockFbCnt">0</span>
     </button>
   </nav>
@@ -1215,7 +1273,7 @@
   <div class="ios-modal-backdrop center-modal" id="modalFeedbackNote">
     <div class="ios-dialog-card">
       <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
-        <div style="font-weight:800;font-size:15px;" id="fbModalTitle">📝 Dodaj notatkę</div>
+        <div style="font-weight:800;font-size:15px;" id="fbModalTitle">Dodaj notatkę</div>
         <button type="button" class="circle-close-btn" id="fbModalClose" aria-label="Zamknij">×</button>
       </div>
       <div class="muted" id="fbModalStoreLbl" style="font-weight:700;color:var(--text);margin-bottom:2px;"></div>
@@ -1224,13 +1282,13 @@
       <label class="flbl">Ocena wizyty / sytuacji:</label>
       <div class="sentiment-grid" id="fbSentimentGrid">
         <button type="button" class="sent-btn active-pos" data-sent="pos">
-          <span class="sent-ico">🟢</span><span>Pozytywna</span>
+          <span class="fb-dot fb-dot-lg pos"></span><span>Pozytywna</span>
         </button>
         <button type="button" class="sent-btn" data-sent="neu">
-          <span class="sent-ico">🟡</span><span>Neutralna</span>
+          <span class="fb-dot fb-dot-lg neu"></span><span>Neutralna</span>
         </button>
         <button type="button" class="sent-btn" data-sent="neg">
-          <span class="sent-ico">🔴</span><span>Negatywna</span>
+          <span class="fb-dot fb-dot-lg neg"></span><span>Negatywna</span>
         </button>
       </div>
 
@@ -1239,7 +1297,7 @@
 
       <div class="grid-2">
         <button type="button" class="btn" id="fbModalCancel">Anuluj</button>
-        <button type="button" class="btn btn-primary" id="fbModalSave">💾 Zapisz notatkę</button>
+        <button type="button" class="btn btn-primary" id="fbModalSave">Zapisz notatkę</button>
       </div>
     </div>
   </div>
@@ -1263,13 +1321,16 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.2.0';
+      var APP_VERSION = '1.2.1';
       var DAY_COLORS = ['#c94a61', '#007aff', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
       var FB_META = {
-        pos: { icon: '🟢', label: 'Pozytywna', color: '#16a34a', badge: 'badge-ok' },
-        neu: { icon: '🟡', label: 'Neutralna', color: '#eab308', badge: 'badge-warn' },
-        neg: { icon: '🔴', label: 'Negatywna', color: '#dc2626', badge: 'badge-bad' }
+        pos: { dot: '<span class="fb-dot pos"></span>', label: 'Pozytywna', color: '#2e9e5b', badge: 'badge-ok' },
+        neu: { dot: '<span class="fb-dot neu"></span>', label: 'Neutralna', color: '#d49b27', badge: 'badge-warn' },
+        neg: { dot: '<span class="fb-dot neg"></span>', label: 'Negatywna', color: '#cf4a54', badge: 'badge-bad' }
       };
+      var SVG_NOTE_SM = '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>';
+      var SVG_PLAN_HEAD = '<svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><path d="M8.5 16.5C10.5 13 13.5 13 15.5 9.5"/><path d="M18 3.5a3.5 3.5 0 0 0-3.5 3.5c0 2.4 3.5 5.5 3.5 5.5s3.5-3.1 3.5-5.5A3.5 3.5 0 0 0 18 3.5z"/></svg>';
+      var SVG_FB_HEAD = '<svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg>';
 
       var DEFAULT_VOCAB = {
         unitSingular: 'Punkt',
@@ -1695,7 +1756,7 @@
           editNoteId: existing ? existing.id : '',
           sentiment: existing ? (existing.sentiment || 'pos') : 'pos'
         };
-        document.getElementById('fbModalTitle').textContent = existing ? '✏️ Edytuj notatkę' : '📝 Dodaj notatkę';
+        document.getElementById('fbModalTitle').textContent = existing ? 'Edytuj notatkę' : 'Dodaj notatkę';
         document.getElementById('fbModalStoreLbl').textContent = st.id + (st.city ? (' — ' + st.city) : '');
         document.getElementById('fbModalStoreAddr').textContent = st.address || '';
         document.getElementById('fbModalText').value = existing ? (existing.text || '') : '';
@@ -1743,7 +1804,7 @@
             createdAt: nowIso,
             updatedAt: nowIso
           });
-          showToast('Zapisano notatkę (' + FB_META[fbModalCtx.sentiment].icon + ' ' + FB_META[fbModalCtx.sentiment].label + ').', 'success');
+          showToast('Zapisano notatkę (' + FB_META[fbModalCtx.sentiment].label + ').', 'success');
         }
         state.fbSelectedStoreId = fbModalCtx.storeId;
         closeFeedbackModal();
@@ -1922,6 +1983,7 @@
             if (activeSelectEl) closeIosSelectSheet();
             closeSettingsDrop();
             closeFeedbackModal();
+            collapseTopSearch();
           }
         });
       }
@@ -2865,7 +2927,7 @@
         var v = getV();
         var fbSt = getStoreFeedbackStats(s.id);
         var fbBadge = fbSt.latest
-          ? '<span class="badge ' + FB_META[fbSt.latest.sentiment].badge + '">' + FB_META[fbSt.latest.sentiment].icon + ' ' + fbSt.count + (fbSt.count === 1 ? ' notatka' : ' not.') + '</span>'
+          ? '<span class="badge ' + FB_META[fbSt.latest.sentiment].badge + '" style="gap:5px;">' + FB_META[fbSt.latest.sentiment].dot + '<span>' + fbSt.count + (fbSt.count === 1 ? ' notatka' : ' not.') + '</span></span>'
           : '';
         var gUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
         var wUrl = 'https://waze.com/ul?ll=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5) + '&navigate=yes';
@@ -2890,7 +2952,7 @@
             '</div>' +
             '<div class="grid-2">' +
               '<button type="button" class="btn btn-sm ' + (inRoute ? 'btn-danger' : 'btn-primary') + '" id="popToggleStop">' + (inRoute ? '✕ Z trasy' : '➕ Do trasy') + '</button>' +
-              '<button type="button" class="btn btn-sm" id="popFeedbackBtn">📝 Notatka' + (fbSt.count > 0 ? (' (' + fbSt.count + ')') : '') + '</button>' +
+              '<button type="button" class="btn btn-sm" id="popFeedbackBtn">' + SVG_NOTE_SM + '<span>Notatka' + (fbSt.count > 0 ? (' (' + fbSt.count + ')') : '') + '</span></button>' +
             '</div>' +
             '<div class="ios-pop-nav-grid">' +
               '<a class="btn btn-sm btn-blue" href="' + gUrl + '" target="_blank" rel="noopener">🧭 Google Maps</a>' +
@@ -3167,7 +3229,7 @@
             for (var dc = 1; dc <= Math.min(6, totalDaysCount + 1); dc++) dayOpts += '<option value="' + dc + '"' + (dc === d.dayNum ? ' selected' : '') + '>D' + dc + '</option>';
             var visitOpts = [15, 30, 45, 60, 75, 90, 120].map(function (vm) { return '<option value="' + vm + '"' + (vm === it.visitMin ? ' selected' : '') + '>' + vm + 'm</option>'; }).join('');
             var fbBtnCls = fbSt.latest ? (fbSt.latest.sentiment === 'pos' ? 'btn-ok' : (fbSt.latest.sentiment === 'neg' ? 'btn-danger' : 'btn-warn')) : '';
-            var fbBtnTxt = fbSt.latest ? (FB_META[fbSt.latest.sentiment].icon + ' ' + fbSt.count) : '📝';
+            var fbBtnTxt = fbSt.latest ? (FB_META[fbSt.latest.sentiment].dot + ' ' + fbSt.count) : SVG_NOTE_SM;
 
             html += '<div class="tl-row' + (it.ref.visited ? ' stop-row-visited' : '') + '">' +
               '<div class="stop-top">' +
@@ -3288,9 +3350,9 @@
           document.getElementById('fbSelTitle').textContent = selStore.id + ' — ' + (selStore.city || '');
           document.getElementById('fbSelMeta').textContent = (selStore.address || '—') + (selStore.kr ? (' • ' + v.l1Short + ': ' + selStore.kr) : '') + (selStore.rpoName ? (' • ' + v.l3Short + ': ' + selStore.rpoName) : '');
           document.getElementById('fbSelBadges').innerHTML =
-            '<span class="badge badge-ok">🟢 ' + stStats.pos + '</span>' +
-            '<span class="badge badge-warn">🟡 ' + stStats.neu + '</span>' +
-            '<span class="badge badge-bad">🔴 ' + stStats.neg + '</span>';
+            '<span class="badge badge-ok" style="gap:5px;"><span class="fb-dot pos"></span>' + stStats.pos + '</span>' +
+            '<span class="badge badge-warn" style="gap:5px;"><span class="fb-dot neu"></span>' + stStats.neu + '</span>' +
+            '<span class="badge badge-bad" style="gap:5px;"><span class="fb-dot neg"></span>' + stStats.neg + '</span>';
         } else {
           selCard.style.display = 'none';
         }
@@ -3303,9 +3365,9 @@
           var f = c.getAttribute('data-fb-filter');
           c.classList.toggle('active', f === (state.fbFilter || 'all'));
           if (f === 'all') c.textContent = 'Wszystkie (' + baseList.length + ')';
-          else if (f === 'pos') c.textContent = '🟢 Pozytywne (' + bPos + ')';
-          else if (f === 'neu') c.textContent = '🟡 Neutralne (' + bNeu + ')';
-          else if (f === 'neg') c.textContent = '🔴 Negatywne (' + bNeg + ')';
+          else if (f === 'pos') c.innerHTML = '<span class="fb-dot pos"></span>Pozytywne (' + bPos + ')';
+          else if (f === 'neu') c.innerHTML = '<span class="fb-dot neu"></span>Neutralne (' + bNeu + ')';
+          else if (f === 'neg') c.innerHTML = '<span class="fb-dot neg"></span>Negatywne (' + bNeg + ')';
         });
 
         var filtered = baseList.filter(function (n) { return state.fbFilter === 'all' || n.sentiment === state.fbFilter; });
@@ -3324,7 +3386,7 @@
           return '<div class="fb-note-card ' + esc(n.sentiment || 'neu') + '">' +
             '<div class="fb-note-head">' +
               '<span class="fb-note-store" data-fb-open-store="' + esc(n.storeId) + '">' + esc(n.storeId) + (cityLbl ? (' — ' + esc(cityLbl)) : '') + '</span>' +
-              '<span class="badge ' + m.badge + '">' + m.icon + ' ' + m.label + '</span>' +
+              '<span class="badge ' + m.badge + '" style="gap:5px;">' + m.dot + '<span>' + m.label + '</span></span>' +
             '</div>' +
             '<div class="fb-note-text">' + esc(n.text) + '</div>' +
             '<div class="fb-note-foot">' +
@@ -3507,9 +3569,9 @@
         document.querySelectorAll('#mobileDock .dock-pill-btn').forEach(function (b) { b.classList.toggle('active', isOpen && b.getAttribute('data-dock-tab') === activeTabName); });
         var titleEl = document.getElementById('sheetHeadTitle');
         if (titleEl) {
-          titleEl.textContent = activeTabName === 'feedback'
-            ? ('📝 Feedback (' + state.feedbackNotes.length + ')')
-            : ('🗺️ Plan trasy (' + state.stops.length + ' ' + getV().unitShort + ')');
+          titleEl.innerHTML = activeTabName === 'feedback'
+            ? (SVG_FB_HEAD + '<span>Feedback (' + state.feedbackNotes.length + ')</span>')
+            : (SVG_PLAN_HEAD + '<span>Plan trasy (' + state.stops.length + ' ' + esc(getV().unitShort) + ')</span>');
         }
       }
 
@@ -3676,22 +3738,40 @@
           var isIn = !!inRoute[s.id];
           html += '<div class="sr-item" data-sr-id="' + esc(s.id) + '"><div class="sr-main"><div class="sr-title">' + esc(s.id) + ' — ' + esc(s.city) + '</div><div class="sr-sub">' + esc(s.address || '—') + (s.kr ? ' • ' + esc(s.kr) : '') + '</div></div>' +
             '<div class="row-flex" style="gap:4px;">' +
-              '<button type="button" class="btn btn-xs" data-sr-fb="' + esc(s.id) + '" title="Notatka Feedback">📝</button>' +
+              '<button type="button" class="btn btn-xs" data-sr-fb="' + esc(s.id) + '" title="Notatka Feedback">' + SVG_NOTE_SM + '</button>' +
               '<button type="button" class="btn btn-xs ' + (isIn ? 'btn-danger' : 'btn-primary') + '" data-sr-toggle="' + esc(s.id) + '">' + (isIn ? '✓' : '+ Trasa') + '</button>' +
             '</div></div>';
         });
         box.innerHTML = html;
         box.classList.add('visible');
-        box.querySelectorAll('[data-sr-kr]').forEach(function (el) { el.onclick = function () { addSectorToRoute(el.getAttribute('data-sr-kr')); box.classList.remove('visible'); }; });
+        box.querySelectorAll('[data-sr-kr]').forEach(function (el) { el.onclick = function () { addSectorToRoute(el.getAttribute('data-sr-kr')); collapseTopSearch(); }; });
         box.querySelectorAll('[data-sr-toggle]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); toggleStopInRoute(b.getAttribute('data-sr-toggle')); runTopSearch(document.getElementById('searchInput').value); }; });
-        box.querySelectorAll('[data-sr-fb]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); box.classList.remove('visible'); openFeedbackModal(b.getAttribute('data-sr-fb'), ''); }; });
+        box.querySelectorAll('[data-sr-fb]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); collapseTopSearch(); openFeedbackModal(b.getAttribute('data-sr-fb'), ''); }; });
         box.querySelectorAll('[data-sr-id]').forEach(function (el) {
           el.onclick = function () {
             var st = storeById[el.getAttribute('data-sr-id')];
-            box.classList.remove('visible');
+            collapseTopSearch();
             if (st && map) { setMobileSheet('closed'); map.setView([st.lat, st.lon], Math.max(map.getZoom(), 12)); openStorePopup(st); }
           };
         });
+      }
+
+      function expandTopSearch() {
+        var wrap = document.getElementById('searchWrap');
+        var inp = document.getElementById('searchInput');
+        if (!wrap) return;
+        closeSettingsDrop();
+        wrap.classList.add('expanded');
+        if (inp) setTimeout(function () { inp.focus(); }, 60);
+      }
+
+      function collapseTopSearch() {
+        var wrap = document.getElementById('searchWrap');
+        var inp = document.getElementById('searchInput');
+        var box = document.getElementById('searchResults');
+        if (box) box.classList.remove('visible');
+        if (inp) { inp.value = ''; inp.blur(); }
+        if (wrap) wrap.classList.remove('expanded');
       }
 
       function startMapPickTarget(target, bannerMsg) {
@@ -3699,21 +3779,20 @@
         state.mapPickTarget = target;
         setMobileSheet('closed');
         closeSettingsDrop();
+        collapseTopSearch();
         document.getElementById('pickBannerTxt').textContent = bannerMsg;
         document.getElementById('btnExitPickBanner').textContent = 'Anuluj';
         document.getElementById('pickBanner').classList.add('visible');
-        document.getElementById('btnPickMode').classList.remove('active');
       }
 
       function exitMapPickTarget() { state.mapPickTarget = null; syncPickBanner(); }
 
       function syncPickBanner() {
-        var btn = document.getElementById('btnPickMode'), ban = document.getElementById('pickBanner');
-        btn.classList.toggle('active', !!state.pickMode);
+        var ban = document.getElementById('pickBanner');
         if (state.mapPickTarget) {
           ban.classList.add('visible');
         } else if (state.pickMode) {
-          document.getElementById('pickBannerTxt').textContent = 'Zaznaczaj na mapie (' + state.stops.length + ')';
+          document.getElementById('pickBannerTxt').textContent = 'Klikaj punkty na mapie (' + state.stops.length + ')';
           document.getElementById('btnExitPickBanner').textContent = 'Gotowe';
           ban.classList.add('visible');
         } else {
@@ -3724,7 +3803,6 @@
       function applyTheme(dark) {
         state.darkTheme = !!dark;
         document.body.classList.toggle('dark-theme', state.darkTheme);
-        document.getElementById('btnTheme').textContent = state.darkTheme ? '☀️' : '🌙';
         document.getElementById('chkDarkTheme').checked = state.darkTheme;
         syncDarkTiles();
         saveUiState();
@@ -3769,20 +3847,37 @@
         document.getElementById('settingsBackdrop').onclick = closeSettingsDrop;
         document.getElementById('btnPromptOpenGear').onclick = openSettingsDrop;
         document.getElementById('btnToggleSidebar').onclick = function () { document.body.classList.toggle('panel-collapsed'); setTimeout(function () { if (map) map.invalidateSize(); }, 300); };
-        document.getElementById('btnTheme').onclick = function () { applyTheme(!state.darkTheme); };
         document.getElementById('chkDarkTheme').onchange = function (e) { applyTheme(e.target.checked); };
 
-        // Top Search
+        // Expandable Top Search Orb -> Pill
+        var sWrap = document.getElementById('searchWrap');
+        var sPill = document.getElementById('searchPill');
         var sInp = document.getElementById('searchInput');
+        document.getElementById('btnOpenSearch').onclick = function (ev) {
+          ev.stopPropagation();
+          if (!sWrap.classList.contains('expanded')) expandTopSearch();
+          else sInp.focus();
+        };
+        sPill.onclick = function (ev) {
+          if (!sWrap.classList.contains('expanded')) {
+            ev.stopPropagation();
+            expandTopSearch();
+          }
+        };
         sInp.addEventListener('input', function () { runTopSearch(sInp.value); });
         sInp.addEventListener('focus', function () { if (sInp.value.trim().length >= 2) runTopSearch(sInp.value); });
-        document.getElementById('btnClearSearch').onclick = function () { sInp.value = ''; runTopSearch(''); sInp.focus(); };
+        document.getElementById('btnClearSearch').onclick = function (ev) {
+          ev.stopPropagation();
+          if (sInp.value.trim().length > 0) { sInp.value = ''; runTopSearch(''); sInp.focus(); }
+          else collapseTopSearch();
+        };
         document.addEventListener('click', function (ev) {
-          if (!ev.target.closest('.search-wrap')) document.getElementById('searchResults').classList.remove('visible');
+          if (!ev.target.closest('.search-wrap')) {
+            if (sWrap.classList.contains('expanded')) collapseTopSearch();
+          }
         });
 
-        // Map Orbs
-        document.getElementById('btnPickMode').onclick = function () { state.mapPickTarget = null; state.pickMode = !state.pickMode; if (state.pickMode) setMobileSheet('closed'); syncPickBanner(); };
+        // Map Orbs & Step Pick Mode
         document.getElementById('btnStepPickMap').onclick = function () { state.mapPickTarget = null; state.pickMode = true; setMobileSheet('closed'); syncPickBanner(); };
         document.getElementById('btnAddNearest4').onclick = addNearest4Stops;
         document.getElementById('btnExitPickBanner').onclick = function () { state.pickMode = false; state.mapPickTarget = null; syncPickBanner(); };
@@ -3947,7 +4042,7 @@
         function onToggleColorByFb(checked) {
           state.colorMapByFeedback = !!checked;
           saveUiState(); renderAll();
-          showToast(state.colorMapByFeedback ? '🎨 Mapa pokolorowana ocenami Feedback (🟢/🟡/🔴).' : 'Przywrócono standardowe kolory punktów.', '');
+          showToast(state.colorMapByFeedback ? 'Mapa pokolorowana ocenami Feedback.' : 'Przywrócono standardowe kolory punktów.', '');
         }
         document.getElementById('chkColorByFeedbackTab').onchange = function (e) { onToggleColorByFb(e.target.checked); };
         document.getElementById('chkColorByFeedbackSettings').onchange = function (e) { onToggleColorByFb(e.target.checked); };
