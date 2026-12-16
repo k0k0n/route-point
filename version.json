@@ -1,6 +1,6 @@
 {
   "app": "Route-Point",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "date": "2026-12-16",
-  "notes": "• 🗺️ Esri World Street ustawiona jako domyślny podkład mapy.\n• ✨ Przyciski przybliżania (+ / -) oraz przełączniki w ustawieniach w pełnym stylu iOS Glass.\n• ⚙️ Naprawiony przycisk ustawień (zębatka w górnej pigułce) — otwiera i zamyka kartę Dane/Ustawienia z podświetleniem aktywnego stanu.\n• 👆 Dodane płynne gesty przeciągania w górę i w dół na dolnym pasku mobilnym (śledzenie palca + szybkie przesunięcie peek / pół ekranu / pełny ekran)."
+  "notes": "• 🗺️ Naprawiona pusta mapa po wgraniu pliku .json: automatyczne czyszczenie nieaktualnego profilu (np. po trybie Demo), przez który filtr ukrywał wszystkie punkty z nowej bazy.\n• 📍 Naprawiony błąd pustych współrzędnych (null -> 0,0) przy Centrali HQ i punktach startowych + jawna inicjalizacja warstwy Canvas i dopasowanie mapy po imporcie."
 }

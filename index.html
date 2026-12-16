@@ -681,7 +681,7 @@
         </svg>
       </span>
       <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.0.1</span>
+      <span class="brand-ver">v1.0.2</span>
     </div>
 
     <div class="search-wrap">
@@ -929,7 +929,7 @@
 
         <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
-            <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.0.1</div>
+            <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.0.2</div>
             <div class="muted" id="lblPwaStatus">Działa offline • Zapis lokalny w IndexedDB</div>
           </div>
           <button type="button" class="btn btn-xs" id="btnCheckUpdate">🔄 Sprawdź</button>
@@ -945,7 +945,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.0.1';
+      var APP_VERSION = '1.0.2';
       var DAY_COLORS = ['#c94a61', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 
       var DEFAULT_VOCAB = {
@@ -1098,6 +1098,40 @@
         return r > 0 ? (h + ' h ' + r + ' min') : (h + ' h');
       }
 
+      function parseCoordNum(v) {
+        if (v === null || v === undefined || v === '') return NaN;
+        if (typeof v === 'number') return isFinite(v) ? v : NaN;
+        var s = String(v).trim().replace(',', '.');
+        if (!s) return NaN;
+        var n = parseFloat(s);
+        return isFinite(n) ? n : NaN;
+      }
+
+      function isValidCoord(lat, lon) {
+        var a = parseCoordNum(lat);
+        var b = parseCoordNum(lon);
+        if (!isFinite(a) || !isFinite(b)) return false;
+        if (Math.abs(a) < 0.05 && Math.abs(b) < 0.05) return false;
+        return a >= -90 && a <= 90 && b >= -180 && b <= 180;
+      }
+
+      function validateProfileKey() {
+        var pk = String(state.profileKey || '');
+        if (!pk) return;
+        if (pk.indexOf('rpo:') === 0) {
+          var rid = pk.slice(4);
+          var okR = state.rpos.some(function (r) { return String(r.id) === rid; });
+          if (!okR) { state.profileKey = ''; state.showAllScope = false; }
+        } else if (pk.indexOf('koo:') === 0) {
+          var kid = pk.slice(4);
+          var okK = state.koos.some(function (k) { return String(k.id) === kid; });
+          if (!okK) { state.profileKey = ''; state.showAllScope = false; }
+        } else {
+          state.profileKey = '';
+          state.showAllScope = false;
+        }
+      }
+
       function parseLatLon(str) {
         var m = String(str || '').match(/(-?\d{1,2}[.,]\d{2,})\s*[,;\s]\s*(-?\d{1,2}[.,]\d{2,})/);
         if (!m) return null;
@@ -1243,24 +1277,47 @@
         state.vocab = (data.vocab && typeof data.vocab === 'object')
           ? Object.assign({}, DEFAULT_VOCAB, data.vocab)
           : Object.assign({}, DEFAULT_VOCAB);
-        state.stores = data.stores.filter(function (s) { return isFinite(Number(s.lat)) && isFinite(Number(s.lon)); }).map(function (s) {
-          return Object.assign({}, s, { lat: Number(s.lat), lon: Number(s.lon) });
+        state.stores = data.stores.filter(function (s) {
+          return s && isValidCoord(s.lat, s.lon);
+        }).map(function (s) {
+          return Object.assign({}, s, { lat: parseCoordNum(s.lat), lon: parseCoordNum(s.lon) });
         });
+        if (state.stores.length === 0) {
+          showToast('Plik .json nie zawiera punktów z poprawnymi współrzędnymi GPS.', 'error');
+          return false;
+        }
         state.rpos = Array.isArray(data.rpos) ? data.rpos : [];
         state.koos = Array.isArray(data.koos) ? data.koos : [];
-        state.hq = (data.hq && isFinite(Number(data.hq.lat)) && isFinite(Number(data.hq.lon))) ? data.hq : null;
+        state.hq = (data.hq && isValidCoord(data.hq.lat, data.hq.lon))
+          ? Object.assign({}, data.hq, { lat: parseCoordNum(data.hq.lat), lon: parseCoordNum(data.hq.lon) })
+          : null;
         state.investments = Array.isArray(data.investments) ? data.investments : [];
+
+        // Krytyczne: zresetuj stary profil (np. po Demo OP-1), jeśli nie istnieje w nowej bazie!
+        validateProfileKey();
+        if (!state.profileKey) state.showAllScope = false;
 
         // Keep only stops that still exist in new DB
         rebuildStoreIndex();
         state.stops = state.stops.filter(function (st) { return !!storeById[st.storeId]; });
+        state.dayGeoms = {};
 
-        // Auto-set default start if none set yet
-        if (!state.startPoint) {
-          if (state.hq && isFinite(state.hq.lat)) {
-            state.startPoint = { label: '🏢 Centrala (' + (state.hq.city || 'HQ') + ')', lat: Number(state.hq.lat), lon: Number(state.hq.lon), src: 'hq' };
-          } else if (state.rpos.length > 0 && isFinite(state.rpos[0].lat)) {
-            state.startPoint = { label: '🏠 ' + state.rpos[0].name + ' (' + (state.rpos[0].city || '') + ')', lat: Number(state.rpos[0].lat), lon: Number(state.rpos[0].lon), src: 'rpo' };
+        // Wyczyść błędny (0,0) lub przestarzały punkt startowy z poprzedniej/demo bazy
+        var needNewStart = !state.startPoint || !isValidCoord(state.startPoint.lat, state.startPoint.lon) ||
+          (state.startPoint.src === 'rpo' || state.startPoint.src === 'koo' || state.startPoint.src === 'hq');
+        if (needNewStart) {
+          state.startPoint = null;
+          if (state.profileKey) {
+            applyProfileStart(true);
+          }
+          if (!state.startPoint && state.hq && isValidCoord(state.hq.lat, state.hq.lon)) {
+            state.startPoint = { label: '🏢 Centrala (' + (state.hq.city || 'HQ') + ')', lat: state.hq.lat, lon: state.hq.lon, src: 'hq' };
+          }
+          if (!state.startPoint) {
+            var firstValidRpo = state.rpos.find(function (r) { return isValidCoord(r.lat, r.lon); });
+            if (firstValidRpo) {
+              state.startPoint = { label: '🏠 ' + firstValidRpo.name + (firstValidRpo.city ? ' (' + firstValidRpo.city + ')' : ''), lat: parseCoordNum(firstValidRpo.lat), lon: parseCoordNum(firstValidRpo.lon), src: 'rpo' };
+            }
           }
         }
 
@@ -1268,8 +1325,15 @@
         saveUiState();
         populateProfileSelect();
         renderAll();
-        fitMapToVisible();
-        showToast('Wczytano ' + state.stores.length + ' ' + getV().unitGenitive + ' (' + state.rpos.length + ' ' + getV().l3Short + ').', 'success');
+        if (map) {
+          map.invalidateSize();
+          fitMapToVisible();
+          setTimeout(function () {
+            if (map) { map.invalidateSize(); fitMapToVisible(); }
+          }, 180);
+        }
+        var visCnt = getVisibleStores().length;
+        showToast('Wczytano ' + state.stores.length + ' ' + getV().unitGenitive + ' (na mapie: ' + visCnt + ').', 'success');
         return true;
       }
 
@@ -1397,14 +1461,21 @@
          4. OSRM MATRIX & ROUTE ENGINE + TSP + MULTI-DAY + HOTELS
          ====================================================================== */
       function getVisibleStores() {
+        validateProfileKey();
         var out = [];
         var pKey = state.showAllScope ? '' : state.profileKey;
         var pType = '', pId = '', kooName = '';
+        var kooRpoIds = {};
         if (pKey.indexOf('rpo:') === 0) { pType = 'rpo'; pId = pKey.slice(4); }
         else if (pKey.indexOf('koo:') === 0) {
           pType = 'koo'; pId = pKey.slice(4);
-          var ko = state.koos.find(function (k) { return k.id === pId; });
+          var ko = state.koos.find(function (k) { return String(k.id) === pId; });
           if (ko) kooName = normStr(ko.name);
+          for (var rk = 0; rk < state.rpos.length; rk++) {
+            if (String(state.rpos[rk].kooId || '') === pId || (kooName && normStr(state.rpos[rk].koo) === kooName)) {
+              kooRpoIds[String(state.rpos[rk].id)] = true;
+            }
+          }
         }
 
         var inRoute = {};
@@ -1412,20 +1483,21 @@
 
         for (var i = 0; i < state.stores.length; i++) {
           var s = state.stores[i];
+          if (!isValidCoord(s.lat, s.lon)) continue;
           if (inRoute[s.id]) { out.push(s); continue; }
-          if (pType === 'rpo' && s.rpoId !== pId) continue;
-          if (pType === 'koo' && kooName && normStr(s.koo) !== kooName) continue;
+          if (pType === 'rpo' && String(s.rpoId) !== pId) continue;
+          if (pType === 'koo' && !kooRpoIds[String(s.rpoId)] && (!kooName || normStr(s.koo) !== kooName)) continue;
           out.push(s);
         }
         if (state.showPlanned && state.investments && state.investments.length > 0) {
           for (var j = 0; j < state.investments.length; j++) {
             var iv = state.investments[j];
-            if (iv.invCategory !== 'open' || !isFinite(iv.lat) || !isFinite(iv.lon)) continue;
+            if (iv.invCategory !== 'open' || !isValidCoord(iv.lat, iv.lon)) continue;
             var obj = storeById[iv.id];
             if (!obj) continue;
             if (!inRoute[obj.id]) {
-              if (pType === 'rpo' && obj.rpoId !== pId) continue;
-              if (pType === 'koo' && kooName && normStr(obj.koo) !== kooName) continue;
+              if (pType === 'rpo' && String(obj.rpoId) !== pId) continue;
+              if (pType === 'koo' && !kooRpoIds[String(obj.rpoId)] && (!kooName || normStr(obj.koo) !== kooName)) continue;
             }
             out.push(obj);
           }
@@ -1434,7 +1506,7 @@
       }
 
       function getEffectiveStart() {
-        if (state.startPoint && isFinite(state.startPoint.lat) && isFinite(state.startPoint.lon)) {
+        if (state.startPoint && isValidCoord(state.startPoint.lat, state.startPoint.lon)) {
           return state.startPoint;
         }
         if (state.stops.length > 0 && storeById[state.stops[0].storeId]) {
@@ -1907,7 +1979,7 @@
         tileLayers.osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 });
         tileLayers.positron = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OSM &copy; CARTO', maxZoom: 19 });
 
-        canvasRenderer = L.canvas({ padding: 0.5, tolerance: 10 });
+        canvasRenderer = L.canvas({ padding: 0.5, tolerance: 10 }).addTo(map);
         routeLayer = L.layerGroup().addTo(map);
         storeLayer = L.layerGroup().addTo(map);
         markerLayer = L.layerGroup().addTo(map);
@@ -2060,7 +2132,7 @@
           if (stopLookup[s.id]) continue; // Selected stops drawn as crisp numbered markers on top
           var fill = s.isPlanned ? '#ffffff' : (rpoColorById[s.rpoId] || '#c94a61');
           var stroke = s.isPlanned ? '#111827' : '#ffffff';
-          var rad = s.isPlanned ? 5.6 : (hasRoute ? 4.2 : 5.2);
+          var rad = s.isPlanned ? 5.8 : (hasRoute ? 4.0 : (vis.length > 400 ? 3.8 : 5.2));
           (function (stRef) {
             var cm = L.circleMarker([stRef.lat, stRef.lon], {
               renderer: canvasRenderer,
@@ -2207,15 +2279,15 @@
 
       function applyProfileStart(silent) {
         if (state.profileKey.indexOf('rpo:') === 0) {
-          var rp = state.rpos.find(function (x) { return x.id === state.profileKey.slice(4); });
-          if (rp && isFinite(rp.lat)) {
-            state.startPoint = { label: '🏠 ' + rp.name + (rp.city ? ' (' + rp.city + ')' : ''), lat: Number(rp.lat), lon: Number(rp.lon), src: 'rpo' };
+          var rp = state.rpos.find(function (x) { return String(x.id) === state.profileKey.slice(4); });
+          if (rp && isValidCoord(rp.lat, rp.lon)) {
+            state.startPoint = { label: '🏠 ' + rp.name + (rp.city ? ' (' + rp.city + ')' : ''), lat: parseCoordNum(rp.lat), lon: parseCoordNum(rp.lon), src: 'rpo' };
             if (!silent) showToast('Ustawiono profil i start: ' + rp.name, '');
           }
         } else if (state.profileKey.indexOf('koo:') === 0) {
-          var ko = state.koos.find(function (x) { return x.id === state.profileKey.slice(4); });
-          if (ko && isFinite(ko.lat)) {
-            state.startPoint = { label: '🏛️ ' + ko.name + (ko.city ? ' (' + ko.city + ')' : ''), lat: Number(ko.lat), lon: Number(ko.lon), src: 'koo' };
+          var ko = state.koos.find(function (x) { return String(x.id) === state.profileKey.slice(4); });
+          if (ko && isValidCoord(ko.lat, ko.lon)) {
+            state.startPoint = { label: '🏛️ ' + ko.name + (ko.city ? ' (' + ko.city + ')' : ''), lat: parseCoordNum(ko.lat), lon: parseCoordNum(ko.lon), src: 'koo' };
             if (!silent) showToast('Ustawiono profil i start: ' + ko.name, '');
           }
         }
@@ -3051,8 +3123,10 @@
           rd.onload = function (ev) {
             try {
               var data = JSON.parse(ev.target.result);
-              ingestProjectJson(data, f.name.replace(/\.json$/i, ''));
-              switchTab('plan');
+              if (ingestProjectJson(data, f.name.replace(/\.json$/i, ''))) {
+                if (window.innerWidth <= 900) switchTab('plan', 'peek');
+                else switchTab('plan');
+              }
             } catch (err) {
               showToast('Błąd odczytu pliku JSON: ' + err.message, 'error');
             }
@@ -3072,6 +3146,7 @@
           if (!confirm('Usunąć lokalną bazę punktów i bieżącą trasę?')) return;
           state.stores = []; state.rpos = []; state.koos = []; state.hq = null; state.investments = [];
           state.stops = []; state.hotels = {}; state.dayGeoms = {};
+          state.profileKey = ''; state.showAllScope = false; state.startPoint = null;
           rebuildStoreIndex();
           await saveBaseDatabase();
           saveUiState();
@@ -3085,7 +3160,7 @@
           applyProfileStart(false); state.dayGeoms = {}; saveUiState(); renderAll();
         };
         document.getElementById('btnStartFromHq').onclick = function () {
-          if (!state.hq || !isFinite(state.hq.lat)) { showToast('Brak zapisanej Centrali (HQ) w pliku bazy.', 'warn'); return; }
+          if (!state.hq || !isValidCoord(state.hq.lat, state.hq.lon)) { showToast('Brak zapisanej Centrali (HQ) w pliku bazy.', 'warn'); return; }
           state.startPoint = { label: '🏢 Centrala (' + (state.hq.city || 'HQ') + ')', lat: Number(state.hq.lat), lon: Number(state.hq.lon), src: 'hq' };
           state.dayGeoms = {}; saveUiState(); renderAll();
           showToast('Ustawiono start: Centrala (HQ).', 'success');
@@ -3180,6 +3255,13 @@
           state.hq = dbData.hq || null;
           state.investments = dbData.investments || [];
           rebuildStoreIndex();
+          validateProfileKey();
+          if (state.startPoint && !isValidCoord(state.startPoint.lat, state.startPoint.lon)) {
+            state.startPoint = null;
+          }
+          if (state.hq && !isValidCoord(state.hq.lat, state.hq.lon)) {
+            state.hq = null;
+          }
         }
 
         initMap();
