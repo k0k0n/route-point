@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#e36d84"/>
+      <stop offset="55%" stop-color="#c94a61"/>
+      <stop offset="100%" stop-color="#9e2f45"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.26"/>
+      <stop offset="48%" stop-color="#ffffff" stop-opacity="0.0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="116" fill="url(#gloss)"/>
+  <!-- Curved route path -->
+  <path d="M 142 368 C 142 292, 232 298, 256 254 C 280 210, 368 220, 368 156"
+        fill="none" stroke="#ffffff" stroke-width="26" stroke-linecap="round" stroke-dasharray="1 0" opacity="0.95"/>
+  <!-- Start dot -->
+  <circle cx="142" cy="368" r="34" fill="#ffffff"/>
+  <circle cx="142" cy="368" r="15" fill="#c94a61"/>
+  <!-- Mid waypoint -->
+  <circle cx="256" cy="254" r="22" fill="#ffffff" opacity="0.96"/>
+  <!-- Destination map pin -->
+  <path d="M 368 90 C 328 90, 298 120, 298 158 C 298 206, 368 268, 368 268 C 368 268, 438 206, 438 158 C 438 120, 408 90, 368 90 Z"
+        fill="#ffffff"/>
+  <circle cx="368" cy="158" r="26" fill="#c94a61"/>
+</svg>

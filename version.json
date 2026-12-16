@@ -1,0 +1,6 @@
+{
+  "app": "Route-Point",
+  "version": "1.0.0",
+  "date": "2026-12-16",
+  "notes": "Pierwsze wydanie Route-Point PWA: import bazy .json z pliku i z linku, profil terenu, mapa Canvas 60 FPS, szybkie zaznaczanie, optymalizacja OSRM, harmonogram z godzinami wizyt (ETA), podział wielodniowy z hotelami między dniami, tryb W drodze oraz eksport całych dni do Google Maps i Waze."
+}

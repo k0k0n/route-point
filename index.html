@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#c94a61" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Route-Point" />
+  <title>Route-Point — Planer Tras</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f4f5f9;
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-solid: #ffffff;
+      --surface-soft: rgba(244, 245, 249, 0.92);
+      --input-well: rgba(15, 23, 42, 0.055);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --hairline: rgba(15, 23, 42, 0.09);
+      --text: #18181f;
+      --text-muted: #64748b;
+      --primary: #c94a61;
+      --primary-hover: #b23b52;
+      --primary-soft: rgba(201, 74, 97, 0.12);
+      --ruby-grad: linear-gradient(180deg, #df637a 0%, #c94a61 55%, #b1384f 100%);
+      --success: #16a34a;
+      --success-soft: rgba(22, 163, 74, 0.12);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.13);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.11);
+      --blue: #2563eb;
+      --blue-soft: rgba(37, 99, 235, 0.12);
+      --shadow-float: 0 12px 32px rgba(18, 22, 30, 0.14), 0 2px 8px rgba(18, 22, 30, 0.07);
+      --shadow-pill: 0 8px 22px rgba(18, 22, 30, 0.13), 0 2px 6px rgba(18, 22, 30, 0.07), inset 0 1px 0 rgba(255,255,255,0.92);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --sidebar-w: 420px;
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.dark-theme {
+      --bg: #111216;
+      --surface: rgba(30, 31, 38, 0.94);
+      --surface-solid: #1e1f26;
+      --surface-soft: rgba(42, 43, 52, 0.92);
+      --input-well: rgba(255, 255, 255, 0.075);
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --hairline: rgba(255, 255, 255, 0.10);
+      --text: #f3f4f8;
+      --text-muted: #9aa3b5;
+      --primary-soft: rgba(201, 74, 97, 0.24);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.56), 0 3px 10px rgba(0, 0, 0, 0.36);
+      --shadow-pill: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: var(--bg); color: var(--text);
+      font-family: var(--font-ios); font-size: 13px; line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Fullscreen Map */
+    #map {
+      position: fixed; inset: 0; z-index: 1; background: #e8ecf2;
+    }
+    body.dark-theme #map { background: #14171f; }
+    body.dark-theme .leaflet-tile-pane.dark-tiles {
+      filter: brightness(0.84) contrast(1.06) saturate(0.85);
+    }
+    .leaflet-control-attribution { font-size: 9.5px !important; opacity: 0.7; }
+    .leaflet-top.leaflet-left { top: calc(74px + var(--sat)) !important; left: 10px !important; }
+    @media (min-width: 901px) {
+      .leaflet-top.leaflet-left { left: calc(var(--sidebar-w) + 28px) !important; transition: left 0.28s var(--ease-spring); }
+      body.panel-collapsed .leaflet-top.leaflet-left { left: 14px !important; }
+    }
+
+    /* Top Floating Bar */
+    .topbar {
+      position: fixed;
+      top: calc(12px + var(--sat));
+      left: 12px; right: 12px;
+      z-index: 700;
+      display: flex; align-items: center; gap: 8px;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand-pill {
+      height: 46px; padding: 0 14px 0 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-pill);
+      display: inline-flex; align-items: center; gap: 9px;
+      flex-shrink: 0;
+    }
+    .brand-ico {
+      width: 31px; height: 31px; border-radius: 50%;
+      background: var(--ruby-grad);
+      display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(201, 74, 97, 0.36);
+      flex-shrink: 0;
+    }
+    .brand-name { font-weight: 800; font-size: 14.5px; letter-spacing: -0.3px; }
+    .brand-ver {
+      font-size: 10px; font-weight: 700; color: var(--primary);
+      background: var(--primary-soft); padding: 2px 6px; border-radius: 999px;
+    }
+
+    /* Search Pill */
+    .search-wrap {
+      position: relative;
+      flex: 1 1 280px; max-width: 420px; min-width: 0;
+    }
+    .search-pill {
+      height: 46px; width: 100%;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-pill);
+      display: flex; align-items: center; gap: 6px;
+      padding: 0 12px 0 14px;
+    }
+    .search-pill input {
+      flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+      color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500;
+    }
+    .search-pill input::placeholder { color: var(--text-muted); }
+    .search-clear {
+      display: none; width: 24px; height: 24px; border-radius: 50%;
+      border: none; background: var(--input-well); color: var(--text-muted);
+      font-size: 15px; cursor: pointer; align-items: center; justify-content: center;
+    }
+    .search-clear.visible { display: inline-flex; }
+    .search-results {
+      display: none; position: absolute; top: 52px; left: 0; right: 0;
+      max-height: 360px; overflow-y: auto;
+      background: var(--surface-solid);
+      border: 1px solid var(--glass-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-float);
+      padding: 6px; z-index: 820;
+    }
+    .search-results.visible { display: block; animation: popIn 0.16s var(--ease-spring); }
+    .sr-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 12px; cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .sr-item:hover { background: var(--input-well); }
+    .sr-main { min-width: 0; flex: 1; }
+    .sr-title { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sr-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Top Right Actions Pill */
+    .top-actions-pill {
+      margin-left: auto;
+      height: 46px; padding: 0 6px;
+      border-radius: 999px;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-pill);
+      display: inline-flex; align-items: center; gap: 5px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: 1px solid transparent; background: transparent;
+      color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 15px; transition: background 0.14s ease, transform 0.12s ease;
+    }
+    .icon-btn:hover { background: var(--input-well); }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.active {
+      background: var(--ruby-grad); color: #fff;
+      box-shadow: 0 4px 12px rgba(201, 74, 97, 0.35);
+    }
+
+    /* Main Panel (Desktop Left Sidebar / Mobile Bottom Sheet) */
+    .panel {
+      position: fixed;
+      top: calc(70px + var(--sat));
+      left: 12px;
+      bottom: calc(12px + var(--sab));
+      width: var(--sidebar-w);
+      z-index: 650;
+      background: var(--surface);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      display: flex; flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.28s var(--ease-spring), height 0.28s var(--ease-spring);
+    }
+    body.panel-collapsed .panel {
+      transform: translate3d(calc(-100% - 24px), 0, 0);
+    }
+
+    .sheet-handle-bar {
+      display: none;
+      padding: 8px 14px 6px;
+      cursor: pointer; user-select: none;
+      flex-direction: column; align-items: center; gap: 6px;
+      border-bottom: 0.5px solid var(--hairline);
+      flex-shrink: 0;
+    }
+    .sheet-pill-grab {
+      width: 38px; height: 4.5px; border-radius: 999px;
+      background: rgba(100, 116, 139, 0.36);
+    }
+    .sheet-peek-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sheet-peek-title { font-weight: 800; font-size: 13px; display: flex; align-items: center; gap: 6px; }
+    .sheet-peek-meta { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+    /* Segmented Tabs */
+    .panel-tabs {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      padding: 10px 12px 8px;
+      border-bottom: 0.5px solid var(--hairline);
+      flex-shrink: 0;
+    }
+    .seg-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
+      background: var(--input-well); padding: 3px; border-radius: 13px;
+      grid-column: 1 / -1;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--text-muted);
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 7px 6px; border-radius: 10px; cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .seg-btn.active {
+      background: var(--surface-solid); color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+    }
+    body.dark-theme .seg-btn.active {
+      background: rgba(255, 255, 255, 0.12); color: #ffffff;
+    }
+
+    .panel-body {
+      flex: 1; overflow-y: auto; padding: 10px 12px 18px;
+      overscroll-behavior: contain;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: var(--surface-solid);
+      border: 0.5px solid var(--hairline);
+      border-radius: 16px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card-soft {
+      background: var(--surface-soft);
+      border: 0.5px solid var(--hairline);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+    .sec-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-weight: 800; font-size: 12.5px; margin-bottom: 8px;
+    }
+    .muted { color: var(--text-muted); font-size: 11.5px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700;
+      background: var(--input-well); color: var(--text);
+      white-space: nowrap;
+    }
+    .badge-ruby { background: var(--primary-soft); color: var(--primary); }
+    .badge-ok { background: var(--success-soft); color: var(--success); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); }
+    .badge-bad { background: var(--danger-soft); color: var(--danger); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      border: 1px solid var(--hairline); background: var(--surface-solid); color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 8px 12px; border-radius: 12px; cursor: pointer;
+      transition: transform 0.12s ease, background 0.14s ease, border-color 0.14s ease;
+      text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { background: var(--input-well); }
+    .btn:active { transform: scale(0.96); }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
+    .btn-primary {
+      background: var(--ruby-grad); color: #fff; border-color: transparent;
+      box-shadow: 0 5px 14px rgba(201, 74, 97, 0.30);
+    }
+    .btn-primary:hover { filter: brightness(1.04); background: var(--ruby-grad); }
+    .btn-success { background: var(--success); color: #fff; border-color: transparent; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(220, 38, 38, 0.22); }
+    .btn-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(37, 99, 235, 0.22); }
+    .btn-xs { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
+    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 10px; }
+    .btn-block { width: 100%; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .row-flex { display: flex; align-items: center; gap: 6px; }
+
+    /* Form Controls */
+    label.flbl {
+      display: block; font-size: 11px; font-weight: 700; color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="url"], input[type="number"], input[type="time"], select, textarea {
+      width: 100%; border: 1px solid var(--hairline);
+      background: var(--input-well); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 8px 10px; border-radius: 11px; outline: none;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary); background: var(--surface-solid);
+    }
+    .check-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 6px 0; cursor: pointer; font-size: 12px; font-weight: 600;
+    }
+    .check-row input[type="checkbox"] {
+      width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Route Summary KPIs */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px;
+    }
+    .kpi-box {
+      background: var(--input-well); border-radius: 12px; padding: 7px 8px; text-align: center;
+    }
+    .kpi-val { font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
+    .kpi-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+
+    .progress-bar-wrap {
+      height: 6px; border-radius: 999px; background: var(--input-well); overflow: hidden; margin: 6px 0 8px;
+    }
+    .progress-bar-fill {
+      height: 100%; border-radius: 999px; background: var(--success); transition: width 0.22s ease;
+    }
+
+    /* Day Card & Timeline */
+    .day-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .day-head {
+      padding: 9px 11px;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .day-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .day-title { font-weight: 800; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+    .day-stats {
+      display: flex; flex-wrap: wrap; gap: 5px;
+      padding: 6px 11px; background: var(--surface-soft);
+      border-bottom: 0.5px solid var(--hairline);
+      font-size: 11px; font-weight: 600;
+    }
+
+    .tl-row {
+      padding: 8px 11px;
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .tl-row:last-child { border-bottom: none; }
+    .tl-anchor {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+      padding: 6px 11px; background: rgba(100, 116, 139, 0.05);
+      border-bottom: 0.5px solid var(--hairline);
+    }
+    .tl-leg {
+      padding: 3px 11px 3px 22px;
+      font-size: 10.5px; color: var(--text-muted); font-weight: 600;
+      border-bottom: 0.5px dashed var(--hairline);
+      display: flex; align-items: center; gap: 6px;
+    }
+    .stop-top {
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .stop-num {
+      width: 22px; height: 22px; border-radius: 50%;
+      color: #fff; font-size: 11px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .stop-info { flex: 1; min-width: 0; }
+    .stop-name { font-weight: 800; font-size: 12.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .stop-row-visited .stop-name { text-decoration: line-through; opacity: 0.58; }
+    .stop-addr { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+    .stop-eta {
+      font-size: 11px; font-weight: 800; color: var(--primary);
+      background: var(--primary-soft); padding: 1px 7px; border-radius: 999px;
+      white-space: nowrap;
+    }
+    .stop-ctrl {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 7px;
+    }
+    .stop-ctrl select {
+      width: auto; padding: 4px 7px; font-size: 10.5px; border-radius: 8px;
+    }
+    .stop-note-box {
+      margin-top: 6px;
+    }
+    .stop-note-box input {
+      padding: 6px 8px; font-size: 11.5px; border-radius: 9px;
+    }
+
+    /* Hotel Card Between Days */
+    .hotel-card {
+      background: linear-gradient(135deg, rgba(217, 119, 6, 0.10) 0%, rgba(201, 74, 97, 0.08) 100%);
+      border: 1px dashed rgba(217, 119, 6, 0.45);
+      border-radius: 15px;
+      padding: 9px 11px;
+      margin: -2px 0 10px;
+    }
+    .hotel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-weight: 800; font-size: 12px; margin-bottom: 6px;
+    }
+    .hotel-actions {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px;
+    }
+
+    /* Floating Map Action Orbs (Right Side) */
+    .map-orbs {
+      position: fixed;
+      right: 12px;
+      bottom: calc(20px + var(--sab));
+      z-index: 640;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+      pointer-events: none;
+    }
+    .map-orbs > * { pointer-events: auto; }
+    .orb-btn {
+      height: 42px; min-width: 42px; padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--surface);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700;
+      box-shadow: var(--shadow-pill); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.13s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .orb-btn.round { width: 42px; padding: 0; }
+    .orb-btn:active { transform: scale(0.92); }
+    .orb-btn.active {
+      background: var(--ruby-grad); color: #fff; border-color: rgba(255,255,255,0.3);
+      box-shadow: 0 8px 20px rgba(201, 74, 97, 0.42);
+    }
+
+    /* Pick Mode Banner */
+    .pick-banner {
+      display: none;
+      position: fixed;
+      top: calc(68px + var(--sat));
+      left: 50%; transform: translateX(-50%);
+      z-index: 750;
+      background: var(--ruby-grad); color: #fff;
+      padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 10px 26px rgba(201, 74, 97, 0.42);
+      align-items: center; gap: 10px;
+      max-width: calc(100vw - 24px);
+    }
+    .pick-banner.visible { display: inline-flex; animation: popIn 0.16s var(--ease-spring); }
+    .pick-banner button {
+      border: none; background: rgba(255,255,255,0.24); color: #fff;
+      font-weight: 800; font-size: 11px; padding: 4px 9px; border-radius: 999px; cursor: pointer;
+    }
+
+    /* Custom Map Markers */
+    .rp-pin-stop {
+      width: 28px; height: 28px; border-radius: 50%;
+      color: #fff; font-weight: 800; font-size: 12px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.34);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rp-pin-stop.visited { opacity: 0.72; border-style: dashed; }
+    .rp-pin-home {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: #111827; color: #fff; font-size: 16px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.38);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .rp-pin-hotel {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #fff; font-size: 16px;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 6px 16px rgba(217,119,6,0.45);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Leaflet Popup Polish */
+    .leaflet-popup-content-wrapper {
+      border-radius: 18px !important;
+      background: var(--surface-solid) !important;
+      color: var(--text) !important;
+      box-shadow: var(--shadow-float) !important;
+      padding: 0 !important;
+    }
+    .leaflet-popup-tip { background: var(--surface-solid) !important; }
+    .leaflet-popup-content { margin: 12px 13px !important; min-width: 225px; max-width: 270px; }
+    .pop-title { font-weight: 800; font-size: 13.5px; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pop-meta { font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
+    .pop-acts { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: calc(82px + var(--sab)); left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 950;
+      background: #18181f; color: #fff;
+      padding: 9px 15px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.34);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s var(--ease-spring);
+      max-width: calc(100vw - 28px); text-align: center;
+    }
+    .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.success { background: #15803d; }
+    .toast.warn { background: #b45309; }
+    .toast.error { background: #b91c1c; }
+
+    /* Saved Route Item */
+    .saved-item {
+      border: 0.5px solid var(--hairline);
+      background: var(--surface-soft);
+      border-radius: 13px; padding: 9px 10px; margin-bottom: 7px;
+    }
+
+    /* Mobile Responsive Bottom Sheet */
+    @media (max-width: 900px) {
+      .brand-name, .brand-ver { display: none; }
+      .brand-pill { padding: 0 7px; }
+      .panel {
+        top: auto; left: 8px; right: 8px; bottom: calc(8px + var(--sab));
+        width: auto;
+        height: 62px;
+        border-radius: 22px;
+      }
+      .panel.sheet-half { height: 54dvh; }
+      .panel.sheet-full { height: calc(100dvh - 78px - var(--sat) - var(--sab)); }
+      .sheet-handle-bar { display: flex; }
+      .panel:not(.sheet-half):not(.sheet-full) .panel-tabs,
+      .panel:not(.sheet-half):not(.sheet-full) .panel-body { display: none; }
+      .map-orbs {
+        bottom: calc(80px + var(--sab));
+        transition: opacity 0.18s ease, transform 0.2s ease;
+      }
+      body.sheet-expanded .map-orbs {
+        opacity: 0; pointer-events: none; transform: translateY(10px);
+      }
+      #btnToggleSidebar { display: none; }
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+
+  <!-- Top Floating Bar -->
+  <header class="topbar">
+    <div class="brand-pill" title="Route-Point — Planer Tras">
+      <span class="brand-ico" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="18" r="2.5"/>
+          <path d="M8.2 16.5C10 13 14 13 15.5 10"/>
+          <path d="M18 3a3.5 3.5 0 0 0-3.5 3.5C14.5 9 18 12.2 18 12.2S21.5 9 21.5 6.5A3.5 3.5 0 0 0 18 3z" fill="#ffffff" stroke="none"/>
+          <circle cx="18" cy="6.5" r="1.3" fill="#c94a61" stroke="none"/>
+        </svg>
+      </span>
+      <span class="brand-name">Route-Point</span>
+      <span class="brand-ver">v1.0</span>
+    </div>
+
+    <div class="search-wrap">
+      <div class="search-pill">
+        <span aria-hidden="true" style="font-size:14px;opacity:0.7;">🔎</span>
+        <input type="text" id="searchInput" placeholder="Szukaj punktu, miasta, ulicy lub sektora..." autocomplete="off" />
+        <button type="button" class="search-clear" id="btnClearSearch" aria-label="Wyczyść">×</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+
+    <div class="top-actions-pill">
+      <button type="button" class="icon-btn" id="btnToggleSidebar" title="Zwiń / rozwiń panel boczny">◧</button>
+      <button type="button" class="icon-btn" id="btnTheme" title="Przełącz tryb jasny / ciemny">🌙</button>
+      <button type="button" class="icon-btn" id="btnQuickData" title="Baza danych i ustawienia">⚙️</button>
+    </div>
+  </header>
+
+  <!-- Pick Mode / Hotel Pick Banner -->
+  <div class="pick-banner" id="pickBanner">
+    <span id="pickBannerTxt">👆 Klikaj punkty na mapie, aby dodać lub usunąć z trasy</span>
+    <button type="button" id="btnExitPickBanner">Gotowe</button>
+  </div>
+
+  <!-- Floating Map Orbs -->
+  <div class="map-orbs">
+    <button type="button" class="orb-btn" id="btnPickMode" title="Szybkie dodawanie punktów kliknięciem na mapie">
+      <span>👆</span><span id="lblPickMode">Zaznaczaj</span>
+    </button>
+    <button type="button" class="orb-btn round" id="btnFitRoute" title="Dopasuj mapę do trasy lub aktywnego terenu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/>
+        <line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+      </svg>
+    </button>
+    <button type="button" class="orb-btn round" id="btnMyGps" title="Pokaż moją pozycję GPS / Cała Polska">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+        <line x1="12" y1="2.2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.8"/>
+        <line x1="2.2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.8" y2="12"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Main Floating Panel / Mobile Bottom Sheet -->
+  <aside class="panel" id="mainPanel">
+    <div class="sheet-handle-bar" id="sheetHandleBar" title="Kliknij, aby rozwinąć lub zwinąć plan trasy">
+      <div class="sheet-pill-grab"></div>
+      <div class="sheet-peek-row">
+        <div class="sheet-peek-title" id="sheetPeekTitle">🗺️ Plan trasy (0 pkt)</div>
+        <div class="sheet-peek-meta" id="sheetPeekMeta">Stuknij, aby rozwinąć ▲</div>
+      </div>
+    </div>
+
+    <div class="panel-tabs">
+      <div class="seg-bar" id="mainTabs">
+        <button type="button" class="seg-btn active" data-tab="plan">🗺️ Plan <span class="badge badge-ruby" id="tabStopCnt">0</span></button>
+        <button type="button" class="seg-btn" data-tab="saved">💾 Trasy <span class="badge" id="tabSavedCnt">0</span></button>
+        <button type="button" class="seg-btn" data-tab="data">⚙️ Dane</button>
+      </div>
+    </div>
+
+    <div class="panel-body" id="panelBody">
+      <!-- TAB 1: PLAN TRASY -->
+      <section class="tab-pane active" id="pane-plan">
+        <div class="card" id="noDataPrompt" style="display:none;text-align:center;padding:18px 14px;">
+          <div style="font-size:28px;margin-bottom:6px;">🗺️</div>
+          <div style="font-weight:800;font-size:14px;margin-bottom:5px;">Wgraj bazę punktów z TerenOptima</div>
+          <div class="muted" style="margin-bottom:12px;">Wczytaj wyeksportowany plik <code>.json</code> z dysku albo podaj bezpośredni link, aby planować trasy, godziny wizyt i noclegi.</div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-primary" id="btnPromptGoData">📂 Wgraj .json / Link</button>
+            <button type="button" class="btn" id="btnPromptLoadDemo">✨ Załaduj demo</button>
+          </div>
+        </div>
+
+        <div id="planMainContent">
+          <!-- Profile & Scope Bar -->
+          <div class="card-soft" style="padding:8px 10px;">
+            <div class="row-flex" style="margin-bottom:6px;">
+              <select id="selProfile" style="flex:1;padding:6px 9px;font-size:12px;" title="Wybierz swój teren (filtruje punkty na mapie i ustawia domyślny start)">
+                <option value="">🇵🇱 Cała sieć (wszystkie punkty)</option>
+              </select>
+              <button type="button" class="btn btn-xs" id="btnToggleAllScope" title="Pokaż wszystkie punkty na mapie mimo wybranego profilu">🇵🇱 Wszyscy</button>
+            </div>
+            <div class="row-flex" style="justify-content:space-between;font-size:11px;">
+              <span class="muted" id="lblStartSummary">🏠 Start: nie ustawiono</span>
+              <button type="button" class="btn btn-xs" id="btnEditStartShortcut">Zmień start</button>
+            </div>
+          </div>
+
+          <!-- Quick Schedule Parameters -->
+          <div class="card" style="padding:10px 11px;">
+            <div class="grid-3" style="margin-bottom:7px;">
+              <div>
+                <label class="flbl" for="inpStartTime">Wyjazd</label>
+                <input type="time" id="inpStartTime" value="07:30" />
+              </div>
+              <div>
+                <label class="flbl" for="inpVisitMin">Wizyta (min)</label>
+                <input type="number" id="inpVisitMin" min="5" max="240" step="5" value="45" />
+              </div>
+              <div>
+                <label class="flbl" for="selDaysMode">Liczba dni</label>
+                <select id="selDaysMode">
+                  <option value="auto" selected>Auto (limit h)</option>
+                  <option value="1">1 dzień</option>
+                  <option value="2">2 dni</option>
+                  <option value="3">3 dni</option>
+                  <option value="4">4 dni</option>
+                  <option value="5">5 dni</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <div>
+                <label class="flbl" for="inpMaxDayHours">Maks. dzień pracy (h)</label>
+                <input type="number" id="inpMaxDayHours" min="4" max="16" step="0.5" value="9.5" />
+              </div>
+              <div>
+                <label class="flbl" for="inpNextDayTime">Wyjazd z hotelu</label>
+                <input type="time" id="inpNextDayTime" value="08:00" />
+              </div>
+            </div>
+            <label class="check-row" style="padding:3px 0 0;">
+              <span>🔁 Powrót do punktu startowego (pętla)</span>
+              <input type="checkbox" id="chkReturnHome" checked />
+            </label>
+          </div>
+
+          <!-- Summary KPIs + Action Buttons -->
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiKm">0 km</div>
+              <div class="kpi-lbl" id="kpiDistSource">Dystans</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiDrive">0 min</div>
+              <div class="kpi-lbl">Jazda łącznie</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-val" id="kpiTotalTime">0 h</div>
+              <div class="kpi-lbl">Z wizytami</div>
+            </div>
+          </div>
+
+          <div id="visitedProgressWrap" style="display:none;margin-bottom:8px;">
+            <div class="row-flex" style="justify-content:space-between;font-size:11px;font-weight:700;">
+              <span>Postęp w trasie</span>
+              <span id="lblVisitedProgress" style="color:var(--success);">0 / 0</span>
+            </div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill" id="visitedProgressBar" style="width:0%;"></div></div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:9px;">
+            <button type="button" class="btn btn-primary" id="btnOptimizeRoute">⚡ Optymalizuj trasę</button>
+            <button type="button" class="btn" id="btnCalcOsrmOnly">🛣️ Przelicz OSRM</button>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-xs" id="btnSaveRouteModal">💾 Zapisz</button>
+            <button type="button" class="btn btn-xs" id="btnCopyPlan">📋 Kopiuj plan</button>
+            <button type="button" class="btn btn-xs btn-danger" id="btnClearRoute">🗑️ Wyczyść</button>
+          </div>
+
+          <!-- Multi-Day Timeline Container -->
+          <div id="timelineWrap">
+            <div class="card-soft muted" style="text-align:center;padding:16px 10px;">
+              Brak punktów na trasie. Kliknij punkty na mapie, włącz <strong>👆 Zaznaczaj</strong> albo użyj wyszukiwarki u góry (możesz też dodać cały sektor jednym kliknięciem).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: ZAPISANE TRASY -->
+      <section class="tab-pane" id="pane-saved">
+        <div class="card">
+          <div class="sec-head">
+            <span>💾 Zapisane trasy i szablony</span>
+            <button type="button" class="btn btn-xs btn-primary" id="btnSaveCurrentFromTab">+ Zapisz bieżącą</button>
+          </div>
+          <div class="muted" style="margin-bottom:8px;">Zapisuje przystanki, podział na dni, czasy wizyt, wybrane hotele oraz notatki w pamięci telefonu.</div>
+          <div id="savedRoutesList"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: DANE I USTAWIENIA -->
+      <section class="tab-pane" id="pane-data">
+        <div class="card">
+          <div class="sec-head">
+            <span>📂 Źródło danych (.json z TerenOptima)</span>
+            <span class="badge badge-ok" id="dataStatusBadge">Brak bazy</span>
+          </div>
+          <div class="muted" id="dataSummaryText" style="margin-bottom:8px;">Wgraj plik projektu .json z TerenOptima (pamiętany lokalnie w IndexedDB — działa offline).</div>
+          <input type="file" id="fileJsonInput" accept=".json,application/json" style="margin-bottom:8px;" />
+          <div style="border-top:0.5px solid var(--hairline);padding-top:8px;margin-top:4px;">
+            <label class="flbl" for="inpJsonUrl">Lub wczytaj / odświeżaj z bezpośredniego linku URL:</label>
+            <div class="row-flex" style="margin-bottom:6px;">
+              <input type="url" id="inpJsonUrl" placeholder="https://.../projekt.json (GitHub Raw / Dropbox / Drive)" />
+            </div>
+            <div class="grid-2">
+              <button type="button" class="btn btn-primary btn-sm" id="btnFetchUrl">🌐 Wczytaj z linku</button>
+              <button type="button" class="btn btn-sm" id="btnRefreshSavedUrl">🔄 Odśwież bazę</button>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <button type="button" class="btn btn-xs" id="btnLoadDemoData">✨ Załaduj demo</button>
+            <button type="button" class="btn btn-xs btn-danger" id="btnClearDb">🧹 Wyczyść bazę</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span>🏠 Punkt Start / Meta</span></div>
+          <div class="grid-2" style="margin-bottom:7px;">
+            <button type="button" class="btn btn-xs" id="btnStartFromProfile">👤 Dom profilu</button>
+            <button type="button" class="btn btn-xs" id="btnStartFromHq">🏢 Centrala (HQ)</button>
+            <button type="button" class="btn btn-xs" id="btnStartFromGps">📍 Mój GPS</button>
+            <button type="button" class="btn btn-xs" id="btnStartPickMap">🗺️ Wskaż na mapie</button>
+          </div>
+          <div class="row-flex">
+            <input type="text" id="inpCustomStart" placeholder="Wpisz miasto, adres, kod XX-XXX lub Lat, Lon" />
+            <button type="button" class="btn btn-xs btn-primary" id="btnApplyCustomStart">✓</button>
+          </div>
+          <div class="muted" id="lblStartCoords" style="margin-top:5px;">Nie ustawiono jeszcze punktu startowego.</div>
+        </div>
+
+        <div class="card">
+          <div class="sec-head"><span>🗺️ Mapa i wygląd</span></div>
+          <div style="margin-bottom:7px;">
+            <label class="flbl" for="selMapLayer">Podkład mapy</label>
+            <select id="selMapLayer">
+              <option value="voyager" selected>CARTO Voyager (czytelny)</option>
+              <option value="esri">Esri World Street</option>
+              <option value="osm">OpenStreetMap</option>
+              <option value="positron">CARTO Light (minimalistyczny)</option>
+            </select>
+          </div>
+          <label class="check-row">
+            <span>⚪ Pokazuj planowane otwarcia (jeśli są w pliku)</span>
+            <input type="checkbox" id="chkShowPlanned" checked />
+          </label>
+          <label class="check-row">
+            <span>🌙 Tryb ciemny aplikacji</span>
+            <input type="checkbox" id="chkDarkTheme" />
+          </label>
+        </div>
+
+        <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div>
+            <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.0.0</div>
+            <div class="muted" id="lblPwaStatus">Działa offline • Zapis lokalny w IndexedDB</div>
+          </div>
+          <button type="button" class="btn btn-xs" id="btnCheckUpdate">🔄 Sprawdź</button>
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var APP_VERSION = '1.0.0';
+      var DAY_COLORS = ['#c94a61', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
+
+      var DEFAULT_VOCAB = {
+        unitSingular: 'Punkt',
+        unitPlural: 'Punkty',
+        unitGenitive: 'punktów',
+        unitShort: 'pkt',
+        l1Short: 'S1',
+        l1Full: 'Sektor',
+        l2Short: 'OB',
+        l2Full: 'Obszar',
+        l3Short: 'OP',
+        l3Full: 'Opiekun',
+        l4Short: 'DYR',
+        l4Full: 'Dyrekcja'
+      };
+
+      var state = {
+        meta: { name: '', savedAt: '' },
+        vocab: Object.assign({}, DEFAULT_VOCAB),
+        stores: [],
+        rpos: [],
+        koos: [],
+        hq: null,
+        investments: [],
+        dataUrl: '',
+
+        // Profile & view
+        profileKey: '',       // '' | 'rpo:<id>' | 'koo:<id>'
+        showAllScope: false,
+        showPlanned: true,
+        mapLayer: 'voyager',
+        darkTheme: false,
+
+        // Start point
+        startPoint: null,     // { label, lat, lon, src }
+        returnToStart: true,
+
+        // Schedule
+        startTime: '07:30',
+        nextDayStartTime: '08:00',
+        defaultVisitMin: 45,
+        maxDayHours: 9.5,
+        daysMode: 'auto',     // 'auto' | '1'..'5'
+
+        // Route stops: [{ storeId, day, visitMin, visited, note }]
+        stops: [],
+        // Hotels between day d and d+1: { '1': { name, lat, lon, auto } }
+        hotels: {},
+        // Cached driving legs: key -> { km, min, real }
+        legCache: {},
+        // Computed OSRM route polylines per day: { 1: [[lat,lon], ...] }
+        dayGeoms: {},
+        lastUsedOsrm: false,
+
+        // Saved routes
+        savedRoutes: [],
+
+        // Interactive modes
+        pickMode: false,         // quick click points on map
+        mapPickTarget: null      // null | { type: 'start' } | { type: 'hotel', nightIdx: 1 }
+      };
+
+      var map = null;
+      var activeTile = null;
+      var tileLayers = {};
+      var canvasRenderer = null;
+      var storeLayer = null;
+      var routeLayer = null;
+      var markerLayer = null;
+      var gpsMarker = null;
+      var storeById = {};
+      var toastTimer = null;
+
+      /* ======================================================================
+         1. UTILITIES & INDEXEDDB PERSISTENCE
+         ====================================================================== */
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function normStr(s) {
+        return String(s || '').toLowerCase()
+          .replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e')
+          .replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o')
+          .replace(/ś/g, 's').replace(/ź/g, 'z').replace(/ż/g, 'z')
+          .replace(/\s+/g, ' ').trim();
+      }
+
+      function getV() { return Object.assign({}, DEFAULT_VOCAB, state.vocab || {}); }
+
+      function showToast(msg, type) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'toast visible' + (type ? ' ' + type : '');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('visible'); }, 3200);
+      }
+
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        var R = 6371;
+        var dLat = (lat2 - lat1) * Math.PI / 180;
+        var dLon = (lon2 - lon1) * Math.PI / 180;
+        var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+          Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function estRoad(lat1, lon1, lat2, lon2) {
+        var hav = haversineKm(lat1, lon1, lat2, lon2);
+        var km = hav * 1.28;
+        var speed = km < 25 ? 46 : (km < 90 ? 64 : 78);
+        var min = Math.round((km / speed) * 60);
+        return { km: km, min: Math.max(1, min), real: false };
+      }
+
+      function legKey(a, b) {
+        return Number(a.lat).toFixed(4) + ',' + Number(a.lon).toFixed(4) + '>' +
+               Number(b.lat).toFixed(4) + ',' + Number(b.lon).toFixed(4);
+      }
+
+      function getLeg(a, b) {
+        if (!a || !b) return { km: 0, min: 0, real: false };
+        var k = legKey(a, b);
+        if (state.legCache[k]) return state.legCache[k];
+        return estRoad(a.lat, a.lon, b.lat, b.lon);
+      }
+
+      function parseTimeToMin(hhmm) {
+        var p = String(hhmm || '07:30').split(':');
+        return (parseInt(p[0], 10) || 7) * 60 + (parseInt(p[1], 10) || 0);
+      }
+
+      function fmtMinToTime(totalMin) {
+        var m = ((Math.round(totalMin) % 1440) + 1440) % 1440;
+        var hh = Math.floor(m / 60);
+        var mm = m % 60;
+        return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+      }
+
+      function fmtDuration(mins) {
+        var m = Math.round(mins);
+        if (m < 60) return m + ' min';
+        var h = Math.floor(m / 60);
+        var r = m % 60;
+        return r > 0 ? (h + ' h ' + r + ' min') : (h + ' h');
+      }
+
+      function parseLatLon(str) {
+        var m = String(str || '').match(/(-?\d{1,2}[.,]\d{2,})\s*[,;\s]\s*(-?\d{1,2}[.,]\d{2,})/);
+        if (!m) return null;
+        var a = parseFloat(m[1].replace(',', '.'));
+        var b = parseFloat(m[2].replace(',', '.'));
+        if (a >= 48 && a <= 56 && b >= 13 && b <= 25) return { lat: Number(a.toFixed(5)), lon: Number(b.toFixed(5)) };
+        if (b >= 48 && b <= 56 && a >= 13 && a <= 25) return { lat: Number(b.toFixed(5)), lon: Number(a.toFixed(5)) };
+        return null;
+      }
+
+      function openDb() {
+        return new Promise(function (resolve, reject) {
+          if (!window.indexedDB) { resolve(null); return; }
+          var req = indexedDB.open('RoutePointDB', 1);
+          req.onupgradeneeded = function (e) {
+            var db = e.target.result;
+            if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+          };
+          req.onsuccess = function () { resolve(req.result); };
+          req.onerror = function () { resolve(null); };
+        });
+      }
+
+      async function idbPut(key, val) {
+        try {
+          var db = await openDb();
+          if (!db) return;
+          return new Promise(function (resolve) {
+            var tx = db.transaction('kv', 'readwrite');
+            tx.objectStore('kv').put(val, key);
+            tx.oncomplete = function () { resolve(true); };
+            tx.onerror = function () { resolve(false); };
+          });
+        } catch (e) {}
+      }
+
+      async function idbGet(key) {
+        try {
+          var db = await openDb();
+          if (!db) return null;
+          return new Promise(function (resolve) {
+            var tx = db.transaction('kv', 'readonly');
+            var r = tx.objectStore('kv').get(key);
+            r.onsuccess = function () { resolve(r.result || null); };
+            r.onerror = function () { resolve(null); };
+          });
+        } catch (e) { return null; }
+      }
+
+      function saveUiState() {
+        try {
+          localStorage.setItem('routepoint_ui_v1', JSON.stringify({
+            dataUrl: state.dataUrl,
+            profileKey: state.profileKey,
+            showAllScope: state.showAllScope,
+            showPlanned: state.showPlanned,
+            mapLayer: state.mapLayer,
+            darkTheme: state.darkTheme,
+            startPoint: state.startPoint,
+            returnToStart: state.returnToStart,
+            startTime: state.startTime,
+            nextDayStartTime: state.nextDayStartTime,
+            defaultVisitMin: state.defaultVisitMin,
+            maxDayHours: state.maxDayHours,
+            daysMode: state.daysMode,
+            stops: state.stops,
+            hotels: state.hotels,
+            savedRoutes: state.savedRoutes
+          }));
+        } catch (e) {}
+      }
+
+      async function saveBaseDatabase() {
+        await idbPut('base_db', {
+          meta: state.meta,
+          vocab: state.vocab,
+          stores: state.stores,
+          rpos: state.rpos,
+          koos: state.koos,
+          hq: state.hq,
+          investments: state.investments
+        });
+      }
+
+      function rebuildStoreIndex() {
+        storeById = {};
+        for (var i = 0; i < state.stores.length; i++) {
+          storeById[state.stores[i].id] = state.stores[i];
+        }
+        // Also index future openings so they can be routed if needed
+        for (var j = 0; j < state.investments.length; j++) {
+          var iv = state.investments[j];
+          if (iv.invCategory === 'open' && !storeById[iv.id]) {
+            storeById[iv.id] = {
+              id: iv.id,
+              city: iv.city || 'Plan',
+              address: iv.address || '',
+              postal: iv.postal || '',
+              lat: iv.lat,
+              lon: iv.lon,
+              kr: iv.kr || '',
+              rpoId: iv.rpoId || '',
+              rpoName: iv.rpoName || '',
+              koo: iv.koo || '',
+              isPlanned: true,
+              invTypeRaw: iv.invTypeRaw || 'Otwarcie',
+              invDate: iv.dateDisplay || iv.dateIso || ''
+            };
+          }
+        }
+      }
+
+      /* ======================================================================
+         2. JSON IMPORT (FILE + URL + DEMO)
+         ====================================================================== */
+      function normalizeDirectUrl(raw) {
+        var u = String(raw || '').trim();
+        if (!u) return '';
+        // GitHub blob -> raw
+        var gh = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+        if (gh) return 'https://raw.githubusercontent.com/' + gh[1] + '/' + gh[2] + '/' + gh[3];
+        // Dropbox -> dl=1
+        if (u.indexOf('dropbox.com') >= 0) {
+          u = u.replace(/[?&]dl=0\b/, '').replace('www.dropbox.com', 'dl.dropboxusercontent.com');
+          return u + (u.indexOf('?') >= 0 ? '&dl=1' : '?dl=1');
+        }
+        // Google Drive view -> uc export
+        var gd = u.match(/drive\.google\.com\/file\/d\/([^\/]+)/i);
+        if (gd) return 'https://drive.google.com/uc?export=download&id=' + gd[1];
+        return u;
+      }
+
+      function ingestProjectJson(data, sourceLabel) {
+        if (!data || !Array.isArray(data.stores) || data.stores.length === 0) {
+          showToast('Nieprawidłowy plik .json — brak listy punktów.', 'error');
+          return false;
+        }
+        state.meta = {
+          name: (data.meta && data.meta.name) || sourceLabel || 'Baza punktów',
+          savedAt: data.savedAt || new Date().toISOString()
+        };
+        state.vocab = (data.vocab && typeof data.vocab === 'object')
+          ? Object.assign({}, DEFAULT_VOCAB, data.vocab)
+          : Object.assign({}, DEFAULT_VOCAB);
+        state.stores = data.stores.filter(function (s) { return isFinite(Number(s.lat)) && isFinite(Number(s.lon)); }).map(function (s) {
+          return Object.assign({}, s, { lat: Number(s.lat), lon: Number(s.lon) });
+        });
+        state.rpos = Array.isArray(data.rpos) ? data.rpos : [];
+        state.koos = Array.isArray(data.koos) ? data.koos : [];
+        state.hq = (data.hq && isFinite(Number(data.hq.lat)) && isFinite(Number(data.hq.lon))) ? data.hq : null;
+        state.investments = Array.isArray(data.investments) ? data.investments : [];
+
+        // Keep only stops that still exist in new DB
+        rebuildStoreIndex();
+        state.stops = state.stops.filter(function (st) { return !!storeById[st.storeId]; });
+
+        // Auto-set default start if none set yet
+        if (!state.startPoint) {
+          if (state.hq && isFinite(state.hq.lat)) {
+            state.startPoint = { label: '🏢 Centrala (' + (state.hq.city || 'HQ') + ')', lat: Number(state.hq.lat), lon: Number(state.hq.lon), src: 'hq' };
+          } else if (state.rpos.length > 0 && isFinite(state.rpos[0].lat)) {
+            state.startPoint = { label: '🏠 ' + state.rpos[0].name + ' (' + (state.rpos[0].city || '') + ')', lat: Number(state.rpos[0].lat), lon: Number(state.rpos[0].lon), src: 'rpo' };
+          }
+        }
+
+        saveBaseDatabase();
+        saveUiState();
+        populateProfileSelect();
+        renderAll();
+        fitMapToVisible();
+        showToast('Wczytano ' + state.stores.length + ' ' + getV().unitGenitive + ' (' + state.rpos.length + ' ' + getV().l3Short + ').', 'success');
+        return true;
+      }
+
+      async function fetchJsonFromUrl(rawUrl) {
+        var norm = normalizeDirectUrl(rawUrl);
+        if (!norm) { showToast('Wklej poprawny link do pliku .json.', 'warn'); return; }
+        state.dataUrl = rawUrl.trim();
+        saveUiState();
+        var btn = document.getElementById('btnFetchUrl');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Pobieranie...'; }
+        try {
+          var sep = norm.indexOf('?') >= 0 ? '&' : '?';
+          var resp = await fetch(norm + sep + '_t=' + Date.now(), { cache: 'no-store' });
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          var data = await resp.json();
+          ingestProjectJson(data, 'Link URL');
+        } catch (err) {
+          showToast('Nie udało się pobrać z linku (' + err.message + '). Upewnij się, że link jest bezpośredni (np. GitHub Raw / publiczny CORS) lub wgraj plik ręcznie.', 'error');
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = '🌐 Wczytaj z linku'; }
+        }
+      }
+
+      function loadDemoDataset() {
+        var demo = {
+          meta: { name: 'Demo — Polska Centralna i Południe' },
+          vocab: DEFAULT_VOCAB,
+          hq: { city: 'Łódź', address: 'Łódź Centrum', lat: 51.7592, lon: 19.4560 },
+          rpos: [
+            { id: 'OP-1', name: 'Opiekun Południe', city: 'Kraków', lat: 50.0647, lon: 19.9450, color: '#c94a61', kooId: 'DYR-1', koo: 'Dyrekcja Południe' },
+            { id: 'OP-2', name: 'Opiekun Centrum', city: 'Łódź', lat: 51.7592, lon: 19.4560, color: '#2563eb', kooId: 'DYR-1', koo: 'Dyrekcja Południe' }
+          ],
+          koos: [
+            { id: 'DYR-1', name: 'Dyrekcja Południe', city: 'Katowice', lat: 50.2649, lon: 19.0238, color: '#c94a61' }
+          ],
+          stores: [
+            { id: 'PKT-101', city: 'Kraków', address: 'ul. Wielicka 28', postal: '30-552', lat: 50.0365, lon: 19.9631, kr: 'Sektor Kraków', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-102', city: 'Wieliczka', address: 'ul. Dembowskiego 12', postal: '32-020', lat: 49.9873, lon: 20.0648, kr: 'Sektor Kraków', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-103', city: 'Bochnia', address: 'ul. Kazimierza Wielkiego 18', postal: '32-700', lat: 49.9690, lon: 20.4302, kr: 'Sektor Tarnów', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-104', city: 'Tarnów', address: 'ul. Krakowska 45', postal: '33-100', lat: 50.0121, lon: 20.9858, kr: 'Sektor Tarnów', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-105', city: 'Nowy Sącz', address: 'ul. Lwowska 80', postal: '33-300', lat: 49.6251, lon: 20.7153, kr: 'Sektor Sącz', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-106', city: 'Nowy Targ', address: 'ul. Szaflarska 93', postal: '34-400', lat: 49.4778, lon: 20.0322, kr: 'Sektor Podhale', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-107', city: 'Zakopane', address: 'ul. Kościuszki 14', postal: '34-500', lat: 49.2992, lon: 19.9496, kr: 'Sektor Podhale', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-108', city: 'Myślenice', address: 'ul. Słowackiego 11', postal: '32-400', lat: 49.8331, lon: 19.9410, kr: 'Sektor Podhale', rpoId: 'OP-1', rpoName: 'Opiekun Południe', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-201', city: 'Piotrków Trybunalski', address: 'al. Sikorskiego 13', postal: '97-300', lat: 51.4052, lon: 19.7030, kr: 'Sektor Łódź S', rpoId: 'OP-2', rpoName: 'Opiekun Centrum', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-202', city: 'Częstochowa', address: 'al. NMP 31', postal: '42-200', lat: 50.8118, lon: 19.1203, kr: 'Sektor Łódź S', rpoId: 'OP-2', rpoName: 'Opiekun Centrum', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-203', city: 'Katowice', address: 'ul. 3 Maja 18', postal: '40-096', lat: 50.2599, lon: 19.0216, kr: 'Sektor Śląsk', rpoId: 'OP-2', rpoName: 'Opiekun Centrum', koo: 'Dyrekcja Południe' },
+            { id: 'PKT-204', city: 'Bielsko-Biała', address: 'ul. Mostowa 5', postal: '43-300', lat: 49.8224, lon: 19.0448, kr: 'Sektor Śląsk', rpoId: 'OP-2', rpoName: 'Opiekun Centrum', koo: 'Dyrekcja Południe' }
+          ]
+        };
+        ingestProjectJson(demo, 'Demo');
+        state.profileKey = 'rpo:OP-1';
+        applyProfileStart(true);
+        state.stops = ['PKT-102', 'PKT-104', 'PKT-105', 'PKT-106', 'PKT-107', 'PKT-108'].map(function (id) {
+          return { storeId: id, day: 1, visitMin: 45, visited: false, note: '' };
+        });
+        state.daysMode = '2';
+        optimizeRoute(false);
+        switchTab('plan');
+      }
+
+      /* ======================================================================
+         3. GEOCODING (PHOTON + NOMINATIM)
+         ====================================================================== */
+      async function geocodeAddress(query) {
+        var q = String(query || '').trim();
+        if (!q) return null;
+        var ll = parseLatLon(q);
+        if (ll) return { lat: ll.lat, lon: ll.lon, label: ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4) };
+
+        try {
+          var pUrl = 'https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(q + ', Polska');
+          var pr = await fetch(pUrl);
+          if (pr.ok) {
+            var pj = await pr.json();
+            if (pj && pj.features && pj.features.length > 0) {
+              var f = pj.features[0];
+              var c = f.geometry.coordinates;
+              var props = f.properties || {};
+              var lbl = [props.name, props.city || props.town || props.village, props.street].filter(Boolean).slice(0, 2).join(', ') || q;
+              return { lat: Number(c[1].toFixed(5)), lon: Number(c[0].toFixed(5)), label: lbl };
+            }
+          }
+        } catch (e) {}
+
+        try {
+          var nUrl = 'https://nominatim.openstreetmap.org/search?format=json&countrycodes=pl&limit=3&q=' + encodeURIComponent(q);
+          var nr = await fetch(nUrl, { headers: { 'Accept-Language': 'pl' } });
+          if (nr.ok) {
+            var nj = await nr.json();
+            if (nj && nj.length > 0) {
+              return {
+                lat: Number(parseFloat(nj[0].lat).toFixed(5)),
+                lon: Number(parseFloat(nj[0].lon).toFixed(5)),
+                label: (nj[0].display_name || q).split(',').slice(0, 2).join(', ')
+              };
+            }
+          }
+        } catch (e2) {}
+        return null;
+      }
+
+      async function reverseGeocodeName(lat, lon) {
+        try {
+          var r = await fetch('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lon);
+          if (r.ok) {
+            var j = await r.json();
+            if (j && j.features && j.features.length > 0) {
+              var p = j.features[0].properties || {};
+              var name = [p.city || p.town || p.village || p.municipality, p.name && p.name !== p.city ? p.name : ''].filter(Boolean).join(' — ');
+              if (name) return name;
+            }
+          }
+        } catch (e) {}
+        // Fallback: nearest store city
+        var bestC = '', bestD = 1e9;
+        for (var i = 0; i < state.stores.length; i++) {
+          var d = haversineKm(lat, lon, state.stores[i].lat, state.stores[i].lon);
+          if (d < bestD) { bestD = d; bestC = state.stores[i].city || ''; }
+        }
+        return bestC ? ('Okolice: ' + bestC) : (lat.toFixed(4) + ', ' + lon.toFixed(4));
+      }
+
+      /* ======================================================================
+         4. OSRM MATRIX & ROUTE ENGINE + TSP + MULTI-DAY + HOTELS
+         ====================================================================== */
+      function getVisibleStores() {
+        var out = [];
+        var pKey = state.showAllScope ? '' : state.profileKey;
+        var pType = '', pId = '', kooName = '';
+        if (pKey.indexOf('rpo:') === 0) { pType = 'rpo'; pId = pKey.slice(4); }
+        else if (pKey.indexOf('koo:') === 0) {
+          pType = 'koo'; pId = pKey.slice(4);
+          var ko = state.koos.find(function (k) { return k.id === pId; });
+          if (ko) kooName = normStr(ko.name);
+        }
+
+        var inRoute = {};
+        for (var rs = 0; rs < state.stops.length; rs++) inRoute[state.stops[rs].storeId] = true;
+
+        for (var i = 0; i < state.stores.length; i++) {
+          var s = state.stores[i];
+          if (inRoute[s.id]) { out.push(s); continue; }
+          if (pType === 'rpo' && s.rpoId !== pId) continue;
+          if (pType === 'koo' && kooName && normStr(s.koo) !== kooName) continue;
+          out.push(s);
+        }
+        if (state.showPlanned && state.investments && state.investments.length > 0) {
+          for (var j = 0; j < state.investments.length; j++) {
+            var iv = state.investments[j];
+            if (iv.invCategory !== 'open' || !isFinite(iv.lat) || !isFinite(iv.lon)) continue;
+            var obj = storeById[iv.id];
+            if (!obj) continue;
+            if (!inRoute[obj.id]) {
+              if (pType === 'rpo' && obj.rpoId !== pId) continue;
+              if (pType === 'koo' && kooName && normStr(obj.koo) !== kooName) continue;
+            }
+            out.push(obj);
+          }
+        }
+        return out;
+      }
+
+      function getEffectiveStart() {
+        if (state.startPoint && isFinite(state.startPoint.lat) && isFinite(state.startPoint.lon)) {
+          return state.startPoint;
+        }
+        if (state.stops.length > 0 && storeById[state.stops[0].storeId]) {
+          var s0 = storeById[state.stops[0].storeId];
+          return { label: s0.id + ' (' + s0.city + ')', lat: s0.lat, lon: s0.lon, src: 'first' };
+        }
+        return null;
+      }
+
+      async function fetchOsrmMatrixForActivePoints() {
+        var pts = [];
+        var seen = {};
+        function reg(p) {
+          if (!p || !isFinite(p.lat) || !isFinite(p.lon)) return;
+          var k = Number(p.lat).toFixed(4) + ',' + Number(p.lon).toFixed(4);
+          if (!seen[k]) { seen[k] = true; pts.push({ lat: Number(p.lat), lon: Number(p.lon) }); }
+        }
+        var sp = getEffectiveStart();
+        if (sp) reg(sp);
+        for (var i = 0; i < state.stops.length; i++) {
+          var s = storeById[state.stops[i].storeId];
+          if (s) reg(s);
+        }
+        Object.keys(state.hotels || {}).forEach(function (nk) {
+          if (state.hotels[nk]) reg(state.hotels[nk]);
+        });
+        if (pts.length < 2 || pts.length > 80) return false;
+
+        try {
+          var coords = pts.map(function (p) { return p.lon.toFixed(5) + ',' + p.lat.toFixed(5); }).join(';');
+          var url = 'https://router.project-osrm.org/table/v1/driving/' + coords + '?annotations=distance,duration';
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 7500) : null;
+          var resp = await fetch(url, ctrl ? { signal: ctrl.signal } : {});
+          if (timer) clearTimeout(timer);
+          if (!resp.ok) return false;
+          var data = await resp.json();
+          if (!data || !data.distances || !data.durations) return false;
+
+          for (var a = 0; a < pts.length; a++) {
+            for (var b = 0; b < pts.length; b++) {
+              if (a === b) continue;
+              var dM = data.distances[a][b];
+              var tS = data.durations[a][b];
+              if (dM != null && tS != null) {
+                state.legCache[legKey(pts[a], pts[b])] = {
+                  km: dM / 1000,
+                  min: Math.max(1, Math.round(tS / 60)),
+                  real: true
+                };
+              }
+            }
+          }
+          state.lastUsedOsrm = true;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      async function fetchOsrmDayGeometries(plan) {
+        state.dayGeoms = {};
+        if (!plan || !plan.days || !plan.days.length) return;
+        for (var i = 0; i < plan.days.length; i++) {
+          var d = plan.days[i];
+          var wps = [];
+          if (d.origin) wps.push(d.origin);
+          for (var s = 0; s < d.stops.length; s++) wps.push(d.stops[s].store);
+          if (d.destination) wps.push(d.destination);
+          if (wps.length < 2) continue;
+
+          try {
+            var cStr = wps.map(function (p) { return Number(p.lon).toFixed(5) + ',' + Number(p.lat).toFixed(5); }).join(';');
+            var url = 'https://router.project-osrm.org/route/v1/driving/' + cStr + '?overview=full&geometries=geojson&steps=false';
+            var resp = await fetch(url);
+            if (resp.ok) {
+              var data = await resp.json();
+              if (data && data.routes && data.routes[0] && data.routes[0].geometry && data.routes[0].geometry.coordinates) {
+                state.dayGeoms[d.dayNum] = data.routes[0].geometry.coordinates.map(function (c) { return [c[1], c[0]]; });
+                // Update exact leg distances from route legs
+                var rLegs = data.routes[0].legs || [];
+                for (var li = 0; li < rLegs.length && li + 1 < wps.length; li++) {
+                  state.legCache[legKey(wps[li], wps[li + 1])] = {
+                    km: (rLegs[li].distance || 0) / 1000,
+                    min: Math.max(1, Math.round((rLegs[li].duration || 0) / 60)),
+                    real: true
+                  };
+                }
+                state.lastUsedOsrm = true;
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      function solveTspOrder(stopObjs, startPt, closeLoop) {
+        var n = stopObjs.length;
+        if (n <= 1) return stopObjs.slice();
+
+        function costIdx(i, j) {
+          var a = i < 0 ? startPt : stopObjs[i].store;
+          var b = j < 0 ? startPt : stopObjs[j].store;
+          return getLeg(a, b).min;
+        }
+        function routeCost(ord) {
+          var c = startPt ? costIdx(-1, ord[0]) : 0;
+          for (var i = 0; i < ord.length - 1; i++) c += costIdx(ord[i], ord[i + 1]);
+          if (closeLoop && startPt) c += costIdx(ord[ord.length - 1], -1);
+          return c;
+        }
+
+        // Multi-start Nearest Neighbor
+        var bestOrd = null, bestC = 1e18;
+        var tries = Math.min(n, 8);
+        for (var t = 0; t < tries; t++) {
+          var used = new Uint8Array(n);
+          var ord = [];
+          var first = t;
+          if (t === 0 && startPt) {
+            var bF = 0, bD = 1e18;
+            for (var k = 0; k < n; k++) {
+              var dk = costIdx(-1, k);
+              if (dk < bD) { bD = dk; bF = k; }
+            }
+            first = bF;
+          }
+          ord.push(first); used[first] = 1;
+          while (ord.length < n) {
+            var last = ord[ord.length - 1];
+            var nxt = -1, nxtD = 1e18;
+            for (var j = 0; j < n; j++) {
+              if (used[j]) continue;
+              var dj = costIdx(last, j);
+              if (dj < nxtD) { nxtD = dj; nxt = j; }
+            }
+            if (nxt < 0) break;
+            ord.push(nxt); used[nxt] = 1;
+          }
+
+          // 2-opt refinement
+          var imp = true, it = 0;
+          var curC = routeCost(ord);
+          while (imp && it < 40) {
+            imp = false; it++;
+            for (var i1 = 0; i1 < n - 1; i1++) {
+              for (var i2 = i1 + 1; i2 < n; i2++) {
+                var cand = ord.slice(0, i1).concat(ord.slice(i1, i2 + 1).reverse(), ord.slice(i2 + 1));
+                var cc = routeCost(cand);
+                if (cc < curC - 0.1) { ord = cand; curC = cc; imp = true; }
+              }
+            }
+            // Or-opt (single node relocation)
+            for (var a = 0; a < n; a++) {
+              var item = ord[a];
+              var rest = ord.slice(0, a).concat(ord.slice(a + 1));
+              for (var pos = 0; pos <= rest.length; pos++) {
+                if (pos === a) continue;
+                var cand2 = rest.slice(0, pos).concat([item], rest.slice(pos));
+                var cc2 = routeCost(cand2);
+                if (cc2 < curC - 0.1) { ord = cand2; curC = cc2; imp = true; break; }
+              }
+              if (imp) break;
+            }
+          }
+          if (curC < bestC) { bestC = curC; bestOrd = ord; }
+        }
+        return bestOrd.map(function (idx) { return stopObjs[idx]; });
+      }
+
+      function assignDaysToOrderedStops(orderedStops) {
+        var n = orderedStops.length;
+        if (n === 0) return;
+        var sp = getEffectiveStart();
+        var maxMin = Math.max(240, (Number(state.maxDayHours) || 9.5) * 60);
+
+        if (state.daysMode !== 'auto') {
+          var targetDays = Math.min(n, Math.max(1, parseInt(state.daysMode, 10) || 1));
+          // Compute cumulative effort (drive + visit) to cut evenly into targetDays
+          var weights = [];
+          var totW = 0;
+          for (var i = 0; i < n; i++) {
+            var prevP = i === 0 ? sp : orderedStops[i - 1].store;
+            var driveM = prevP ? getLeg(prevP, orderedStops[i].store).min : 20;
+            var w = driveM + (Number(orderedStops[i].visitMin) || state.defaultVisitMin);
+            weights.push(w);
+            totW += w;
+          }
+          var perDay = totW / targetDays;
+          var acc = 0, curD = 1;
+          for (var j = 0; j < n; j++) {
+            if (curD < targetDays && acc > 0 && (acc + weights[j] * 0.5) >= perDay * curD) {
+              curD++;
+            }
+            orderedStops[j].day = curD;
+            acc += weights[j];
+          }
+          return;
+        }
+
+        // Auto mode: pack days up to maxMin (including return buffer on last day)
+        var curDay = 1;
+        var dayElapsed = 0;
+        var prevLoc = sp;
+        for (var k = 0; k < n; k++) {
+          var stObj = orderedStops[k];
+          var driveTo = prevLoc ? getLeg(prevLoc, stObj.store).min : 0;
+          var visM = Number(stObj.visitMin) || state.defaultVisitMin;
+          var retBuf = (state.returnToStart && sp && k === n - 1) ? getLeg(stObj.store, sp).min : 0;
+          if (dayElapsed > 0 && (dayElapsed + driveTo + visM + retBuf) > maxMin && curDay < 6) {
+            curDay++;
+            dayElapsed = 0;
+            // Next day starts near previous stop (or hotel if set)
+            var hPrev = state.hotels[String(curDay - 1)];
+            var nextStart = hPrev || prevLoc;
+            driveTo = nextStart ? getLeg(nextStart, stObj.store).min : 0;
+          }
+          stObj.day = curDay;
+          dayElapsed += driveTo + visM;
+          prevLoc = stObj.store;
+        }
+      }
+
+      function computeSchedulePlan() {
+        var sp = getEffectiveStart();
+        var validStops = [];
+        for (var i = 0; i < state.stops.length; i++) {
+          var st = state.stops[i];
+          var store = storeById[st.storeId];
+          if (store) validStops.push({ ref: st, store: store, idx: i });
+        }
+        if (validStops.length === 0) {
+          return { days: [], totalKm: 0, totalDriveMin: 0, totalVisitMin: 0, visitedCnt: 0, totalStops: 0 };
+        }
+
+        // Group by day number (sorted ascending, renumbered continuously 1..D)
+        var dayNums = [];
+        var byDay = {};
+        for (var j = 0; j < validStops.length; j++) {
+          var dNum = Math.max(1, parseInt(validStops[j].ref.day, 10) || 1);
+          if (!byDay[dNum]) { byDay[dNum] = []; dayNums.push(dNum); }
+          byDay[dNum].push(validStops[j]);
+        }
+        dayNums.sort(function (a, b) { return a - b; });
+
+        var daysOut = [];
+        var totKmAll = 0, totDriveAll = 0, totVisitAll = 0, visitedAll = 0;
+        var globalSeq = 0;
+
+        for (var di = 0; di < dayNums.length; di++) {
+          var realDayNum = di + 1;
+          var origDayNum = dayNums[di];
+          var items = byDay[origDayNum];
+          // Normalize stored day number cleanly
+          for (var ni = 0; ni < items.length; ni++) items[ni].ref.day = realDayNum;
+
+          var isFirstDay = (di === 0);
+          var isLastDay = (di === dayNums.length - 1);
+          var prevHotel = !isFirstDay ? (state.hotels[String(realDayNum - 1)] || null) : null;
+          var nextHotel = !isLastDay ? (state.hotels[String(realDayNum)] || null) : null;
+
+          var origin = null;
+          if (isFirstDay) {
+            origin = sp ? { label: sp.label, lat: sp.lat, lon: sp.lon, type: 'home' } : null;
+          } else if (prevHotel) {
+            origin = { label: '🏨 ' + prevHotel.name, lat: prevHotel.lat, lon: prevHotel.lon, type: 'hotel' };
+          } else {
+            var prevDayItems = byDay[dayNums[di - 1]];
+            var prevLast = prevDayItems[prevDayItems.length - 1].store;
+            origin = { label: '🛏️ Nocleg w okolicy: ' + prevLast.city, lat: prevLast.lat, lon: prevLast.lon, type: 'overnight' };
+          }
+
+          var destination = null;
+          if (!isLastDay && nextHotel) {
+            destination = { label: '🏨 ' + nextHotel.name, lat: nextHotel.lat, lon: nextHotel.lon, type: 'hotel' };
+          } else if (isLastDay && state.returnToStart && sp) {
+            destination = { label: sp.label, lat: sp.lat, lon: sp.lon, type: 'home' };
+          }
+
+          var curTime = parseTimeToMin(isFirstDay ? state.startTime : state.nextDayStartTime);
+          var dayStartTime = curTime;
+          var dayKm = 0, dayDrive = 0, dayVisit = 0;
+          var prevPt = origin;
+          var timelineStops = [];
+
+          for (var si = 0; si < items.length; si++) {
+            globalSeq++;
+            var it = items[si];
+            var leg = prevPt ? getLeg(prevPt, it.store) : { km: 0, min: 0, real: false };
+            dayKm += leg.km;
+            dayDrive += leg.min;
+            curTime += leg.min;
+            var arrTime = curTime;
+            var vMin = Number(it.ref.visitMin) || state.defaultVisitMin;
+            dayVisit += vMin;
+            curTime += vMin;
+            var depTime = curTime;
+            if (it.ref.visited) visitedAll++;
+
+            timelineStops.push({
+              seq: globalSeq,
+              stopIdx: it.idx,
+              ref: it.ref,
+              store: it.store,
+              leg: leg,
+              arrMin: arrTime,
+              depMin: depTime,
+              visitMin: vMin
+            });
+            prevPt = it.store;
+          }
+
+          var endLeg = null;
+          if (destination && prevPt) {
+            endLeg = getLeg(prevPt, destination);
+            dayKm += endLeg.km;
+            dayDrive += endLeg.min;
+            curTime += endLeg.min;
+          }
+
+          totKmAll += dayKm;
+          totDriveAll += dayDrive;
+          totVisitAll += dayVisit;
+
+          daysOut.push({
+            dayNum: realDayNum,
+            color: DAY_COLORS[(realDayNum - 1) % DAY_COLORS.length],
+            origin: origin,
+            destination: destination,
+            startMin: dayStartTime,
+            endMin: curTime,
+            endLeg: endLeg,
+            km: dayKm,
+            driveMin: dayDrive,
+            visitMin: dayVisit,
+            totalMin: dayDrive + dayVisit,
+            overtime: (dayDrive + dayVisit) > ((Number(state.maxDayHours) || 9.5) * 60 + 5),
+            stops: timelineStops,
+            nextHotel: nextHotel
+          });
+        }
+
+        return {
+          days: daysOut,
+          totalKm: totKmAll,
+          totalDriveMin: totDriveAll,
+          totalVisitMin: totVisitAll,
+          visitedCnt: visitedAll,
+          totalStops: validStops.length
+        };
+      }
+
+      async function optimizeRoute(useOsrmLive) {
+        if (state.stops.length === 0) { showToast('Dodaj najpierw punkty do trasy.', 'warn'); return; }
+        var btn = document.getElementById('btnOptimizeRoute');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ Liczenie...'; }
+
+        if (useOsrmLive !== false) {
+          await fetchOsrmMatrixForActivePoints();
+        }
+        var sp = getEffectiveStart();
+        var stopObjs = state.stops.map(function (st) {
+          return { ref: st, store: storeById[st.storeId], visitMin: st.visitMin };
+        }).filter(function (x) { return !!x.store; });
+
+        var ordered = solveTspOrder(stopObjs, sp, state.returnToStart);
+        assignDaysToOrderedStops(ordered);
+        state.stops = ordered.map(function (o) {
+          o.ref.day = o.day || o.ref.day || 1;
+          return o.ref;
+        });
+
+        var plan = computeSchedulePlan();
+        if (useOsrmLive !== false) {
+          await fetchOsrmDayGeometries(plan);
+        }
+        saveUiState();
+        renderAll();
+        fitMapToRoute();
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ Optymalizuj trasę'; }
+        showToast('Zoptymalizowano ' + state.stops.length + ' pkt (' + plan.days.length + ' ' + (plan.days.length === 1 ? 'dzień' : 'dni') + ', ' + Math.round(plan.totalKm) + ' km' + (state.lastUsedOsrm ? ' • OSRM' : ' • szac.') + ').', 'success');
+      }
+
+      async function recalcOsrmOnly() {
+        if (state.stops.length === 0) { showToast('Brak punktów na trasie.', 'warn'); return; }
+        var btn = document.getElementById('btnCalcOsrmOnly');
+        if (btn) { btn.disabled = true; btn.textContent = '⏳ OSRM...'; }
+        var ok = await fetchOsrmMatrixForActivePoints();
+        var plan = computeSchedulePlan();
+        await fetchOsrmDayGeometries(plan);
+        saveUiState();
+        renderAll();
+        if (btn) { btn.disabled = false; btn.textContent = '🛣️ Przelicz OSRM'; }
+        showToast(ok || state.lastUsedOsrm ? 'Pobrano rzeczywiste czasy i przebieg dróg OSRM.' : 'Brak odpowiedzi OSRM — użyto szacunku offline.', ok || state.lastUsedOsrm ? 'success' : 'warn');
+      }
+
+      /* ======================================================================
+         5. HOTEL HELPERS (AUTO-MIDPOINT, GEOCODE, MAP PICK, BOOKING / GMAPS)
+         ====================================================================== */
+      async function autoSuggestHotel(nightIdx) {
+        var plan = computeSchedulePlan();
+        var d1 = plan.days[nightIdx - 1];
+        var d2 = plan.days[nightIdx];
+        if (!d1 || !d2 || !d1.stops.length || !d2.stops.length) return;
+        var a = d1.stops[d1.stops.length - 1].store;
+        var b = d2.stops[0].store;
+        var midLat = Number(((a.lat + b.lat) / 2).toFixed(5));
+        var midLon = Number(((a.lon + b.lon) / 2).toFixed(5));
+        showToast('Szukam miejscowości w połowie trasy...', '');
+        var nm = await reverseGeocodeName(midLat, midLon);
+        state.hotels[String(nightIdx)] = { name: nm + ' (środek trasy)', lat: midLat, lon: midLon, auto: true };
+        saveUiState();
+        await fetchOsrmDayGeometries(computeSchedulePlan());
+        renderAll();
+        showToast('Ustawiono punkt noclegu: ' + nm, 'success');
+      }
+
+      async function setHotelByText(nightIdx, text) {
+        var q = String(text || '').trim();
+        if (!q) return;
+        showToast('Wyszukuję lokalizację hotelu...', '');
+        var res = await geocodeAddress(q);
+        if (!res) { showToast('Nie znaleziono adresu — spróbuj nazwy miasta albo wskaż na mapie.', 'warn'); return; }
+        state.hotels[String(nightIdx)] = { name: q, lat: res.lat, lon: res.lon, auto: false };
+        saveUiState();
+        await fetchOsrmDayGeometries(computeSchedulePlan());
+        renderAll();
+        if (map) map.setView([res.lat, res.lon], Math.max(map.getZoom(), 10));
+        showToast('Zapisano hotel: ' + q, 'success');
+      }
+
+      function buildGoogleHotelsUrl(lat, lon) {
+        return 'https://www.google.com/maps/search/hotel/@' + Number(lat).toFixed(5) + ',' + Number(lon).toFixed(5) + ',13z';
+      }
+
+      function buildBookingUrl(cityOrName, lat, lon) {
+        var ss = cityOrName ? encodeURIComponent(cityOrName) : (Number(lat).toFixed(4) + ',' + Number(lon).toFixed(4));
+        return 'https://www.booking.com/searchresults.pl.html?ss=' + ss + '&latitude=' + Number(lat).toFixed(5) + '&longitude=' + Number(lon).toFixed(5);
+      }
+
+      function buildGoogleDayNavUrls(dayObj) {
+        var pts = [];
+        if (dayObj.origin) pts.push(dayObj.origin);
+        for (var i = 0; i < dayObj.stops.length; i++) pts.push(dayObj.stops[i].store);
+        if (dayObj.destination) pts.push(dayObj.destination);
+        if (pts.length < 2) return [];
+
+        // Google Maps supports origin + destination + max 9 waypoints (= 11 points per link)
+        var urls = [];
+        var maxChunk = 10;
+        for (var start = 0; start < pts.length - 1; start += (maxChunk - 1)) {
+          var slice = pts.slice(start, Math.min(pts.length, start + maxChunk));
+          var orig = slice[0].lat.toFixed(5) + ',' + slice[0].lon.toFixed(5);
+          var dest = slice[slice.length - 1].lat.toFixed(5) + ',' + slice[slice.length - 1].lon.toFixed(5);
+          var wps = slice.slice(1, -1).map(function (p) { return p.lat.toFixed(5) + ',' + p.lon.toFixed(5); }).join('|');
+          var u = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + encodeURIComponent(orig) + '&destination=' + encodeURIComponent(dest);
+          if (wps) u += '&waypoints=' + encodeURIComponent(wps);
+          urls.push(u);
+          if (start + maxChunk >= pts.length) break;
+        }
+        return urls;
+      }
+
+      /* ======================================================================
+         6. MAP RENDERING (60 FPS CANVAS)
+         ====================================================================== */
+      function initMap() {
+        map = L.map('map', { center: [52.05, 19.35], zoom: 6, preferCanvas: true, zoomControl: true });
+        tileLayers.voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { attribution: '&copy; OSM &copy; CARTO', maxZoom: 19 });
+        tileLayers.esri = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '&copy; Esri', maxZoom: 18 });
+        tileLayers.osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap', maxZoom: 19 });
+        tileLayers.positron = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: '&copy; OSM &copy; CARTO', maxZoom: 19 });
+
+        canvasRenderer = L.canvas({ padding: 0.5, tolerance: 10 });
+        routeLayer = L.layerGroup().addTo(map);
+        storeLayer = L.layerGroup().addTo(map);
+        markerLayer = L.layerGroup().addTo(map);
+
+        setMapLayer(state.mapLayer);
+
+        map.on('click', async function (ev) {
+          if (!state.mapPickTarget || !ev || !ev.latlng) return;
+          var lat = Number(ev.latlng.lat.toFixed(5));
+          var lon = Number(ev.latlng.lng.toFixed(5));
+          var target = state.mapPickTarget;
+          exitMapPickTarget();
+
+          var lbl = await reverseGeocodeName(lat, lon);
+          if (target.type === 'start') {
+            state.startPoint = { label: '📍 ' + lbl, lat: lat, lon: lon, src: 'map' };
+            saveUiState();
+            renderAll();
+            showToast('Ustawiono punkt startu: ' + lbl, 'success');
+          } else if (target.type === 'hotel') {
+            state.hotels[String(target.nightIdx)] = { name: lbl, lat: lat, lon: lon, auto: false };
+            saveUiState();
+            await fetchOsrmDayGeometries(computeSchedulePlan());
+            renderAll();
+            showToast('Postawiono hotel (Dzień ' + target.nightIdx + '→' + (target.nightIdx + 1) + '): ' + lbl, 'success');
+          }
+        });
+      }
+
+      function setMapLayer(key) {
+        state.mapLayer = tileLayers[key] ? key : 'voyager';
+        if (activeTile && map.hasLayer(activeTile)) map.removeLayer(activeTile);
+        activeTile = tileLayers[state.mapLayer];
+        if (activeTile) activeTile.addTo(map);
+        syncDarkTiles();
+      }
+
+      function syncDarkTiles() {
+        if (!map) return;
+        var pane = map.getPane('tilePane');
+        if (pane) pane.classList.toggle('dark-tiles', !!state.darkTheme);
+      }
+
+      function toggleStopInRoute(storeId) {
+        var idx = state.stops.findIndex(function (s) { return s.storeId === storeId; });
+        if (idx >= 0) {
+          state.stops.splice(idx, 1);
+          state.dayGeoms = {};
+          saveUiState();
+          renderAll();
+          showToast('Usunięto z trasy (' + state.stops.length + ' pkt).', '');
+          return false;
+        } else {
+          var lastDay = state.stops.length > 0 ? (state.stops[state.stops.length - 1].day || 1) : 1;
+          state.stops.push({ storeId: storeId, day: lastDay, visitMin: state.defaultVisitMin, visited: false, note: '' });
+          state.dayGeoms = {};
+          saveUiState();
+          renderAll();
+          var st = storeById[storeId];
+          showToast('Dodano: ' + (st ? (st.id + ' ' + st.city) : storeId) + ' (' + state.stops.length + ' pkt).', 'success');
+          return true;
+        }
+      }
+
+      function addSectorToRoute(krName) {
+        var normKr = normStr(krName);
+        var added = 0;
+        var inRoute = {};
+        state.stops.forEach(function (s) { inRoute[s.storeId] = true; });
+        var lastDay = state.stops.length > 0 ? (state.stops[state.stops.length - 1].day || 1) : 1;
+        for (var i = 0; i < state.stores.length; i++) {
+          var s = state.stores[i];
+          if (normStr(s.kr) === normKr && !inRoute[s.id]) {
+            state.stops.push({ storeId: s.id, day: lastDay, visitMin: state.defaultVisitMin, visited: false, note: '' });
+            inRoute[s.id] = true;
+            added++;
+          }
+        }
+        if (added > 0) {
+          state.dayGeoms = {};
+          saveUiState();
+          renderAll();
+          showToast('Dodano ' + added + ' ' + getV().unitGenitive + ' z ' + getV().l1Short + ': ' + krName, 'success');
+        } else {
+          showToast('Wszystkie punkty z tego sektora są już na trasie.', '');
+        }
+      }
+
+      function openStorePopup(s) {
+        var inIdx = state.stops.findIndex(function (x) { return x.storeId === s.id; });
+        var inRoute = inIdx >= 0;
+        var sp = getEffectiveStart();
+        var dFromStart = sp ? getLeg(sp, s) : null;
+        var v = getV();
+        var gUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
+        var wUrl = 'https://waze.com/ul?ll=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5) + '&navigate=yes';
+
+        var html =
+          '<div>' +
+            '<div class="pop-title">' + (s.isPlanned ? '⚪ ' : '') + esc(s.id) + ' — ' + esc(s.city || '') + (inRoute ? ' <span class="badge badge-ruby">#' + (inIdx + 1) + '</span>' : '') + '</div>' +
+            '<div class="pop-meta"><strong>Adres:</strong> ' + esc(s.address || '—') + (s.postal ? ' (' + esc(s.postal) + ')' : '') + '</div>' +
+            (s.kr ? '<div class="pop-meta"><strong>' + esc(v.l1Short) + ':</strong> ' + esc(s.kr) + (s.rpoName ? ' • <strong>' + esc(v.l3Short) + ':</strong> ' + esc(s.rpoName) : '') + '</div>' : '') +
+            (s.isPlanned ? '<div class="pop-meta"><span class="badge badge-warn">' + esc(s.invTypeRaw || 'Otwarcie') + ' • ' + esc(s.invDate || '') + '</span></div>' : '') +
+            (dFromStart ? '<div class="pop-meta"><strong>Od startu:</strong> ~' + Math.round(dFromStart.km) + ' km (' + fmtDuration(dFromStart.min) + ')</div>' : '') +
+            '<div class="pop-acts">' +
+              '<button type="button" class="btn btn-xs ' + (inRoute ? 'btn-danger' : 'btn-primary') + '" id="popToggleStop" style="flex:1;">' + (inRoute ? '✕ Usuń z trasy' : '➕ Dodaj do trasy') + '</button>' +
+              '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener">🧭 Maps</a>' +
+              '<a class="btn btn-xs" href="' + wUrl + '" target="_blank" rel="noopener">Waze</a>' +
+            '</div>' +
+          '</div>';
+
+        var pop = L.popup({ closeButton: true, offset: [0, -6] })
+          .setLatLng([s.lat, s.lon])
+          .setContent(html)
+          .openOn(map);
+
+        setTimeout(function () {
+          var el = pop.getElement();
+          if (!el) return;
+          var bt = el.querySelector('#popToggleStop');
+          if (bt) bt.onclick = function () {
+            toggleStopInRoute(s.id);
+            map.closePopup();
+          };
+        }, 15);
+      }
+
+      function renderMap(plan) {
+        if (!map) return;
+        storeLayer.clearLayers();
+        routeLayer.clearLayers();
+        markerLayer.clearLayers();
+
+        var rpoColorById = {};
+        for (var r = 0; r < state.rpos.length; r++) rpoColorById[state.rpos[r].id] = state.rpos[r].color || '#64748b';
+
+        var stopLookup = {};
+        for (var di = 0; di < plan.days.length; di++) {
+          var day = plan.days[di];
+          for (var si = 0; si < day.stops.length; si++) {
+            stopLookup[day.stops[si].store.id] = { seq: day.stops[si].seq, color: day.color, visited: day.stops[si].ref.visited, dayNum: day.dayNum };
+          }
+        }
+
+        // 1. Background points (60 FPS Canvas)
+        var vis = getVisibleStores();
+        var hasRoute = plan.totalStops > 0;
+        for (var i = 0; i < vis.length; i++) {
+          var s = vis[i];
+          if (stopLookup[s.id]) continue; // Selected stops drawn as crisp numbered markers on top
+          var fill = s.isPlanned ? '#ffffff' : (rpoColorById[s.rpoId] || '#c94a61');
+          var stroke = s.isPlanned ? '#111827' : '#ffffff';
+          var rad = s.isPlanned ? 5.6 : (hasRoute ? 4.2 : 5.2);
+          (function (stRef) {
+            var cm = L.circleMarker([stRef.lat, stRef.lon], {
+              renderer: canvasRenderer,
+              radius: rad,
+              fillColor: fill,
+              color: stroke,
+              weight: stRef.isPlanned ? 2.2 : 1,
+              fillOpacity: hasRoute ? (stRef.isPlanned ? 0.95 : 0.62) : 0.88,
+              opacity: hasRoute ? 0.72 : 0.92
+            });
+            cm.on('click', function (ev) {
+              if (state.mapPickTarget) return; // Let map click handle start/hotel picking
+              if (ev && L && L.DomEvent) L.DomEvent.stopPropagation(ev);
+              if (state.pickMode) {
+                toggleStopInRoute(stRef.id);
+              } else {
+                openStorePopup(stRef);
+              }
+            });
+            cm.addTo(storeLayer);
+          })(s);
+        }
+
+        // 2. Route polylines per day (OSRM real geometry or dashed fallback)
+        for (var d = 0; d < plan.days.length; d++) {
+          var dayObj = plan.days[d];
+          var geom = state.dayGeoms[dayObj.dayNum];
+          if (geom && geom.length >= 2) {
+            L.polyline(geom, { color: '#ffffff', weight: 6.5, opacity: 0.78, interactive: false }).addTo(routeLayer);
+            L.polyline(geom, { color: dayObj.color, weight: 4.0, opacity: 0.95, interactive: false }).addTo(routeLayer);
+          } else {
+            var linePts = [];
+            if (dayObj.origin) linePts.push([dayObj.origin.lat, dayObj.origin.lon]);
+            for (var k = 0; k < dayObj.stops.length; k++) linePts.push([dayObj.stops[k].store.lat, dayObj.stops[k].store.lon]);
+            if (dayObj.destination) linePts.push([dayObj.destination.lat, dayObj.destination.lon]);
+            if (linePts.length >= 2) {
+              L.polyline(linePts, { color: dayObj.color, weight: 3.4, dashArray: '8, 7', opacity: 0.88, interactive: false }).addTo(routeLayer);
+            }
+          }
+        }
+
+        // 3. Start/Home marker
+        var sp = getEffectiveStart();
+        if (sp && sp.src !== 'first') {
+          var hIco = L.divIcon({ className: '', html: '<div class="rp-pin-home" title="' + esc(sp.label) + '">🏠</div>', iconSize: [34, 34], iconAnchor: [17, 17] });
+          L.marker([sp.lat, sp.lon], { icon: hIco, zIndexOffset: 700 })
+            .bindPopup('<div class="pop-title">🏠 Punkt Start / Meta</div><div class="pop-meta">' + esc(sp.label) + '</div>')
+            .addTo(markerLayer);
+        }
+
+        // 4. Hotel markers between days
+        for (var hi = 0; hi < plan.days.length - 1; hi++) {
+          var nightIdx = plan.days[hi].dayNum;
+          var hObj = state.hotels[String(nightIdx)];
+          if (!hObj || !isFinite(hObj.lat)) continue;
+          var hotIco = L.divIcon({ className: '', html: '<div class="rp-pin-hotel" title="Hotel: ' + esc(hObj.name) + '">🏨</div>', iconSize: [32, 32], iconAnchor: [16, 16] });
+          var hGUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5);
+          L.marker([hObj.lat, hObj.lon], { icon: hotIco, zIndexOffset: 750 })
+            .bindPopup(
+              '<div class="pop-title">🏨 Nocleg: Dzień ' + nightIdx + ' → ' + (nightIdx + 1) + '</div>' +
+              '<div class="pop-meta">' + esc(hObj.name) + '</div>' +
+              '<div class="pop-acts"><a class="btn btn-xs btn-blue" href="' + hGUrl + '" target="_blank" rel="noopener">🧭 Nawiguj do hotelu</a></div>'
+            )
+            .addTo(markerLayer);
+        }
+
+        // 5. Numbered route stop pins
+        for (var d2 = 0; d2 < plan.days.length; d2++) {
+          var dy = plan.days[d2];
+          for (var s2 = 0; s2 < dy.stops.length; s2++) {
+            var item = dy.stops[s2];
+            var st = item.store;
+            var pinHtml = '<div class="rp-pin-stop' + (item.ref.visited ? ' visited' : '') + '" style="background:' + dy.color + ';" title="' + esc(st.id + ' ' + st.city) + '">' + (item.ref.visited ? '✓' : item.seq) + '</div>';
+            var pIco = L.divIcon({ className: '', html: pinHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
+            (function (stRef2) {
+              var mk = L.marker([stRef2.lat, stRef2.lon], { icon: pIco, zIndexOffset: 650 });
+              mk.on('click', function (ev) {
+                if (state.mapPickTarget) return;
+                if (ev && L && L.DomEvent) L.DomEvent.stopPropagation(ev);
+                if (state.pickMode) toggleStopInRoute(stRef2.id);
+                else openStorePopup(stRef2);
+              });
+              mk.addTo(markerLayer);
+            })(st);
+          }
+        }
+      }
+
+      function fitMapToRoute() {
+        if (!map) return;
+        var pts = [];
+        var sp = getEffectiveStart();
+        if (sp && sp.src !== 'first' && state.stops.length > 0) pts.push([sp.lat, sp.lon]);
+        for (var i = 0; i < state.stops.length; i++) {
+          var s = storeById[state.stops[i].storeId];
+          if (s) pts.push([s.lat, s.lon]);
+        }
+        Object.keys(state.hotels || {}).forEach(function (k) {
+          var h = state.hotels[k];
+          if (h && isFinite(h.lat)) pts.push([h.lat, h.lon]);
+        });
+        if (pts.length >= 2) {
+          map.fitBounds(L.latLngBounds(pts), { padding: [55, 55], maxZoom: 12 });
+        } else if (pts.length === 1) {
+          map.setView(pts[0], 11);
+        } else {
+          fitMapToVisible();
+        }
+      }
+
+      function fitMapToVisible() {
+        if (!map) return;
+        var vis = getVisibleStores();
+        if (vis.length === 0) { map.setView([52.05, 19.35], 6); return; }
+        var pts = vis.map(function (s) { return [s.lat, s.lon]; });
+        map.fitBounds(L.latLngBounds(pts), { padding: [45, 45], maxZoom: 11 });
+      }
+
+      /* ======================================================================
+         7. UI RENDERING (TIMELINE, HOTELS, SAVED ROUTES, DATA)
+         ====================================================================== */
+      function populateProfileSelect() {
+        var sel = document.getElementById('selProfile');
+        if (!sel) return;
+        var v = getV();
+        var html = '<option value="">🇵🇱 Cała sieć (' + state.stores.length + ' ' + esc(v.unitShort) + ')</option>';
+        if (state.rpos.length > 0) {
+          html += '<optgroup label="👤 ' + esc(v.l3Full) + ' (' + state.rpos.length + ')">';
+          state.rpos.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pl'); }).forEach(function (r) {
+            html += '<option value="rpo:' + esc(r.id) + '">' + esc(r.name) + (r.city ? ' (' + esc(r.city) + ')' : '') + '</option>';
+          });
+          html += '</optgroup>';
+        }
+        if (state.koos.length > 0) {
+          html += '<optgroup label="🏛️ ' + esc(v.l4Full) + ' (' + state.koos.length + ')">';
+          state.koos.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pl'); }).forEach(function (k) {
+            html += '<option value="koo:' + esc(k.id) + '">' + esc(k.name) + (k.city ? ' (' + esc(k.city) + ')' : '') + '</option>';
+          });
+          html += '</optgroup>';
+        }
+        sel.innerHTML = html;
+        sel.value = state.profileKey || '';
+      }
+
+      function applyProfileStart(silent) {
+        if (state.profileKey.indexOf('rpo:') === 0) {
+          var rp = state.rpos.find(function (x) { return x.id === state.profileKey.slice(4); });
+          if (rp && isFinite(rp.lat)) {
+            state.startPoint = { label: '🏠 ' + rp.name + (rp.city ? ' (' + rp.city + ')' : ''), lat: Number(rp.lat), lon: Number(rp.lon), src: 'rpo' };
+            if (!silent) showToast('Ustawiono profil i start: ' + rp.name, '');
+          }
+        } else if (state.profileKey.indexOf('koo:') === 0) {
+          var ko = state.koos.find(function (x) { return x.id === state.profileKey.slice(4); });
+          if (ko && isFinite(ko.lat)) {
+            state.startPoint = { label: '🏛️ ' + ko.name + (ko.city ? ' (' + ko.city + ')' : ''), lat: Number(ko.lat), lon: Number(ko.lon), src: 'koo' };
+            if (!silent) showToast('Ustawiono profil i start: ' + ko.name, '');
+          }
+        }
+      }
+
+      function renderTimeline(plan) {
+        var wrap = document.getElementById('timelineWrap');
+        if (!wrap) return;
+        if (plan.days.length === 0) {
+          wrap.innerHTML = '<div class="card-soft muted" style="text-align:center;padding:16px 10px;">Brak punktów na trasie. Kliknij punkty na mapie, włącz <strong>👆 Zaznaczaj</strong> albo użyj wyszukiwarki u góry.</div>';
+          return;
+        }
+
+        var v = getV();
+        var totalDaysCount = Math.max(plan.days.length, parseInt(state.daysMode, 10) || plan.days.length, 2);
+        var html = '';
+
+        for (var di = 0; di < plan.days.length; di++) {
+          var d = plan.days[di];
+          var navUrls = buildGoogleDayNavUrls(d);
+          var navBtnsHtml = navUrls.map(function (u, idxU) {
+            var lbl = navUrls.length > 1 ? ('🧭 Maps cz.' + (idxU + 1)) : '🧭 Nawiguj dzień';
+            return '<a class="btn btn-xs btn-blue" href="' + u + '" target="_blank" rel="noopener">' + lbl + '</a>';
+          }).join(' ');
+
+          html += '<div class="day-card">';
+          html += '<div class="day-head">' +
+            '<div class="day-title"><span class="day-dot" style="background:' + d.color + ';"></span>Dzień ' + d.dayNum + ' <span class="badge">' + d.stops.length + ' ' + esc(v.unitShort) + '</span></div>' +
+            '<div class="row-flex" style="gap:4px;">' + navBtnsHtml + '</div>' +
+          '</div>';
+
+          html += '<div class="day-stats">' +
+            '<span>🛣️ <strong>' + Math.round(d.km) + ' km</strong></span>' +
+            '<span>• 🚗 ' + fmtDuration(d.driveMin) + '</span>' +
+            '<span>• ⏱️ wizyty ' + fmtDuration(d.visitMin) + '</span>' +
+            '<span class="badge ' + (d.overtime ? 'badge-bad' : 'badge-ok') + '" style="margin-left:auto;">' +
+              fmtMinToTime(d.startMin) + '–' + fmtMinToTime(d.endMin) + (d.overtime ? ' ⚠️' : '') +
+            '</span>' +
+          '</div>';
+
+          if (d.origin) {
+            html += '<div class="tl-anchor"><span>' + esc(d.origin.label) + '</span><span>Wyjazd ' + fmtMinToTime(d.startMin) + '</span></div>';
+          }
+
+          for (var si = 0; si < d.stops.length; si++) {
+            var it = d.stops[si];
+            var st = it.store;
+            if (it.leg.km > 0.1) {
+              html += '<div class="tl-leg"><span>↘ ' + Math.round(it.leg.km) + ' km • ' + fmtDuration(it.leg.min) + (it.leg.real ? ' (OSRM)' : '') + '</span></div>';
+            }
+
+            var gUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + st.lat.toFixed(5) + ',' + st.lon.toFixed(5);
+            var wUrl = 'https://waze.com/ul?ll=' + st.lat.toFixed(5) + ',' + st.lon.toFixed(5) + '&navigate=yes';
+
+            var dayOpts = '';
+            for (var dc = 1; dc <= Math.min(6, totalDaysCount + 1); dc++) {
+              dayOpts += '<option value="' + dc + '"' + (dc === d.dayNum ? ' selected' : '') + '>D' + dc + '</option>';
+            }
+            var visitOpts = [15, 30, 45, 60, 75, 90, 120].map(function (vm) {
+              return '<option value="' + vm + '"' + (vm === it.visitMin ? ' selected' : '') + '>' + vm + 'm</option>';
+            }).join('');
+
+            html += '<div class="tl-row' + (it.ref.visited ? ' stop-row-visited' : '') + '">';
+            html += '<div class="stop-top">' +
+              '<input type="checkbox" data-stop-vis="' + it.stopIdx + '"' + (it.ref.visited ? ' checked' : '') + ' title="Oznacz jako odwiedzony" style="margin-top:4px;accent-color:var(--success);width:16px;height:16px;cursor:pointer;" />' +
+              '<span class="stop-num" style="background:' + d.color + ';">' + it.seq + '</span>' +
+              '<div class="stop-info">' +
+                '<div class="stop-name">' +
+                  '<span data-zoom-stop="' + esc(st.id) + '" style="cursor:pointer;">' + esc(st.id) + ' — ' + esc(st.city || '') + '</span>' +
+                  '<span class="stop-eta">' + fmtMinToTime(it.arrMin) + '–' + fmtMinToTime(it.depMin) + '</span>' +
+                '</div>' +
+                '<div class="stop-addr">' + esc(st.address || '—') + (st.kr ? ' • ' + esc(v.l1Short) + ': ' + esc(st.kr) : '') + '</div>' +
+              '</div>' +
+            '</div>';
+
+            html += '<div class="stop-ctrl">' +
+              '<select data-stop-day="' + it.stopIdx + '" title="Przenieś na inny dzień">' + dayOpts + '</select>' +
+              '<select data-stop-dur="' + it.stopIdx + '" title="Czas trwania wizyty">' + visitOpts + '</select>' +
+              '<button type="button" class="btn btn-xs" data-stop-up="' + it.stopIdx + '" title="Przesuń wyżej">▲</button>' +
+              '<button type="button" class="btn btn-xs" data-stop-down="' + it.stopIdx + '" title="Przesuń niżej">▼</button>' +
+              '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener" title="Google Maps">🧭</a>' +
+              '<a class="btn btn-xs" href="' + wUrl + '" target="_blank" rel="noopener" title="Waze">W</a>' +
+              '<button type="button" class="btn btn-xs btn-danger" data-stop-del="' + it.stopIdx + '" title="Usuń z trasy" style="margin-left:auto;">✕</button>' +
+            '</div>';
+
+            html += '<div class="stop-note-box">' +
+              '<input type="text" data-stop-note="' + it.stopIdx + '" value="' + esc(it.ref.note || '') + '" placeholder="📝 Notatka do wizyty (np. umówiona godzina, temat)..." />' +
+            '</div>';
+            html += '</div>';
+          }
+
+          if (d.destination && d.endLeg) {
+            html += '<div class="tl-leg"><span>↘ ' + Math.round(d.endLeg.km) + ' km • ' + fmtDuration(d.endLeg.min) + '</span></div>';
+            html += '<div class="tl-anchor"><span>' + esc(d.destination.label) + '</span><span>Przyjazd ' + fmtMinToTime(d.endMin) + '</span></div>';
+          }
+          html += '</div>';
+
+          // Hotel card between Day N and Day N+1
+          if (di < plan.days.length - 1) {
+            var nIdx = d.dayNum;
+            var hObj = state.hotels[String(nIdx)] || null;
+            var lastSt = d.stops[d.stops.length - 1].store;
+            var nextFirst = plan.days[di + 1].stops[0].store;
+            var searchLat = hObj ? hObj.lat : (lastSt.lat + nextFirst.lat) / 2;
+            var searchLon = hObj ? hObj.lon : (lastSt.lon + nextFirst.lon) / 2;
+            var searchCity = hObj ? hObj.name : (lastSt.city || '');
+
+            html += '<div class="hotel-card">' +
+              '<div class="hotel-head">' +
+                '<span>🏨 Nocleg: Dzień ' + nIdx + ' → Dzień ' + (nIdx + 1) + '</span>' +
+                (hObj ? '<button type="button" class="btn btn-xs btn-danger" data-hotel-clear="' + nIdx + '" title="Usuń hotel">✕</button>' : '<span class="badge badge-warn">Brak hotelu</span>') +
+              '</div>' +
+              '<div class="row-flex">' +
+                '<input type="text" data-hotel-inp="' + nIdx + '" value="' + esc(hObj ? hObj.name : '') + '" placeholder="Wpisz nazwę hotelu, miasto lub adres..." style="padding:6px 9px;font-size:11.5px;" />' +
+                '<button type="button" class="btn btn-xs btn-primary" data-hotel-save="' + nIdx + '" title="Zapisz i zgeokoduj hotel">✓</button>' +
+              '</div>' +
+              '<div class="hotel-actions">' +
+                '<button type="button" class="btn btn-xs" data-hotel-pick="' + nIdx + '">📍 Wskaż na mapie</button>' +
+                '<button type="button" class="btn btn-xs" data-hotel-auto="' + nIdx + '">✨ Auto-środek</button>' +
+                '<a class="btn btn-xs btn-blue" href="' + buildGoogleHotelsUrl(searchLat, searchLon) + '" target="_blank" rel="noopener">🗺️ Google Hotele</a>' +
+                '<a class="btn btn-xs" href="' + buildBookingUrl(searchCity, searchLat, searchLon) + '" target="_blank" rel="noopener">🛏️ Booking</a>' +
+              '</div>' +
+            '</div>';
+          }
+        }
+
+        wrap.innerHTML = html;
+
+        // Bind timeline handlers
+        wrap.querySelectorAll('[data-stop-vis]').forEach(function (chk) {
+          chk.onchange = function () {
+            var idx = parseInt(chk.getAttribute('data-stop-vis'), 10);
+            if (state.stops[idx]) { state.stops[idx].visited = chk.checked; saveUiState(); renderAll(); }
+          };
+        });
+        wrap.querySelectorAll('[data-stop-day]').forEach(function (sel) {
+          sel.onchange = function () {
+            var idx = parseInt(sel.getAttribute('data-stop-day'), 10);
+            if (state.stops[idx]) {
+              state.stops[idx].day = parseInt(sel.value, 10) || 1;
+              state.dayGeoms = {};
+              saveUiState(); renderAll();
+            }
+          };
+        });
+        wrap.querySelectorAll('[data-stop-dur]').forEach(function (sel) {
+          sel.onchange = function () {
+            var idx = parseInt(sel.getAttribute('data-stop-dur'), 10);
+            if (state.stops[idx]) {
+              state.stops[idx].visitMin = parseInt(sel.value, 10) || state.defaultVisitMin;
+              saveUiState(); renderAll();
+            }
+          };
+        });
+        wrap.querySelectorAll('[data-stop-up]').forEach(function (b) {
+          b.onclick = function () {
+            var idx = parseInt(b.getAttribute('data-stop-up'), 10);
+            if (idx > 0) {
+              var tmp = state.stops[idx - 1]; state.stops[idx - 1] = state.stops[idx]; state.stops[idx] = tmp;
+              state.dayGeoms = {}; saveUiState(); renderAll();
+            }
+          };
+        });
+        wrap.querySelectorAll('[data-stop-down]').forEach(function (b) {
+          b.onclick = function () {
+            var idx = parseInt(b.getAttribute('data-stop-down'), 10);
+            if (idx >= 0 && idx < state.stops.length - 1) {
+              var tmp = state.stops[idx + 1]; state.stops[idx + 1] = state.stops[idx]; state.stops[idx] = tmp;
+              state.dayGeoms = {}; saveUiState(); renderAll();
+            }
+          };
+        });
+        wrap.querySelectorAll('[data-stop-del]').forEach(function (b) {
+          b.onclick = function () {
+            var idx = parseInt(b.getAttribute('data-stop-del'), 10);
+            if (idx >= 0) { state.stops.splice(idx, 1); state.dayGeoms = {}; saveUiState(); renderAll(); }
+          };
+        });
+        wrap.querySelectorAll('[data-stop-note]').forEach(function (inp) {
+          inp.onchange = function () {
+            var idx = parseInt(inp.getAttribute('data-stop-note'), 10);
+            if (state.stops[idx]) { state.stops[idx].note = inp.value; saveUiState(); }
+          };
+        });
+        wrap.querySelectorAll('[data-zoom-stop]').forEach(function (el) {
+          el.onclick = function () {
+            var st = storeById[el.getAttribute('data-zoom-stop')];
+            if (st && map) {
+              setMobileSheet('peek');
+              map.setView([st.lat, st.lon], Math.max(map.getZoom(), 12));
+              openStorePopup(st);
+            }
+          };
+        });
+
+        // Hotel bindings
+        wrap.querySelectorAll('[data-hotel-save]').forEach(function (b) {
+          b.onclick = function () {
+            var ni = parseInt(b.getAttribute('data-hotel-save'), 10);
+            var inp = wrap.querySelector('[data-hotel-inp="' + ni + '"]');
+            if (inp) setHotelByText(ni, inp.value);
+          };
+        });
+        wrap.querySelectorAll('[data-hotel-inp]').forEach(function (inp) {
+          inp.onkeydown = function (ev) {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              setHotelByText(parseInt(inp.getAttribute('data-hotel-inp'), 10), inp.value);
+            }
+          };
+        });
+        wrap.querySelectorAll('[data-hotel-pick]').forEach(function (b) {
+          b.onclick = function () {
+            var ni = parseInt(b.getAttribute('data-hotel-pick'), 10);
+            startMapPickTarget({ type: 'hotel', nightIdx: ni }, '🏨 Kliknij miejsce na mapie, aby ustawić hotel (Dzień ' + ni + ' → ' + (ni + 1) + ')');
+          };
+        });
+        wrap.querySelectorAll('[data-hotel-auto]').forEach(function (b) {
+          b.onclick = function () { autoSuggestHotel(parseInt(b.getAttribute('data-hotel-auto'), 10)); };
+        });
+        wrap.querySelectorAll('[data-hotel-clear]').forEach(function (b) {
+          b.onclick = function () {
+            var ni = String(b.getAttribute('data-hotel-clear'));
+            delete state.hotels[ni];
+            state.dayGeoms = {};
+            saveUiState(); renderAll();
+            showToast('Usunięto hotel.', '');
+          };
+        });
+      }
+
+      function renderSavedRoutes() {
+        var listEl = document.getElementById('savedRoutesList');
+        var cntEl = document.getElementById('tabSavedCnt');
+        if (cntEl) cntEl.textContent = state.savedRoutes.length;
+        if (!listEl) return;
+        if (state.savedRoutes.length === 0) {
+          listEl.innerHTML = '<div class="muted" style="text-align:center;padding:12px;">Brak zapisanych tras. Ułóż plan w zakładce <strong>Plan</strong> i kliknij <strong>💾 Zapisz</strong>.</div>';
+          return;
+        }
+        listEl.innerHTML = state.savedRoutes.map(function (sr) {
+          return '<div class="saved-item">' +
+            '<div class="row-flex" style="justify-content:space-between;margin-bottom:4px;">' +
+              '<strong style="font-size:12.5px;">' + esc(sr.name) + '</strong>' +
+              '<span class="badge badge-ruby">' + sr.stops.length + ' ' + esc(getV().unitShort) + '</span>' +
+            '</div>' +
+            '<div class="muted" style="margin-bottom:6px;">' + esc(sr.summary || '') + ' • ' + esc(sr.savedAt || '') + '</div>' +
+            '<div class="row-flex">' +
+              '<button type="button" class="btn btn-xs btn-primary" data-load-sr="' + esc(sr.id) + '" style="flex:1;">📂 Wczytaj</button>' +
+              '<button type="button" class="btn btn-xs btn-danger" data-del-sr="' + esc(sr.id) + '">🗑️</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('[data-load-sr]').forEach(function (b) {
+          b.onclick = function () {
+            var sr = state.savedRoutes.find(function (x) { return x.id === b.getAttribute('data-load-sr'); });
+            if (!sr) return;
+            state.stops = JSON.parse(JSON.stringify(sr.stops || []));
+            state.hotels = JSON.parse(JSON.stringify(sr.hotels || {}));
+            if (sr.startPoint) state.startPoint = JSON.parse(JSON.stringify(sr.startPoint));
+            if (sr.startTime) state.startTime = sr.startTime;
+            if (sr.daysMode) state.daysMode = sr.daysMode;
+            state.dayGeoms = {};
+            saveUiState();
+            renderAll();
+            fitMapToRoute();
+            switchTab('plan');
+            showToast('Wczytano trasę: ' + sr.name, 'success');
+          };
+        });
+        listEl.querySelectorAll('[data-del-sr]').forEach(function (b) {
+          b.onclick = function () {
+            var id = b.getAttribute('data-del-sr');
+            state.savedRoutes = state.savedRoutes.filter(function (x) { return x.id !== id; });
+            saveUiState();
+            renderSavedRoutes();
+            showToast('Usunięto zapisaną trasę.', '');
+          };
+        });
+      }
+
+      function renderAll() {
+        var hasDb = state.stores.length > 0;
+        document.getElementById('noDataPrompt').style.display = hasDb ? 'none' : 'block';
+        document.getElementById('planMainContent').style.display = hasDb ? 'block' : 'none';
+
+        var plan = computeSchedulePlan();
+        var v = getV();
+
+        // Sync inputs & labels
+        document.getElementById('tabStopCnt').textContent = plan.totalStops;
+        document.getElementById('kpiKm').textContent = Math.round(plan.totalKm).toLocaleString('pl-PL') + ' km';
+        document.getElementById('kpiDistSource').textContent = state.lastUsedOsrm ? 'Dystans (OSRM)' : 'Dystans (szac.)';
+        document.getElementById('kpiDrive').textContent = fmtDuration(plan.totalDriveMin);
+        document.getElementById('kpiTotalTime').textContent = fmtDuration(plan.totalDriveMin + plan.totalVisitMin);
+
+        var progW = document.getElementById('visitedProgressWrap');
+        if (plan.totalStops > 0) {
+          progW.style.display = 'block';
+          document.getElementById('lblVisitedProgress').textContent = plan.visitedCnt + ' / ' + plan.totalStops + ' odwiedzonych';
+          document.getElementById('visitedProgressBar').style.width = Math.round((plan.visitedCnt / plan.totalStops) * 100) + '%';
+        } else {
+          progW.style.display = 'none';
+        }
+
+        // Mobile peek bar
+        document.getElementById('sheetPeekTitle').textContent =
+          plan.totalStops > 0
+            ? ('🗺️ ' + plan.totalStops + ' ' + v.unitShort + ' • ' + plan.days.length + (plan.days.length === 1 ? ' dzień' : ' dni') + ' • ' + Math.round(plan.totalKm) + ' km')
+            : ('🗺️ Plan trasy (0 ' + v.unitShort + ')');
+
+        var sp = getEffectiveStart();
+        document.getElementById('lblStartSummary').textContent = sp ? ('🏠 Start: ' + sp.label) : '🏠 Start: nie ustawiono';
+        document.getElementById('lblStartCoords').textContent = sp ? (sp.label + ' (' + sp.lat.toFixed(4) + ', ' + sp.lon.toFixed(4) + ')') : 'Nie ustawiono jeszcze punktu startowego.';
+
+        // Data tab status
+        var dsBadge = document.getElementById('dataStatusBadge');
+        dsBadge.textContent = hasDb ? (state.stores.length + ' ' + v.unitShort) : 'Brak bazy';
+        dsBadge.className = 'badge ' + (hasDb ? 'badge-ok' : 'badge-warn');
+        document.getElementById('dataSummaryText').textContent = hasDb
+          ? ('Aktywna baza: ' + (state.meta.name || 'TerenOptima') + ' (' + state.stores.length + ' ' + v.unitGenitive + ', ' + state.rpos.length + ' ' + v.l3Short + '). Zapisana offline w IndexedDB.')
+          : 'Wgraj plik projektu .json z TerenOptima (pamiętany lokalnie w IndexedDB — działa offline).';
+
+        document.getElementById('inpStartTime').value = state.startTime;
+        document.getElementById('inpNextDayTime').value = state.nextDayStartTime;
+        document.getElementById('inpVisitMin').value = state.defaultVisitMin;
+        document.getElementById('inpMaxDayHours').value = state.maxDayHours;
+        document.getElementById('selDaysMode').value = state.daysMode;
+        document.getElementById('chkReturnHome').checked = !!state.returnToStart;
+        document.getElementById('chkShowPlanned').checked = !!state.showPlanned;
+        document.getElementById('chkDarkTheme').checked = !!state.darkTheme;
+        document.getElementById('selMapLayer').value = state.mapLayer;
+        if (document.activeElement !== document.getElementById('inpJsonUrl')) {
+          document.getElementById('inpJsonUrl').value = state.dataUrl || '';
+        }
+        document.getElementById('btnToggleAllScope').classList.toggle('btn-primary', !!state.showAllScope);
+
+        renderTimeline(plan);
+        renderSavedRoutes();
+        renderMap(plan);
+      }
+
+      /* ======================================================================
+         8. SEARCH, PICK MODES, MOBILE SHEET, SAVE & COPY PLAN
+         ====================================================================== */
+      function runSearch(query) {
+        var box = document.getElementById('searchResults');
+        var clr = document.getElementById('btnClearSearch');
+        var q = normStr(query);
+        clr.classList.toggle('visible', q.length > 0);
+        if (q.length < 2 || state.stores.length === 0) { box.classList.remove('visible'); return; }
+
+        var v = getV();
+        var toks = q.split(' ').filter(Boolean);
+        var sectorSet = {};
+        var sectorHits = [];
+        var storeHits = [];
+
+        for (var i = 0; i < state.stores.length; i++) {
+          var s = state.stores[i];
+          var hay = normStr(s.id + ' ' + s.city + ' ' + s.address + ' ' + s.postal + ' ' + s.kr + ' ' + s.rpoName);
+          var ok = toks.every(function (t) { return hay.indexOf(t) >= 0; });
+          if (ok && storeHits.length < 18) storeHits.push(s);
+          if (s.kr && !sectorSet[s.kr] && normStr(s.kr).indexOf(q) >= 0) {
+            sectorSet[s.kr] = true;
+            sectorHits.push(s.kr);
+          }
+        }
+
+        if (sectorHits.length === 0 && storeHits.length === 0) {
+          box.innerHTML = '<div class="muted" style="padding:10px;text-align:center;">Brak wyników dla „' + esc(query) + '”.</div>';
+          box.classList.add('visible');
+          return;
+        }
+
+        var inRoute = {};
+        state.stops.forEach(function (st) { inRoute[st.storeId] = true; });
+
+        var html = '';
+        sectorHits.slice(0, 4).forEach(function (kr) {
+          var cnt = state.stores.filter(function (s) { return s.kr === kr; }).length;
+          html += '<div class="sr-item" data-sr-kr="' + esc(kr) + '">' +
+            '<div class="sr-main"><div class="sr-title">🧭 ' + esc(v.l1Short) + ': ' + esc(kr) + '</div><div class="sr-sub">Dodaj cały sektor (' + cnt + ' ' + esc(v.unitShort) + ')</div></div>' +
+            '<button type="button" class="btn btn-xs btn-primary">+ Cały ' + esc(v.l1Short) + '</button>' +
+          '</div>';
+        });
+
+        storeHits.forEach(function (s) {
+          var isIn = !!inRoute[s.id];
+          html += '<div class="sr-item" data-sr-id="' + esc(s.id) + '">' +
+            '<div class="sr-main"><div class="sr-title">' + esc(s.id) + ' — ' + esc(s.city) + '</div><div class="sr-sub">' + esc(s.address || '—') + (s.kr ? ' • ' + esc(s.kr) : '') + '</div></div>' +
+            '<button type="button" class="btn btn-xs ' + (isIn ? 'btn-danger' : 'btn-primary') + '" data-sr-toggle="' + esc(s.id) + '">' + (isIn ? '✓ Na trasie' : '+ Dodaj') + '</button>' +
+          '</div>';
+        });
+
+        box.innerHTML = html;
+        box.classList.add('visible');
+
+        box.querySelectorAll('[data-sr-kr]').forEach(function (el) {
+          el.onclick = function () {
+            addSectorToRoute(el.getAttribute('data-sr-kr'));
+            box.classList.remove('visible');
+          };
+        });
+        box.querySelectorAll('[data-sr-toggle]').forEach(function (b) {
+          b.onclick = function (ev) {
+            ev.stopPropagation();
+            toggleStopInRoute(b.getAttribute('data-sr-toggle'));
+            runSearch(document.getElementById('searchInput').value);
+          };
+        });
+        box.querySelectorAll('[data-sr-id]').forEach(function (el) {
+          el.onclick = function () {
+            var st = storeById[el.getAttribute('data-sr-id')];
+            box.classList.remove('visible');
+            if (st && map) {
+              setMobileSheet('peek');
+              map.setView([st.lat, st.lon], Math.max(map.getZoom(), 12));
+              openStorePopup(st);
+            }
+          };
+        });
+      }
+
+      function startMapPickTarget(target, bannerMsg) {
+        state.pickMode = false;
+        state.mapPickTarget = target;
+        syncPickBanner();
+        setMobileSheet('peek');
+        document.getElementById('pickBannerTxt').textContent = bannerMsg;
+        document.getElementById('pickBanner').classList.add('visible');
+      }
+
+      function exitMapPickTarget() {
+        state.mapPickTarget = null;
+        syncPickBanner();
+      }
+
+      function syncPickBanner() {
+        var btn = document.getElementById('btnPickMode');
+        var ban = document.getElementById('pickBanner');
+        btn.classList.toggle('active', !!state.pickMode);
+        if (state.mapPickTarget) {
+          ban.classList.add('visible');
+        } else if (state.pickMode) {
+          document.getElementById('pickBannerTxt').textContent = '👆 Klikaj punkty na mapie, aby dodać / usunąć z trasy (' + state.stops.length + ' pkt)';
+          ban.classList.add('visible');
+        } else {
+          ban.classList.remove('visible');
+        }
+      }
+
+      function switchTab(tabName) {
+        document.querySelectorAll('#mainTabs .seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+        });
+        document.querySelectorAll('.tab-pane').forEach(function (p) {
+          p.classList.toggle('active', p.id === 'pane-' + tabName);
+        });
+        if (window.innerWidth <= 900) {
+          var panel = document.getElementById('mainPanel');
+          if (!panel.classList.contains('sheet-half') && !panel.classList.contains('sheet-full')) {
+            setMobileSheet('half');
+          }
+        } else {
+          document.body.classList.remove('panel-collapsed');
+        }
+      }
+
+      function setMobileSheet(mode) {
+        var panel = document.getElementById('mainPanel');
+        var meta = document.getElementById('sheetPeekMeta');
+        panel.classList.remove('sheet-half', 'sheet-full');
+        if (mode === 'half') {
+          panel.classList.add('sheet-half');
+          document.body.classList.add('sheet-expanded');
+          if (meta) meta.textContent = 'Rozwiń w pełni ▲';
+        } else if (mode === 'full') {
+          panel.classList.add('sheet-full');
+          document.body.classList.add('sheet-expanded');
+          if (meta) meta.textContent = 'Zwiń na mapę ▼';
+        } else {
+          document.body.classList.remove('sheet-expanded');
+          if (meta) meta.textContent = 'Stuknij, aby rozwinąć ▲';
+        }
+      }
+
+      function applyTheme(dark) {
+        state.darkTheme = !!dark;
+        document.body.classList.toggle('dark-theme', state.darkTheme);
+        document.getElementById('btnTheme').textContent = state.darkTheme ? '☀️' : '🌙';
+        document.getElementById('chkDarkTheme').checked = state.darkTheme;
+        syncDarkTiles();
+        saveUiState();
+      }
+
+      function copyPlanText() {
+        var plan = computeSchedulePlan();
+        if (plan.days.length === 0) { showToast('Brak punktów na trasie do skopiowania.', 'warn'); return; }
+        var lines = ['🗺️ PLAN TRASY (Route-Point) — ' + plan.totalStops + ' pkt • ' + Math.round(plan.totalKm) + ' km • ' + fmtDuration(plan.totalDriveMin + plan.totalVisitMin)];
+        plan.days.forEach(function (d, di) {
+          lines.push('\n📅 DZIEŃ ' + d.dayNum + ' (' + fmtMinToTime(d.startMin) + '–' + fmtMinToTime(d.endMin) + ' • ' + Math.round(d.km) + ' km)');
+          if (d.origin) lines.push('  ' + fmtMinToTime(d.startMin) + '  ' + d.origin.label);
+          d.stops.forEach(function (it) {
+            lines.push('  ' + fmtMinToTime(it.arrMin) + '–' + fmtMinToTime(it.depMin) + '  #' + it.seq + ' ' + it.store.id + ' ' + it.store.city + (it.store.address ? ', ' + it.store.address : '') + (it.ref.note ? ' [' + it.ref.note + ']' : ''));
+          });
+          if (d.destination) lines.push('  ' + fmtMinToTime(d.endMin) + '  ' + d.destination.label);
+          if (di < plan.days.length - 1 && state.hotels[String(d.dayNum)]) {
+            lines.push('  🏨 Nocleg: ' + state.hotels[String(d.dayNum)].name);
+          }
+        });
+        var txt = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            showToast('Skopiowano harmonogram trasy do schowka.', 'success');
+          }).catch(function () { prompt('Skopiuj plan trasy:', txt); });
+        } else {
+          prompt('Skopiuj plan trasy:', txt);
+        }
+      }
+
+      function saveCurrentRouteAsTemplate() {
+        if (state.stops.length === 0) { showToast('Dodaj najpierw punkty do trasy.', 'warn'); return; }
+        var plan = computeSchedulePlan();
+        var defName = 'Trasa ' + new Date().toLocaleDateString('pl-PL') + ' (' + plan.days.length + 'd, ' + Math.round(plan.totalKm) + ' km)';
+        var name = prompt('Nazwa trasy do zapisania:', defName);
+        if (!name || !name.trim()) return;
+        state.savedRoutes.unshift({
+          id: 'rt_' + Date.now(),
+          name: name.trim(),
+          savedAt: new Date().toLocaleDateString('pl-PL'),
+          summary: plan.days.length + (plan.days.length === 1 ? ' dzień' : ' dni') + ' • ' + Math.round(plan.totalKm) + ' km • ' + fmtDuration(plan.totalDriveMin + plan.totalVisitMin),
+          startTime: state.startTime,
+          daysMode: state.daysMode,
+          startPoint: state.startPoint ? Object.assign({}, state.startPoint) : null,
+          stops: JSON.parse(JSON.stringify(state.stops)),
+          hotels: JSON.parse(JSON.stringify(state.hotels))
+        });
+        saveUiState();
+        renderSavedRoutes();
+        showToast('Zapisano trasę: ' + name.trim(), 'success');
+      }
+
+      /* ======================================================================
+         9. EVENT BINDINGS & BOOTSTRAP
+         ====================================================================== */
+      function bindEvents() {
+        document.querySelectorAll('#mainTabs .seg-btn').forEach(function (b) {
+          b.onclick = function () { switchTab(b.getAttribute('data-tab')); };
+        });
+
+        // Mobile bottom sheet cycling (peek -> half -> full -> peek)
+        document.getElementById('sheetHandleBar').onclick = function () {
+          var p = document.getElementById('mainPanel');
+          if (p.classList.contains('sheet-full')) setMobileSheet('peek');
+          else if (p.classList.contains('sheet-half')) setMobileSheet('full');
+          else setMobileSheet('half');
+        };
+
+        document.getElementById('btnToggleSidebar').onclick = function () {
+          document.body.classList.toggle('panel-collapsed');
+          setTimeout(function () { if (map) map.invalidateSize(); }, 300);
+        };
+        document.getElementById('btnTheme').onclick = function () { applyTheme(!state.darkTheme); };
+        document.getElementById('chkDarkTheme').onchange = function (e) { applyTheme(e.target.checked); };
+        document.getElementById('btnQuickData').onclick = function () { switchTab('data'); };
+
+        // Search
+        var sInp = document.getElementById('searchInput');
+        sInp.addEventListener('input', function () { runSearch(sInp.value); });
+        sInp.addEventListener('focus', function () { if (sInp.value.trim().length >= 2) runSearch(sInp.value); });
+        document.getElementById('btnClearSearch').onclick = function () {
+          sInp.value = ''; runSearch(''); sInp.focus();
+        };
+        document.addEventListener('click', function (ev) {
+          if (!ev.target.closest('.search-wrap')) document.getElementById('searchResults').classList.remove('visible');
+        });
+
+        // Map Orbs
+        document.getElementById('btnPickMode').onclick = function () {
+          state.mapPickTarget = null;
+          state.pickMode = !state.pickMode;
+          if (state.pickMode) setMobileSheet('peek');
+          syncPickBanner();
+        };
+        document.getElementById('btnExitPickBanner').onclick = function () {
+          state.pickMode = false;
+          state.mapPickTarget = null;
+          syncPickBanner();
+        };
+        document.getElementById('btnFitRoute').onclick = fitMapToRoute;
+        document.getElementById('btnMyGps').onclick = function () {
+          if (!navigator.geolocation) { map.setView([52.05, 19.35], 6); return; }
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            var lat = pos.coords.latitude, lon = pos.coords.longitude;
+            if (gpsMarker) map.removeLayer(gpsMarker);
+            gpsMarker = L.circleMarker([lat, lon], { radius: 8, fillColor: '#2563eb', color: '#ffffff', weight: 3, fillOpacity: 0.95 }).addTo(map);
+            map.setView([lat, lon], 11);
+          }, function () {
+            map.setView([52.05, 19.35], 6);
+            showToast('Widok całej Polski (brak uprawnień GPS).', '');
+          }, { timeout: 6000 });
+        };
+
+        // Plan Controls
+        document.getElementById('btnPromptGoData').onclick = function () { switchTab('data'); };
+        document.getElementById('btnPromptLoadDemo').onclick = loadDemoDataset;
+        document.getElementById('btnLoadDemoData').onclick = loadDemoDataset;
+
+        document.getElementById('selProfile').onchange = function (e) {
+          state.profileKey = e.target.value;
+          state.showAllScope = false;
+          applyProfileStart(false);
+          saveUiState();
+          renderAll();
+          fitMapToVisible();
+        };
+        document.getElementById('btnToggleAllScope').onclick = function () {
+          state.showAllScope = !state.showAllScope;
+          saveUiState();
+          renderAll();
+          fitMapToVisible();
+        };
+        document.getElementById('btnEditStartShortcut').onclick = function () { switchTab('data'); };
+
+        document.getElementById('inpStartTime').onchange = function (e) { state.startTime = e.target.value || '07:30'; saveUiState(); renderAll(); };
+        document.getElementById('inpNextDayTime').onchange = function (e) { state.nextDayStartTime = e.target.value || '08:00'; saveUiState(); renderAll(); };
+        document.getElementById('inpVisitMin').onchange = function (e) {
+          var v = Math.max(5, Math.min(240, parseInt(e.target.value, 10) || 45));
+          state.defaultVisitMin = v;
+          saveUiState(); renderAll();
+        };
+        document.getElementById('inpMaxDayHours').onchange = function (e) {
+          state.maxDayHours = Math.max(4, Math.min(16, parseFloat(e.target.value) || 9.5));
+          saveUiState(); renderAll();
+        };
+        document.getElementById('selDaysMode').onchange = function (e) { state.daysMode = e.target.value; saveUiState(); };
+        document.getElementById('chkReturnHome').onchange = function (e) { state.returnToStart = e.target.checked; state.dayGeoms = {}; saveUiState(); renderAll(); };
+
+        document.getElementById('btnOptimizeRoute').onclick = function () { optimizeRoute(true); };
+        document.getElementById('btnCalcOsrmOnly').onclick = recalcOsrmOnly;
+        document.getElementById('btnCopyPlan').onclick = copyPlanText;
+        document.getElementById('btnSaveRouteModal').onclick = saveCurrentRouteAsTemplate;
+        document.getElementById('btnSaveCurrentFromTab').onclick = saveCurrentRouteAsTemplate;
+        document.getElementById('btnClearRoute').onclick = function () {
+          if (state.stops.length === 0) return;
+          state.stops = []; state.hotels = {}; state.dayGeoms = {}; state.lastUsedOsrm = false;
+          saveUiState(); renderAll();
+          showToast('Wyczyszczono bieżącą trasę.', '');
+        };
+
+        // Data & Start Point Controls
+        document.getElementById('fileJsonInput').onchange = function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var rd = new FileReader();
+          rd.onload = function (ev) {
+            try {
+              var data = JSON.parse(ev.target.result);
+              ingestProjectJson(data, f.name.replace(/\.json$/i, ''));
+              switchTab('plan');
+            } catch (err) {
+              showToast('Błąd odczytu pliku JSON: ' + err.message, 'error');
+            }
+          };
+          rd.readAsText(f, 'utf-8');
+          e.target.value = '';
+        };
+        document.getElementById('btnFetchUrl').onclick = function () {
+          fetchJsonFromUrl(document.getElementById('inpJsonUrl').value);
+        };
+        document.getElementById('btnRefreshSavedUrl').onclick = function () {
+          var u = document.getElementById('inpJsonUrl').value || state.dataUrl;
+          if (!u) { showToast('Wpisz najpierw link do pliku .json.', 'warn'); return; }
+          fetchJsonFromUrl(u);
+        };
+        document.getElementById('btnClearDb').onclick = async function () {
+          if (!confirm('Usunąć lokalną bazę punktów i bieżącą trasę?')) return;
+          state.stores = []; state.rpos = []; state.koos = []; state.hq = null; state.investments = [];
+          state.stops = []; state.hotels = {}; state.dayGeoms = {};
+          rebuildStoreIndex();
+          await saveBaseDatabase();
+          saveUiState();
+          populateProfileSelect();
+          renderAll();
+          showToast('Wyczyszczono lokalną bazę.', '');
+        };
+
+        document.getElementById('btnStartFromProfile').onclick = function () {
+          if (!state.profileKey) { showToast('Wybierz najpierw profil w zakładce Plan.', 'warn'); return; }
+          applyProfileStart(false); state.dayGeoms = {}; saveUiState(); renderAll();
+        };
+        document.getElementById('btnStartFromHq').onclick = function () {
+          if (!state.hq || !isFinite(state.hq.lat)) { showToast('Brak zapisanej Centrali (HQ) w pliku bazy.', 'warn'); return; }
+          state.startPoint = { label: '🏢 Centrala (' + (state.hq.city || 'HQ') + ')', lat: Number(state.hq.lat), lon: Number(state.hq.lon), src: 'hq' };
+          state.dayGeoms = {}; saveUiState(); renderAll();
+          showToast('Ustawiono start: Centrala (HQ).', 'success');
+        };
+        document.getElementById('btnStartFromGps').onclick = function () {
+          if (!navigator.geolocation) { showToast('Urządzenie nie obsługuje GPS.', 'warn'); return; }
+          navigator.geolocation.getCurrentPosition(async function (pos) {
+            var lat = Number(pos.coords.latitude.toFixed(5));
+            var lon = Number(pos.coords.longitude.toFixed(5));
+            var lbl = await reverseGeocodeName(lat, lon);
+            state.startPoint = { label: '📍 GPS: ' + lbl, lat: lat, lon: lon, src: 'gps' };
+            state.dayGeoms = {}; saveUiState(); renderAll();
+            showToast('Ustawiono start z GPS: ' + lbl, 'success');
+          }, function () { showToast('Nie udało się pobrać lokalizacji GPS.', 'warn'); }, { timeout: 7000 });
+        };
+        document.getElementById('btnStartPickMap').onclick = function () {
+          startMapPickTarget({ type: 'start' }, '🏠 Kliknij punkt na mapie, aby ustawić Start / Metę');
+        };
+        document.getElementById('btnApplyCustomStart').onclick = async function () {
+          var q = document.getElementById('inpCustomStart').value;
+          if (!q.trim()) return;
+          showToast('Szukam adresu startu...', '');
+          var res = await geocodeAddress(q);
+          if (!res) { showToast('Nie rozpoznano adresu — podaj miasto, kod lub Lat, Lon.', 'warn'); return; }
+          state.startPoint = { label: '🏠 ' + res.label, lat: res.lat, lon: res.lon, src: 'custom' };
+          state.dayGeoms = {}; saveUiState(); renderAll();
+          if (map) map.setView([res.lat, res.lon], 10);
+          showToast('Ustawiono start: ' + res.label, 'success');
+        };
+
+        document.getElementById('selMapLayer').onchange = function (e) { setMapLayer(e.target.value); saveUiState(); };
+        document.getElementById('chkShowPlanned').onchange = function (e) { state.showPlanned = e.target.checked; saveUiState(); renderAll(); };
+
+        document.getElementById('btnCheckUpdate').onclick = async function () {
+          try {
+            var r = await fetch('./version.json?_t=' + Date.now(), { cache: 'no-store' });
+            if (r.ok) {
+              var j = await r.json();
+              if (j.version && j.version !== APP_VERSION) {
+                showToast('Dostępna wersja v' + j.version + ' — odświeżam aplikację...', 'success');
+                if ('serviceWorker' in navigator) {
+                  var regs = await navigator.serviceWorker.getRegistrations();
+                  for (var ri = 0; ri < regs.length; ri++) await regs[ri].update();
+                }
+                setTimeout(function () { location.reload(); }, 900);
+              } else {
+                showToast('Masz najnowszą wersję Route-Point v' + APP_VERSION + '.', 'success');
+              }
+            }
+          } catch (e) {
+            showToast('Tryb offline — brak połączenia z serwerem aktualizacji.', 'warn');
+          }
+        };
+
+        // Drag & drop .json anywhere on window
+        window.addEventListener('dragover', function (e) { e.preventDefault(); });
+        window.addEventListener('drop', function (e) {
+          e.preventDefault();
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f && f.name.toLowerCase().endsWith('.json')) {
+            var rd = new FileReader();
+            rd.onload = function (ev) {
+              try { ingestProjectJson(JSON.parse(ev.target.result), f.name.replace(/\.json$/i, '')); }
+              catch (err) { showToast('Błąd JSON: ' + err.message, 'error'); }
+            };
+            rd.readAsText(f, 'utf-8');
+          }
+        });
+      }
+
+      async function bootstrap() {
+        // Restore lightweight UI state
+        try {
+          var rawUi = localStorage.getItem('routepoint_ui_v1');
+          if (rawUi) {
+            var u = JSON.parse(rawUi);
+            Object.assign(state, u);
+          }
+        } catch (e) {}
+
+        // Restore full DB from IndexedDB
+        var dbData = await idbGet('base_db');
+        if (dbData && Array.isArray(dbData.stores)) {
+          state.meta = dbData.meta || state.meta;
+          state.vocab = Object.assign({}, DEFAULT_VOCAB, dbData.vocab || {});
+          state.stores = dbData.stores;
+          state.rpos = dbData.rpos || [];
+          state.koos = dbData.koos || [];
+          state.hq = dbData.hq || null;
+          state.investments = dbData.investments || [];
+          rebuildStoreIndex();
+        }
+
+        initMap();
+        applyTheme(state.darkTheme);
+        bindEvents();
+        populateProfileSelect();
+        renderAll();
+        if (state.stores.length > 0) fitMapToRoute();
+
+        // Register Service Worker for offline PWA
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        }
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap);
+      else bootstrap();
+    })();
+  </script>
+</body>
+</html>
