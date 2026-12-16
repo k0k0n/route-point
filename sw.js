@@ -1,4 +1,4 @@
-const CACHE_NAME = 'route-point-pwa-v1.1.0';
+const CACHE_NAME = 'route-point-pwa-v1.2.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -41,7 +41,6 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
 
-  // Never intercept live routing, geocoding, weather, hotels, or map tiles
   if (
     url.hostname.includes('osrm.org') ||
     url.hostname.includes('photon.komoot.io') ||
@@ -56,7 +55,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML & version.json so GitHub Pages updates apply immediately
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('version.json')) {
     event.respondWith(
       fetch(req).then((resp) => {
@@ -70,7 +68,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first for static assets & Leaflet CDN
   if (url.origin === self.location.origin || url.hostname === 'unpkg.com') {
     event.respondWith(
       caches.match(req).then((cached) => {
