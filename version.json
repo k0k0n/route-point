@@ -1,6 +1,6 @@
 {
   "app": "Route-Point",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "date": "2026-12-16",
-  "notes": "Pierwsze wydanie Route-Point PWA: import bazy .json z pliku i z linku, profil terenu, mapa Canvas 60 FPS, szybkie zaznaczanie, optymalizacja OSRM, harmonogram z godzinami wizyt (ETA), podział wielodniowy z hotelami między dniami, tryb W drodze oraz eksport całych dni do Google Maps i Waze."
+  "notes": "• 🗺️ Esri World Street ustawiona jako domyślny podkład mapy.\n• ✨ Przyciski przybliżania (+ / -) oraz przełączniki w ustawieniach w pełnym stylu iOS Glass.\n• ⚙️ Naprawiony przycisk ustawień (zębatka w górnej pigułce) — otwiera i zamyka kartę Dane/Ustawienia z podświetleniem aktywnego stanu.\n• 👆 Dodane płynne gesty przeciągania w górę i w dół na dolnym pasku mobilnym (śledzenie palca + szybkie przesunięcie peek / pół ekranu / pełny ekran)."
 }

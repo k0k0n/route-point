@@ -79,9 +79,42 @@
       filter: brightness(0.84) contrast(1.06) saturate(0.85);
     }
     .leaflet-control-attribution { font-size: 9.5px !important; opacity: 0.7; }
-    .leaflet-top.leaflet-left { top: calc(74px + var(--sat)) !important; left: 10px !important; }
+    .leaflet-top.leaflet-left { top: calc(70px + var(--sat)) !important; left: 12px !important; z-index: 630 !important; }
+    .leaflet-top.leaflet-left .leaflet-control { margin: 0 !important; }
+    .leaflet-control-zoom {
+      border: 1px solid var(--glass-border) !important;
+      border-radius: 16px !important;
+      overflow: hidden !important;
+      background: var(--surface) !important;
+      backdrop-filter: blur(22px) saturate(185%) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(185%) !important;
+      box-shadow: var(--shadow-pill) !important;
+      display: flex !important;
+      flex-direction: column !important;
+      transition: opacity 0.18s ease, transform 0.2s var(--ease-spring);
+    }
+    .leaflet-control-zoom a {
+      width: 40px !important;
+      height: 40px !important;
+      line-height: 38px !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      color: var(--text) !important;
+      border: none !important;
+      border-bottom: 0.5px solid var(--hairline) !important;
+      font-family: var(--font-ios) !important;
+      font-size: 20px !important;
+      font-weight: 500 !important;
+      box-shadow: none !important;
+      transition: background 0.14s ease, transform 0.12s ease !important;
+      touch-action: manipulation;
+    }
+    .leaflet-control-zoom a:last-child { border-bottom: none !important; }
+    .leaflet-control-zoom a:hover { background: var(--input-well) !important; color: var(--primary) !important; }
+    .leaflet-control-zoom a:active { background: var(--primary-soft) !important; transform: scale(0.92); }
+    .leaflet-control-zoom a.leaflet-disabled { opacity: 0.35 !important; }
     @media (min-width: 901px) {
-      .leaflet-top.leaflet-left { left: calc(var(--sidebar-w) + 28px) !important; transition: left 0.28s var(--ease-spring); }
+      .leaflet-top.leaflet-left { left: calc(var(--sidebar-w) + 26px) !important; transition: left 0.28s var(--ease-spring); }
       body.panel-collapsed .leaflet-top.leaflet-left { left: 14px !important; }
     }
 
@@ -90,7 +123,7 @@
       position: fixed;
       top: calc(12px + var(--sat));
       left: 12px; right: 12px;
-      z-index: 700;
+      z-index: 780;
       display: flex; align-items: center; gap: 8px;
       pointer-events: none;
     }
@@ -181,11 +214,13 @@
       flex-shrink: 0;
     }
     .icon-btn {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 36px; height: 36px; border-radius: 50%;
       border: 1px solid transparent; background: transparent;
       color: var(--text); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center;
-      font-size: 15px; transition: background 0.14s ease, transform 0.12s ease;
+      font-size: 16px; transition: background 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
+      touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
     }
     .icon-btn:hover { background: var(--input-well); }
     .icon-btn:active { transform: scale(0.92); }
@@ -351,7 +386,26 @@
       padding: 6px 0; cursor: pointer; font-size: 12px; font-weight: 600;
     }
     .check-row input[type="checkbox"] {
-      width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; flex-shrink: 0;
+      -webkit-appearance: none; appearance: none;
+      width: 44px; height: 26px; border-radius: 999px;
+      background: rgba(120, 120, 128, 0.28);
+      position: relative; cursor: pointer; flex-shrink: 0;
+      transition: background 0.2s ease;
+      border: none; outline: none; padding: 0;
+    }
+    .check-row input[type="checkbox"]::after {
+      content: "";
+      position: absolute; top: 2px; left: 2px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.2s var(--ease-spring);
+    }
+    .check-row input[type="checkbox"]:checked {
+      background: var(--primary);
+    }
+    .check-row input[type="checkbox"]:checked::after {
+      transform: translateX(18px);
     }
 
     /* Route Summary KPIs */
@@ -573,23 +627,35 @@
     @media (max-width: 900px) {
       .brand-name, .brand-ver { display: none; }
       .brand-pill { padding: 0 7px; }
+      .search-wrap { flex: 1 1 0% !important; min-width: 0 !important; max-width: none !important; }
+      .search-pill { padding: 0 10px 0 12px; }
       .panel {
         top: auto; left: 8px; right: 8px; bottom: calc(8px + var(--sab));
         width: auto;
-        height: 62px;
-        border-radius: 22px;
+        height: 64px;
+        border-radius: 24px;
+        will-change: height;
       }
-      .panel.sheet-half { height: 54dvh; }
-      .panel.sheet-full { height: calc(100dvh - 78px - var(--sat) - var(--sab)); }
-      .sheet-handle-bar { display: flex; }
-      .panel:not(.sheet-half):not(.sheet-full) .panel-tabs,
-      .panel:not(.sheet-half):not(.sheet-full) .panel-body { display: none; }
+      .panel.is-dragging {
+        transition: none !important;
+      }
+      .panel.sheet-half { height: 55vh; height: 55dvh; }
+      .panel.sheet-full { height: calc(100vh - 76px - var(--sat) - var(--sab)); height: calc(100dvh - 76px - var(--sat) - var(--sab)); }
+      .sheet-handle-bar {
+        display: flex;
+        touch-action: none;
+        padding: 9px 14px 8px;
+      }
+      .panel-tabs { touch-action: none; }
+      .panel:not(.sheet-half):not(.sheet-full):not(.is-dragging) .panel-tabs,
+      .panel:not(.sheet-half):not(.sheet-full):not(.is-dragging) .panel-body { display: none; }
       .map-orbs {
-        bottom: calc(80px + var(--sab));
+        bottom: calc(84px + var(--sab));
         transition: opacity 0.18s ease, transform 0.2s ease;
       }
-      body.sheet-expanded .map-orbs {
-        opacity: 0; pointer-events: none; transform: translateY(10px);
+      body.sheet-expanded .map-orbs,
+      body.sheet-expanded .leaflet-control-zoom {
+        opacity: 0 !important; pointer-events: none !important; transform: translateY(10px);
       }
       #btnToggleSidebar { display: none; }
     }
@@ -615,7 +681,7 @@
         </svg>
       </span>
       <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.0</span>
+      <span class="brand-ver">v1.0.1</span>
     </div>
 
     <div class="search-wrap">
@@ -666,7 +732,7 @@
       <div class="sheet-pill-grab"></div>
       <div class="sheet-peek-row">
         <div class="sheet-peek-title" id="sheetPeekTitle">🗺️ Plan trasy (0 pkt)</div>
-        <div class="sheet-peek-meta" id="sheetPeekMeta">Stuknij, aby rozwinąć ▲</div>
+        <div class="sheet-peek-meta" id="sheetPeekMeta">Przesuń lub stuknij ▲</div>
       </div>
     </div>
 
@@ -845,8 +911,8 @@
           <div style="margin-bottom:7px;">
             <label class="flbl" for="selMapLayer">Podkład mapy</label>
             <select id="selMapLayer">
-              <option value="voyager" selected>CARTO Voyager (czytelny)</option>
-              <option value="esri">Esri World Street</option>
+              <option value="esri" selected>Esri World Street (domyślna)</option>
+              <option value="voyager">CARTO Voyager</option>
               <option value="osm">OpenStreetMap</option>
               <option value="positron">CARTO Light (minimalistyczny)</option>
             </select>
@@ -863,7 +929,7 @@
 
         <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <div>
-            <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.0.0</div>
+            <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.0.1</div>
             <div class="muted" id="lblPwaStatus">Działa offline • Zapis lokalny w IndexedDB</div>
           </div>
           <button type="button" class="btn btn-xs" id="btnCheckUpdate">🔄 Sprawdź</button>
@@ -879,7 +945,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.0.0';
+      var APP_VERSION = '1.0.1';
       var DAY_COLORS = ['#c94a61', '#2563eb', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
 
       var DEFAULT_VOCAB = {
@@ -911,7 +977,7 @@
         profileKey: '',       // '' | 'rpo:<id>' | 'koo:<id>'
         showAllScope: false,
         showPlanned: true,
-        mapLayer: 'voyager',
+        mapLayer: 'esri',
         darkTheme: false,
 
         // Start point
@@ -1084,6 +1150,7 @@
       function saveUiState() {
         try {
           localStorage.setItem('routepoint_ui_v1', JSON.stringify({
+            uiVer: 101,
             dataUrl: state.dataUrl,
             profileKey: state.profileKey,
             showAllScope: state.showAllScope,
@@ -1871,7 +1938,7 @@
       }
 
       function setMapLayer(key) {
-        state.mapLayer = tileLayers[key] ? key : 'voyager';
+        state.mapLayer = tileLayers[key] ? key : 'esri';
         if (activeTile && map.hasLayer(activeTile)) map.removeLayer(activeTile);
         activeTile = tileLayers[state.mapLayer];
         if (activeTile) activeTile.addTo(map);
@@ -2602,39 +2669,205 @@
         }
       }
 
-      function switchTab(tabName) {
+      var activeTabName = 'plan';
+
+      function syncQuickDataBtnState() {
+        var qBtn = document.getElementById('btnQuickData');
+        if (!qBtn) return;
+        var isMob = window.innerWidth <= 900;
+        var panel = document.getElementById('mainPanel');
+        var isOpen = isMob
+          ? !!(panel && (panel.classList.contains('sheet-half') || panel.classList.contains('sheet-full')))
+          : !document.body.classList.contains('panel-collapsed');
+        qBtn.classList.toggle('active', isOpen && activeTabName === 'data');
+      }
+
+      function switchTab(tabName, forceSheetMode) {
+        activeTabName = tabName || 'plan';
         document.querySelectorAll('#mainTabs .seg-btn').forEach(function (b) {
-          b.classList.toggle('active', b.getAttribute('data-tab') === tabName);
+          b.classList.toggle('active', b.getAttribute('data-tab') === activeTabName);
         });
         document.querySelectorAll('.tab-pane').forEach(function (p) {
-          p.classList.toggle('active', p.id === 'pane-' + tabName);
+          p.classList.toggle('active', p.id === 'pane-' + activeTabName);
         });
+        var bodyEl = document.getElementById('panelBody');
+        if (bodyEl) bodyEl.scrollTop = 0;
+
         if (window.innerWidth <= 900) {
           var panel = document.getElementById('mainPanel');
-          if (!panel.classList.contains('sheet-half') && !panel.classList.contains('sheet-full')) {
+          if (forceSheetMode) {
+            setMobileSheet(forceSheetMode);
+          } else if (!panel.classList.contains('sheet-half') && !panel.classList.contains('sheet-full')) {
             setMobileSheet('half');
           }
         } else {
           document.body.classList.remove('panel-collapsed');
         }
+        syncQuickDataBtnState();
       }
 
       function setMobileSheet(mode) {
         var panel = document.getElementById('mainPanel');
         var meta = document.getElementById('sheetPeekMeta');
-        panel.classList.remove('sheet-half', 'sheet-full');
+        if (!panel) return;
+        panel.classList.remove('is-dragging', 'sheet-half', 'sheet-full');
+        panel.style.height = '';
         if (mode === 'half') {
           panel.classList.add('sheet-half');
           document.body.classList.add('sheet-expanded');
-          if (meta) meta.textContent = 'Rozwiń w pełni ▲';
+          if (meta) meta.textContent = 'Przesuń w górę / dół ⇅';
         } else if (mode === 'full') {
           panel.classList.add('sheet-full');
           document.body.classList.add('sheet-expanded');
-          if (meta) meta.textContent = 'Zwiń na mapę ▼';
+          if (meta) meta.textContent = 'Przesuń w dół, aby zwinąć ▼';
         } else {
           document.body.classList.remove('sheet-expanded');
-          if (meta) meta.textContent = 'Stuknij, aby rozwinąć ▲';
+          if (meta) meta.textContent = 'Przesuń lub stuknij ▲';
         }
+        syncQuickDataBtnState();
+      }
+
+      function initMobileSheetGestures() {
+        var panel = document.getElementById('mainPanel');
+        var handle = document.getElementById('sheetHandleBar');
+        var tabsEl = panel ? panel.querySelector('.panel-tabs') : null;
+        var bodyEl = document.getElementById('panelBody');
+        if (!panel || !handle) return;
+
+        var dragging = false;
+        var startY = 0;
+        var startH = 64;
+        var lastY = 0;
+        var lastT = 0;
+        var velocity = 0;
+        var movedPx = 0;
+        var suppressNextClick = false;
+        var fromBodyPull = false;
+
+        function getHeights() {
+          var vh = window.innerHeight || 720;
+          return {
+            peek: 64,
+            half: Math.round(vh * 0.55),
+            full: Math.max(260, vh - 84)
+          };
+        }
+
+        function onTouchStart(ev, isBody) {
+          if (window.innerWidth > 900 || !ev.touches || ev.touches.length !== 1) return;
+          if (isBody) {
+            if (!bodyEl || bodyEl.scrollTop > 2) return;
+            var tag = ev.target && ev.target.tagName ? ev.target.tagName.toUpperCase() : '';
+            if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+          }
+          fromBodyPull = !!isBody;
+          dragging = !isBody;
+          startY = ev.touches[0].clientY;
+          lastY = startY;
+          lastT = Date.now();
+          velocity = 0;
+          movedPx = 0;
+          startH = panel.getBoundingClientRect().height || 64;
+          if (dragging) {
+            panel.classList.add('is-dragging');
+            panel.style.height = startH + 'px';
+          }
+        }
+
+        function onTouchMove(ev) {
+          if (window.innerWidth > 900 || !ev.touches || ev.touches.length !== 1) return;
+          var y = ev.touches[0].clientY;
+          var dy = startY - y; // positive = dragging UP, negative = dragging DOWN
+
+          if (fromBodyPull && !dragging) {
+            // Activate pull-down from top of scrolled content only when swiping downwards
+            if (dy < -10 && bodyEl && bodyEl.scrollTop <= 0) {
+              dragging = true;
+              startY = y;
+              lastY = y;
+              startH = panel.getBoundingClientRect().height || 64;
+              panel.classList.add('is-dragging');
+              panel.style.height = startH + 'px';
+            } else {
+              return;
+            }
+          }
+          if (!dragging) return;
+
+          var now = Date.now();
+          var dt = Math.max(1, now - lastT);
+          velocity = (lastY - y) / dt; // px/ms, positive = flick UP
+          lastY = y;
+          lastT = now;
+          movedPx = Math.max(movedPx, Math.abs(startY - y));
+
+          var hs = getHeights();
+          var targetH = Math.max(hs.peek, Math.min(hs.full, startH + (startY - y)));
+          panel.style.height = Math.round(targetH) + 'px';
+          if (ev.cancelable) ev.preventDefault();
+        }
+
+        function onTouchEnd() {
+          if (!dragging) { fromBodyPull = false; return; }
+          dragging = false;
+          fromBodyPull = false;
+
+          var hs = getHeights();
+          var curH = panel.getBoundingClientRect().height || startH;
+          panel.classList.remove('is-dragging');
+          panel.style.height = '';
+
+          if (movedPx < 10) {
+            // Very small move -> treat as normal click/tap
+            return;
+          }
+          suppressNextClick = true;
+          setTimeout(function () { suppressNextClick = false; }, 260);
+
+          // Snap by flick velocity first, then by position
+          if (velocity > 0.35) {
+            // Fast swipe UP
+            if (startH < hs.half - 40 && curH < hs.half + 90) setMobileSheet('half');
+            else setMobileSheet('full');
+          } else if (velocity < -0.35) {
+            // Fast swipe DOWN
+            if (startH > hs.half + 60 && curH > hs.half - 40) setMobileSheet('half');
+            else setMobileSheet('peek');
+          } else {
+            var dPeek = Math.abs(curH - hs.peek);
+            var dHalf = Math.abs(curH - hs.half);
+            var dFull = Math.abs(curH - hs.full);
+            if (dPeek <= dHalf && dPeek <= dFull) setMobileSheet('peek');
+            else if (dHalf <= dFull) setMobileSheet('half');
+            else setMobileSheet('full');
+          }
+        }
+
+        handle.addEventListener('touchstart', function (e) { onTouchStart(e, false); }, { passive: true });
+        handle.addEventListener('touchmove', onTouchMove, { passive: false });
+        handle.addEventListener('touchend', onTouchEnd, { passive: true });
+        handle.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+        if (tabsEl) {
+          tabsEl.addEventListener('touchstart', function (e) { onTouchStart(e, false); }, { passive: true });
+          tabsEl.addEventListener('touchmove', onTouchMove, { passive: false });
+          tabsEl.addEventListener('touchend', onTouchEnd, { passive: true });
+          tabsEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
+        }
+        if (bodyEl) {
+          bodyEl.addEventListener('touchstart', function (e) { onTouchStart(e, true); }, { passive: true });
+          bodyEl.addEventListener('touchmove', onTouchMove, { passive: false });
+          bodyEl.addEventListener('touchend', onTouchEnd, { passive: true });
+          bodyEl.addEventListener('touchcancel', onTouchEnd, { passive: true });
+        }
+
+        // Tap anywhere on the bottom handle bar (when not dragging) cycles peek -> half -> full -> peek
+        handle.addEventListener('click', function (ev) {
+          if (suppressNextClick) { ev.preventDefault(); ev.stopPropagation(); return; }
+          if (panel.classList.contains('sheet-full')) setMobileSheet('peek');
+          else if (panel.classList.contains('sheet-half')) setMobileSheet('full');
+          else setMobileSheet('half');
+        });
       }
 
       function applyTheme(dark) {
@@ -2701,21 +2934,30 @@
           b.onclick = function () { switchTab(b.getAttribute('data-tab')); };
         });
 
-        // Mobile bottom sheet cycling (peek -> half -> full -> peek)
-        document.getElementById('sheetHandleBar').onclick = function () {
-          var p = document.getElementById('mainPanel');
-          if (p.classList.contains('sheet-full')) setMobileSheet('peek');
-          else if (p.classList.contains('sheet-half')) setMobileSheet('full');
-          else setMobileSheet('half');
-        };
+        initMobileSheetGestures();
 
         document.getElementById('btnToggleSidebar').onclick = function () {
           document.body.classList.toggle('panel-collapsed');
+          syncQuickDataBtnState();
           setTimeout(function () { if (map) map.invalidateSize(); }, 300);
         };
         document.getElementById('btnTheme').onclick = function () { applyTheme(!state.darkTheme); };
         document.getElementById('chkDarkTheme').onchange = function (e) { applyTheme(e.target.checked); };
-        document.getElementById('btnQuickData').onclick = function () { switchTab('data'); };
+        document.getElementById('btnQuickData').onclick = function (ev) {
+          if (ev && typeof ev.stopPropagation === 'function') ev.stopPropagation();
+          var isMob = window.innerWidth <= 900;
+          var panel = document.getElementById('mainPanel');
+          var isDataOpen = activeTabName === 'data' && (
+            isMob ? (panel.classList.contains('sheet-half') || panel.classList.contains('sheet-full'))
+                  : !document.body.classList.contains('panel-collapsed')
+          );
+          if (isDataOpen) {
+            if (isMob) setMobileSheet('peek');
+            else switchTab('plan');
+          } else {
+            switchTab('data', isMob ? 'full' : null);
+          }
+        };
 
         // Search
         var sInp = document.getElementById('searchInput');
@@ -2921,6 +3163,9 @@
           if (rawUi) {
             var u = JSON.parse(rawUi);
             Object.assign(state, u);
+            if (!u.uiVer || Number(u.uiVer) < 101) {
+              state.mapLayer = 'esri';
+            }
           }
         } catch (e) {}
 
@@ -2943,6 +3188,9 @@
         populateProfileSelect();
         renderAll();
         if (state.stores.length > 0) fitMapToRoute();
+
+        syncQuickDataBtnState();
+        window.addEventListener('resize', syncQuickDataBtnState);
 
         // Register Service Worker for offline PWA
         if ('serviceWorker' in navigator) {
