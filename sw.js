@@ -1,4 +1,4 @@
-const CACHE_NAME = 'route-point-pwa-v1.3.0';
+const CACHE_NAME = 'route-point-pwa-v1.3.1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -55,9 +55,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('version.json')) {
+  if (url.pathname.endsWith('version.json')) {
     event.respondWith(
-      fetch(req).then((resp) => {
+      fetch(req, { cache: 'no-store' }).catch(() => caches.match('./version.json'))
+    );
+    return;
+  }
+
+  if (req.mode === 'navigate' || url.pathname.endsWith('.html')) {
+    event.respondWith(
+      fetch(req, { cache: 'no-store' }).then((resp) => {
         if (resp && resp.ok) {
           const cp = resp.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, cp));

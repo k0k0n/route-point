@@ -910,6 +910,44 @@
       color: var(--text); padding: 16px; animation: dropIn 0.2s var(--ease-spring);
     }
 
+
+    /* Automatic Update Notification (iOS 26 Liquid Glass Pill & Gear Dot) */
+    #btnSettingsGear { position: relative; }
+    .gear-upd-dot {
+      display: none; position: absolute; top: 5px; right: 5px;
+      width: 8.5px; height: 8.5px; border-radius: 50%;
+      background: #e11d48; border: 1.5px solid var(--lg-glass-strong);
+      box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25); pointer-events: none;
+    }
+    .gear-upd-dot.visible { display: block; }
+
+    .update-banner {
+      display: none; position: fixed; top: calc(66px + var(--sat)); right: 12px; z-index: 810;
+      width: min(370px, calc(100vw - 24px));
+      padding: 8px 9px 8px 11px; border-radius: 20px;
+      background-color: var(--lg-glass-strong);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 1px solid var(--lg-rim); box-shadow: var(--shadow-float);
+      color: var(--text); align-items: center; gap: 9px;
+    }
+    .update-banner.visible { display: flex; animation: dropIn 0.22s var(--ease-spring); }
+    .upd-ico {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      background: var(--primary-soft); color: var(--primary);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .upd-body { flex: 1; min-width: 0; line-height: 1.28; }
+    .upd-title { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .upd-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
+    .upd-actions { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .upd-notes-box {
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle);
+      border-radius: 14px; padding: 10px 11px; margin: 10px 0 13px;
+      font-size: 12px; line-height: 1.48; color: var(--text);
+      white-space: pre-line; max-height: 220px; overflow-y: auto;
+    }
+
     /* Toast — Frosted iOS 26 Liquid Glass default + Semantic Success / Warn / Error */
     .toast {
       position: fixed; bottom: calc(82px + var(--sab)); left: 50%;
@@ -969,6 +1007,7 @@
       body.sheet-expanded .fb-legend-pill {
         opacity: 0 !important; pointer-events: none !important; transform: translateY(10px);
       }
+      .update-banner { left: 10px; right: 10px; width: auto; }
       .toast { bottom: calc(78px + var(--sab)); }
     }
 
@@ -992,7 +1031,7 @@
         </svg>
       </span>
       <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.3.0</span>
+      <span class="brand-ver">v1.3.1</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -1019,6 +1058,7 @@
           <circle cx="12" cy="12" r="3.2"/>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
+      <span class="gear-upd-dot" id="settingsUpdateDot" aria-hidden="true"></span>
       </button>
     </div>
   </header>
@@ -1028,6 +1068,19 @@
     <span class="pick-dot" aria-hidden="true"></span>
     <span class="pick-txt" id="pickBannerTxt">Zaznaczaj na mapie (0)</span>
     <button type="button" class="pick-done-btn" id="btnExitPickBanner">Gotowe</button>
+  </div>
+
+  <!-- Automatic iOS 26 Liquid Glass Update Notification Banner -->
+  <div class="update-banner" id="updateNotifBanner" role="status" aria-live="polite">
+    <span class="upd-ico" aria-hidden="true"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/></svg></span>
+    <div class="upd-body">
+      <div class="upd-title" id="updBannerTitle">Dostępna aktualizacja</div>
+      <div class="upd-sub" id="updBannerSub">Kliknij, aby zobaczyć zmiany i zaktualizować</div>
+    </div>
+    <div class="upd-actions">
+      <button type="button" class="btn btn-xs btn-primary" id="btnUpdBannerAction">Aktualizuj</button>
+      <button type="button" class="circle-close-btn" id="btnUpdBannerClose" aria-label="Zamknij">×</button>
+    </div>
   </div>
 
   <!-- Feedback Color Map Legend Pill -->
@@ -1117,9 +1170,12 @@
       </div>
 
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
-        <div>
-          <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.3.0</div>
-          <div class="muted">Offline-first • Dane i Feedback lokalnie</div>
+        <div style="min-width:0;">
+          <div class="row-flex" style="gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:12px;">Route-Point PWA v1.3.1</span>
+            <span class="badge badge-ok" id="settingsVerBadge">Aktualna</span>
+          </div>
+          <div class="muted" id="settingsUpdSub">Offline-first • Dane i Feedback lokalnie</div>
         </div>
         <button type="button" class="btn btn-xs" id="btnCheckUpdate"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Sprawdź</span></button>
       </div>
@@ -1258,6 +1314,10 @@
             </div>
 
             <button type="button" class="btn btn-primary btn-block" id="btnOptimizeRoute"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Przelicz drogi, pogodę i korki</span></button>
+            <div class="grid-2" id="routeNavBar" style="display:none;margin-top:7px;">
+              <a class="btn btn-sm btn-blue" id="btnNavGoogleAll" href="#" target="_blank" rel="noopener"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Google Maps</span></a>
+              <a class="btn btn-sm" id="btnNavWazeNext" href="#" target="_blank" rel="noopener"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Waze</span></a>
+            </div>
           </div>
 
           <!-- Harmonogram dniówek + wyszukiwarka hoteli -->
@@ -1480,6 +1540,26 @@
     </div>
   </div>
 
+  <!-- iOS 26 Liquid Glass Update "Co nowego" Modal -->
+  <div class="ios-modal-backdrop center-modal" id="modalUpdateInfo">
+    <div class="ios-dialog-card">
+      <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
+        <div class="ui-lbl" style="font-weight:800;font-size:15px;"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/></svg><span id="updModalTitle">Nowa wersja</span></div>
+        <button type="button" class="circle-close-btn" id="btnUpdModalClose" aria-label="Zamknij">×</button>
+      </div>
+      <div class="row-flex" style="margin-bottom:6px;flex-wrap:wrap;">
+        <span class="badge badge-ruby" id="updModalBadge">v1.3.1 → v1.3.2</span>
+        <span class="muted" id="updModalDate"></span>
+      </div>
+      <div class="muted" style="font-size:12px;">Twoja baza punktów (.json), notatki Feedback i zapisane hotele pozostaną bezpieczne.</div>
+      <div class="upd-notes-box" id="updModalNotes"></div>
+      <div class="grid-2">
+        <button type="button" class="btn" id="btnUpdModalLater">Później</button>
+        <button type="button" class="btn btn-primary" id="btnUpdModalInstall">Aktualizuj teraz</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom iOS 18 Liquid Glass Confirm Dialog -->
   <div class="ios-modal-backdrop center-modal" id="modalIosDialog">
     <div class="ios-dialog-card">
@@ -1499,7 +1579,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.3.0';
+      var APP_VERSION = '1.3.1';
       function paintRangeFill(el) {
         if (!el || el.type !== 'range') return;
         var min = parseFloat(el.min); if (isNaN(min)) min = 0;
@@ -2972,11 +3052,39 @@
         showToast('Gotowe: ' + state.stops.length + ' pkt (' + plan.days.length + (plan.days.length === 1 ? ' dzień' : ' dni') + ', ' + Math.round(plan.totalKm) + ' km).', 'success');
       }
 
+      function buildWazeUrl(pt) {
+        if (!pt || !isValidCoord(pt.lat, pt.lon)) return '#';
+        return 'https://waze.com/ul?ll=' + Number(pt.lat).toFixed(5) + ',' + Number(pt.lon).toFixed(5) + '&navigate=yes';
+      }
+
+      function getNextUnvisitedStopForDay(dayObj) {
+        if (!dayObj || !dayObj.stops || dayObj.stops.length === 0) return null;
+        for (var i = 0; i < dayObj.stops.length; i++) {
+          if (!dayObj.stops[i].ref.visited) return dayObj.stops[i];
+        }
+        return dayObj.stops[0];
+      }
+
       function buildGoogleDayNavUrls(dayObj) {
+        if (!dayObj || !dayObj.stops || dayObj.stops.length === 0) return [];
+        var hasOrig = !!(dayObj.origin && isValidCoord(dayObj.origin.lat, dayObj.origin.lon));
         var pts = [];
-        if (dayObj.origin) pts.push(dayObj.origin);
+        if (hasOrig) pts.push(dayObj.origin);
         for (var i = 0; i < dayObj.stops.length; i++) pts.push(dayObj.stops[i].store);
-        if (dayObj.destination) pts.push(dayObj.destination);
+        if (dayObj.destination && isValidCoord(dayObj.destination.lat, dayObj.destination.lon)) pts.push(dayObj.destination);
+
+        // Gdy brak punktu startowego z przeglądarki (np. GPS nieudostępniony), Google Maps sam bierze bieżącą lokalizację telefonu!
+        if (!hasOrig) {
+          if (pts.length === 1) {
+            return ['https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(pts[0].lat.toFixed(5) + ',' + pts[0].lon.toFixed(5))];
+          }
+          var dest0 = pts[pts.length - 1].lat.toFixed(5) + ',' + pts[pts.length - 1].lon.toFixed(5);
+          var wps0 = pts.slice(0, Math.min(pts.length - 1, 9)).map(function (p) { return p.lat.toFixed(5) + ',' + p.lon.toFixed(5); }).join('|');
+          var u0 = 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest0);
+          if (wps0) u0 += '&waypoints=' + encodeURIComponent(wps0);
+          return [u0];
+        }
+
         if (pts.length < 2) return [];
         var urls = [], maxChunk = 10;
         for (var start = 0; start < pts.length - 1; start += (maxChunk - 1)) {
@@ -3442,9 +3550,13 @@
         for (var di = 0; di < plan.days.length; di++) {
           var d = plan.days[di];
           var navUrls = buildGoogleDayNavUrls(d);
+          var nextDayStop = getNextUnvisitedStopForDay(d);
           var navBtns = navUrls.map(function (u, idxU) {
-            return '<a class="btn btn-xs btn-blue" href="' + u + '" target="_blank" rel="noopener">' + (navUrls.length > 1 ? ('<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Maps cz.' + (idxU + 1)) : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Nawiguj dzień') + '</a>';
+            return '<a class="btn btn-xs btn-blue" href="' + u + '" target="_blank" rel="noopener">' + (navUrls.length > 1 ? ('<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Maps cz.' + (idxU + 1) + '</span>') : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Google Maps</span>') + '</a>';
           }).join(' ');
+          if (nextDayStop) {
+            navBtns += ' <a class="btn btn-xs" href="' + buildWazeUrl(nextDayStop.store) + '" target="_blank" rel="noopener" title="Waze do: ' + esc(nextDayStop.store.id) + '"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Waze</span></a>';
+          }
 
           html += '<div class="day-card">' +
             '<div class="day-head"><div class="day-title"><span class="day-dot" style="background:' + d.color + ';"></span>Dzień ' + d.dayNum + ' <span class="badge">' + d.stops.length + ' ' + esc(v.unitShort) + '</span></div><div class="row-flex" style="gap:4px;">' + navBtns + '</div></div>' +
@@ -3477,8 +3589,8 @@
                 '<button type="button" class="btn btn-xs" data-stop-up="' + it.stopIdx + '">▲</button>' +
                 '<button type="button" class="btn btn-xs" data-stop-down="' + it.stopIdx + '">▼</button>' +
                 '<button type="button" class="btn btn-xs ' + fbBtnCls + '" data-stop-fb="' + esc(st.id) + '" title="Dodaj notatkę Feedback">' + fbBtnTxt + '</button>' +
-                '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener" title="Nawiguj"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></a>' +
-                '<a class="btn btn-xs" href="' + wUrl + '" target="_blank" rel="noopener">W</a>' +
+                '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener" title="Nawiguj w Google Maps"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Maps</span></a>' +
+                '<a class="btn btn-xs" href="' + wUrl + '" target="_blank" rel="noopener" title="Nawiguj w Waze"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Waze</span></a>' +
                 '<button type="button" class="btn btn-xs btn-danger" data-stop-del="' + it.stopIdx + '" style="margin-left:auto;">✕</button>' +
               '</div>' +
             '</div>';
@@ -3504,7 +3616,8 @@
                 '<div class="hotel-sug-top"><div><div class="hotel-sug-name">✓ ' + esc(hObj.name) + '</div>' + (hObj.address ? '<div class="muted" style="font-size:10.5px;">📍 ' + esc(hObj.address) + '</div>' : '') + '</div>' +
                 '<button type="button" class="btn btn-xs ' + (isFavCur ? 'btn-warn' : '') + '" data-hotel-fav-cur="' + nIdx + '">' + (isFavCur ? '⭐' : '☆') + '</button></div>' +
                 '<div class="hotel-sug-acts">' + (hObj.phone ? '<a class="btn btn-xs btn-ok" href="tel:' + esc(hObj.phone) + '"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>' + esc(hObj.phone) + '</span></a>' : '') +
-                '<a class="btn btn-xs btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5) + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Dojazd</span></a></div></div>';
+                '<a class="btn btn-xs btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5) + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Google Maps</span></a>' +
+                '<a class="btn btn-xs" href="' + buildWazeUrl(hObj) + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Waze</span></a></div></div>';
             }
 
             html += '<div class="chips" style="margin-bottom:7px;">' +
@@ -3728,6 +3841,37 @@
           document.getElementById('lblVisitedProgress').textContent = plan.visitedCnt + ' / ' + plan.totalStops + ' odwiedzonych';
           document.getElementById('visitedProgressBar').style.width = Math.round((plan.visitedCnt / plan.totalStops) * 100) + '%';
         } else progW.style.display = 'none';
+
+        // Step 2 Primary Navigation Bar (Google Maps full route + Waze next stop)
+        var navBar = document.getElementById('routeNavBar');
+        var btnGAll = document.getElementById('btnNavGoogleAll');
+        var btnWNext = document.getElementById('btnNavWazeNext');
+        if (navBar && btnGAll && btnWNext) {
+          if (plan.days.length > 0) {
+            var activeDay = plan.days[0];
+            var nextStop = null;
+            for (var dci = 0; dci < plan.days.length; dci++) {
+              for (var sci = 0; sci < plan.days[dci].stops.length; sci++) {
+                if (!plan.days[dci].stops[sci].ref.visited) {
+                  activeDay = plan.days[dci];
+                  nextStop = plan.days[dci].stops[sci];
+                  break;
+                }
+              }
+              if (nextStop) break;
+            }
+            if (!nextStop) nextStop = plan.days[0].stops[0];
+            var gDayUrls = buildGoogleDayNavUrls(activeDay);
+            btnGAll.href = gDayUrls[0] || ('https://www.google.com/maps/dir/?api=1&destination=' + nextStop.store.lat.toFixed(5) + ',' + nextStop.store.lon.toFixed(5));
+            btnGAll.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>' + (plan.days.length > 1 ? ('Google Maps (D' + activeDay.dayNum + ')') : 'Google Maps') + '</span>';
+            btnWNext.href = buildWazeUrl(nextStop.store);
+            btnWNext.title = 'Nawiguj w Waze do: ' + nextStop.store.id + ' (' + (nextStop.store.city || '') + ')';
+            btnWNext.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>' + (plan.totalStops > 1 ? ('Waze (#' + nextStop.seq + ')') : 'Waze') + '</span>';
+            navBar.style.display = 'grid';
+          } else {
+            navBar.style.display = 'none';
+          }
+        }
 
         var sp = getEffectiveStart();
         var cleanSpLbl = sp ? String(sp.label || '').replace(/^[🏠🏛️🏢📍🗺️📌\uFE0F\s]+/, '') : '';
@@ -4343,22 +4487,136 @@
         };
         document.getElementById('selMapLayer').onchange = function (e) { setMapLayer(e.target.value); saveUiState(); };
         document.getElementById('chkShowPlanned').onchange = function (e) { state.showPlanned = e.target.checked; saveUiState(); renderAll(); };
-        document.getElementById('btnCheckUpdate').onclick = async function () {
+        var UPDATE_DISMISS_KEY = 'routepoint_dismissed_upd_ver';
+        var pendingUpdate = null;
+        var lastUpdateCheckTs = 0;
+
+        function cmpSemver(a, b) {
+          var pa = String(a || '0.0.0').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+          var pb = String(b || '0.0.0').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; });
+          for (var i = 0; i < 3; i++) {
+            if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+            if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+          }
+          return 0;
+        }
+
+        function hideUpdateBanner(rememberDismiss) {
+          var ban = document.getElementById('updateNotifBanner');
+          if (ban) ban.classList.remove('visible');
+          if (rememberDismiss && pendingUpdate && pendingUpdate.version) {
+            try { localStorage.setItem(UPDATE_DISMISS_KEY, String(pendingUpdate.version)); } catch (e) {}
+          }
+        }
+
+        function showUpdateNotification(info, forceBanner) {
+          pendingUpdate = info;
+          var dot = document.getElementById('settingsUpdateDot');
+          if (dot) dot.classList.add('visible');
+          var badge = document.getElementById('settingsVerBadge');
+          if (badge) { badge.textContent = 'Nowa v' + info.version; badge.className = 'badge badge-bad'; }
+          var sub = document.getElementById('settingsUpdSub');
+          if (sub) sub.textContent = 'Dostępna aktualizacja v' + info.version;
+          var btnChk = document.getElementById('btnCheckUpdate');
+          if (btnChk) {
+            btnChk.className = 'btn btn-xs btn-primary';
+            btnChk.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Aktualizuj</span>';
+          }
+
+          var dismissed = '';
+          try { dismissed = localStorage.getItem(UPDATE_DISMISS_KEY) || ''; } catch (e) {}
+          if (!forceBanner && dismissed === String(info.version)) return;
+
+          var ban = document.getElementById('updateNotifBanner');
+          var tEl = document.getElementById('updBannerTitle');
+          var sEl = document.getElementById('updBannerSub');
+          if (tEl) tEl.textContent = 'Nowa wersja Route-Point v' + info.version;
+          if (sEl) {
+            var cleanNote = String(info.notes || '').replace(/\s+/g, ' ').trim();
+            sEl.textContent = cleanNote ? (cleanNote.slice(0, 68) + (cleanNote.length > 68 ? '…' : '')) : ('Masz v' + APP_VERSION + ' — kliknij, aby zaktualizować');
+          }
+          if (ban) ban.classList.add('visible');
+        }
+
+        function openUpdateModal() {
+          if (!pendingUpdate) return;
+          hideUpdateBanner(false);
+          closeSettingsDrop();
+          document.getElementById('updModalTitle').textContent = 'Aktualizacja do v' + pendingUpdate.version;
+          document.getElementById('updModalBadge').textContent = 'v' + APP_VERSION + ' → v' + pendingUpdate.version;
+          document.getElementById('updModalDate').textContent = pendingUpdate.date ? ('Wydanie: ' + pendingUpdate.date) : '';
+          document.getElementById('updModalNotes').textContent = (pendingUpdate.notes && String(pendingUpdate.notes).trim())
+            ? String(pendingUpdate.notes).trim()
+            : 'Poprawki stabilności, wyglądu i wydajności aplikacji Route-Point.';
+          document.getElementById('modalUpdateInfo').classList.add('visible');
+        }
+
+        function closeUpdateModal(rememberDismiss) {
+          document.getElementById('modalUpdateInfo').classList.remove('visible');
+          if (rememberDismiss) hideUpdateBanner(true);
+        }
+
+        async function performAppUpdate() {
+          var btnInst = document.getElementById('btnUpdModalInstall');
+          if (btnInst) { btnInst.disabled = true; btnInst.textContent = 'Aktualizowanie...'; }
+          try { localStorage.removeItem(UPDATE_DISMISS_KEY); } catch (e) {}
+          showToast('Pobieranie nowej wersji — dane i Feedback pozostają bezpieczne...', 'success');
           try {
-            var r = await fetchWithTimeout('./version.json?_t=' + Date.now(), 6000, { cache: 'no-store' });
-            if (r.ok) {
-              var j = await r.json();
-              if (j.version && j.version !== APP_VERSION) {
-                showToast('Dostępna wersja v' + j.version + ' — aktualizuję...', 'success');
-                if ('serviceWorker' in navigator) {
-                  var regs = await navigator.serviceWorker.getRegistrations();
-                  for (var ri = 0; ri < regs.length; ri++) await regs[ri].update();
-                }
-                setTimeout(function () { location.reload(); }, 900);
-              } else showToast('Masz najnowszą wersję Route-Point v' + APP_VERSION + '.', 'success');
+            if ('serviceWorker' in navigator) {
+              var regs = await navigator.serviceWorker.getRegistrations();
+              for (var ri = 0; ri < regs.length; ri++) {
+                try { await regs[ri].update(); } catch (e1) {}
+              }
             }
-          } catch (e) { showToast('Tryb offline — brak połączenia z serwerem.', 'warn'); }
+            if (window.caches && typeof caches.keys === 'function') {
+              var cKeys = await caches.keys();
+              for (var ci = 0; ci < cKeys.length; ci++) {
+                if (cKeys[ci].indexOf('route-point-pwa') === 0) {
+                  try { await caches.delete(cKeys[ci]); } catch (e2) {}
+                }
+              }
+            }
+          } catch (e) {}
+          setTimeout(function () { location.reload(); }, 550);
+        }
+
+        async function checkAppUpdate(interactive) {
+          var now = Date.now();
+          if (!interactive && lastUpdateCheckTs && (now - lastUpdateCheckTs) < 15 * 60 * 1000) return;
+          lastUpdateCheckTs = now;
+          try {
+            var r = await fetchWithTimeout('./version.json?_t=' + now, 6000, { cache: 'no-store' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            var j = await r.json();
+            if (j && j.version && cmpSemver(j.version, APP_VERSION) > 0) {
+              showUpdateNotification(j, !!interactive);
+              if (interactive) openUpdateModal();
+            } else if (interactive) {
+              showToast('Masz najnowszą wersję Route-Point v' + APP_VERSION + '.', 'success');
+            }
+          } catch (e) {
+            if (interactive) showToast('Tryb offline — brak połączenia z serwerem.', 'warn');
+          }
+        }
+
+        document.getElementById('btnCheckUpdate').onclick = function () {
+          if (pendingUpdate) openUpdateModal();
+          else checkAppUpdate(true);
         };
+        document.getElementById('btnUpdBannerAction').onclick = openUpdateModal;
+        document.getElementById('btnUpdBannerClose').onclick = function () { hideUpdateBanner(true); };
+        document.getElementById('btnUpdModalClose').onclick = function () { closeUpdateModal(false); };
+        document.getElementById('btnUpdModalLater').onclick = function () { closeUpdateModal(true); };
+        document.getElementById('btnUpdModalInstall').onclick = performAppUpdate;
+        document.getElementById('modalUpdateInfo').onclick = function (e) {
+          if (e.target.id === 'modalUpdateInfo') closeUpdateModal(false);
+        };
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) checkAppUpdate(false);
+        });
+        window.addEventListener('online', function () { checkAppUpdate(false); });
+        window._checkRoutePointUpdate = checkAppUpdate;
 
         window.addEventListener('dragover', function (e) { e.preventDefault(); });
         window.addEventListener('drop', function (e) {
@@ -4429,7 +4687,14 @@
         if (state.stops.length > 0 && state.useLiveWeather) fetchLiveWeatherForRoute(false);
 
         window.addEventListener('resize', syncDockButtons);
-        if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(function () {});
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').then(function (reg) {
+            if (reg) reg.addEventListener('updatefound', function () {
+              setTimeout(function () { if (window._checkRoutePointUpdate) window._checkRoutePointUpdate(false); }, 1200);
+            });
+          }).catch(function () {});
+        }
+        setTimeout(function () { if (window._checkRoutePointUpdate) window._checkRoutePointUpdate(false); }, 1500);
       }
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootstrap);
