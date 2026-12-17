@@ -1,6 +1,6 @@
 {
   "app": "Road Buddy",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "date": "2026-12-17",
-  "notes": "• 📝 Podgląd zapisanych notatek prosto z karty punktu: po kliknięciu „Pokaż notatkę” (lub licznika w nagłówku) otwiera się lekkie okno nad mapą z pełną listą notatek dla tego punktu, opcjami Edytuj / Usuń i przyciskiem „+ Dodaj nową notatkę”.\n• 🔎 Ta sama wygoda na liście trasy i w górnej wyszukiwarce: przy punktach z notatkami widać kolor oceny i liczbę wpisów, a kliknięcie otwiera najpierw podgląd notatek zamiast pustego formularza.\n• ✨ Czystsza karta punktu na mapie — bez uciętego podglądu treści na starcie."
+  "notes": "• 📍 Nowy znacznik pozycji GPS: delikatna, pulsująca niebieska kropka (jak w aplikacjach nawigacyjnych), która nie zasłania pobliskich punktów i przepuszcza kliknięcia. Dla ręcznie wybranego domu lub Centrali (HQ) zostaje subtelna, kompaktowa ikona domu/budynku.\n• 💡 Pigułka „Warto odwiedzić” w Kroku 1 i lekka karta z listą do 15 punktów w pobliżu Twojej trasy: szybki wybór promienia (15 / 25 / 40 km), filtr opiekuna/sektora/okolicy, oznaczenie notatek Feedback i dodawanie kolejnych punktów jednym kliknięciem."
 }

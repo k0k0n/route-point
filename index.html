@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* ==========================================================================
-       ROAD BUDDY v1.4.1 — DESIGN SYSTEM UI
+       ROAD BUDDY v1.4.2 — DESIGN SYSTEM UI
        • Wielowarstwowy półprzezroczysty interfejs z miękkim rozmyciem i cieniem
        • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz (parametry w Ustawieniach)
        • Nowoczesne przełączniki i suwaki kapsułowe z dynamicznym wypełnieniem
@@ -816,10 +816,22 @@
       display: flex; align-items: center; justify-content: center;
     }
     .rp-pin-stop.visited { opacity: 0.72; border-style: dashed; }
+    .rp-pin-gps {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #007aff; border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 5px rgba(0, 122, 255, 0.22), 0 2px 6px rgba(0, 122, 255, 0.36);
+      pointer-events: none;
+      animation: gpsHaloPulse 2.6s ease-out infinite;
+    }
     .rp-pin-home {
-      width: 34px; height: 34px; border-radius: 50%; background: #1c1c1e; color: #ffffff;
-      border: 2.5px solid #ffffff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
+      width: 26px; height: 26px; border-radius: 50%;
+      background: rgba(28, 28, 34, 0.88); color: #ffffff;
+      border: 2px solid #ffffff; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.30);
       display: flex; align-items: center; justify-content: center;
+    }
+    .rp-pin-home.rp-pin-hq {
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2b2438 0%, #c94a61 100%);
     }
     .rp-pin-hotel {
       width: 32px; height: 32px; border-radius: 11px;
@@ -902,6 +914,26 @@
 
 
 
+
+    /* Worth Visiting Pill (Step 1) & Floating Modal List */
+    .worth-pill-btn {
+      width: 100%; margin-top: 8px; padding: 8px 12px; border-radius: 999px;
+      border: 0.5px solid var(--lg-rim-subtle);
+      background-color: var(--lg-glass-card-inner);
+      background-image: var(--lg-sheen-card);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; box-shadow: var(--shadow-card);
+      transition: transform 0.14s var(--ease-spring), border-color 0.14s ease, background 0.14s ease;
+      touch-action: manipulation;
+    }
+    .worth-pill-btn:active { transform: scale(0.97); }
+    .worth-pill-right { display: inline-flex; align-items: center; gap: 5px; color: var(--text-muted); flex-shrink: 0; }
+    .worth-dialog { width: 100%; max-width: 440px; max-height: 80dvh; display: flex; flex-direction: column; }
+    .worth-controls { display: flex; flex-direction: column; gap: 7px; padding-bottom: 9px; border-bottom: 0.5px solid var(--lg-stroke); flex-shrink: 0; }
+    .worth-list { flex: 1; overflow-y: auto; margin-top: 9px; padding-right: 2px; overscroll-behavior: contain; }
+    .worth-list .sug-row:last-child { margin-bottom: 0; }
+
     /* Lightweight Store Notes Preview Modal */
     .store-notes-dialog { width: 100%; max-width: 420px; max-height: 78dvh; display: flex; flex-direction: column; }
     .store-notes-list { flex: 1; overflow-y: auto; margin: 10px 0 12px; padding-right: 2px; overscroll-behavior: contain; }
@@ -977,6 +1009,7 @@
       .ios-opt-btn:hover { background: var(--lg-glass-well); }
       .btn:hover { filter: brightness(0.97); }
       .btn-primary:hover { filter: brightness(1.06); }
+      .worth-pill-btn:hover { border-color: var(--primary); }
     }
 
     /* Mobile Responsive (2-Pill Bottom Dock + Smooth Sheet Above Dock) */
@@ -1010,6 +1043,7 @@
     }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes gpsHaloPulse { 0% { box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.28), 0 2px 6px rgba(0, 122, 255, 0.36); } 70% { box-shadow: 0 0 0 11px rgba(0, 122, 255, 0), 0 2px 6px rgba(0, 122, 255, 0.36); } 100% { box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.28), 0 2px 6px rgba(0, 122, 255, 0.36); } }
     @keyframes dropIn { from { opacity: 0; transform: translateY(-8px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
     @keyframes sheetUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
   </style>
@@ -1029,7 +1063,7 @@
         </svg>
       </span>
       <span class="brand-name">Road Buddy</span>
-      <span class="brand-ver">v1.4.1</span>
+      <span class="brand-ver">v1.4.2</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -1263,7 +1297,7 @@
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div style="min-width:0;">
           <div class="row-flex" style="gap:6px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.4.1</span>
+            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.4.2</span>
             <span class="badge badge-ok" id="settingsVerBadge">Aktualna</span>
           </div>
           <div class="muted" id="settingsUpdSub">Offline-first • Dane i Feedback lokalnie</div>
@@ -1347,20 +1381,14 @@
               <button type="button" class="btn btn-sm btn-primary" id="btnStepPickMap"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Klikaj na mapie</span></button>
               <button type="button" class="btn btn-sm" id="btnAddNearest4">+ 4 najbliższe</button>
             </div>
-          </div>
 
-          <!-- PROPONOWANE PUNKTY PO DRODZE (widoczne gdy jest min. 1 punkt) -->
-          <div class="card" id="enRouteSugCard" style="display:none;">
-            <div class="step-head">
-              <div class="step-title"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Proponowane punkty po drodze</span></div>
-              <button type="button" class="btn btn-xs btn-primary" id="btnAutoFill4"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Dobierz do 4</span></button>
-            </div>
-            <div class="chips" id="sugScopeChips" style="margin-bottom:8px;">
-              <button type="button" class="chip active" data-sug-scope="rpo">Ten sam opiekun</button>
-              <button type="button" class="chip" data-sug-scope="kr">Ten sam sektor</button>
-              <button type="button" class="chip" data-sug-scope="all">Wszystkie w okolicy</button>
-            </div>
-            <div id="enRouteSugList" class="muted">Dodaj pierwszy punkt, aby zobaczyć przystanki po drodze.</div>
+            <button type="button" class="worth-pill-btn" id="btnOpenWorthVisiting" style="display:none;">
+              <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Warto odwiedzić</span></span>
+              <span class="worth-pill-right">
+                <span class="badge badge-ruby" id="worthVisitCnt">0</span>
+                <svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+            </button>
           </div>
 
           <!-- KROK 2: PRZELICZ TRASĘ, KOLEJNOŚĆ, POGODA, KORKI I HARMONOGRAM -->
@@ -1494,6 +1522,35 @@
     </div>
   </div>
 
+  <!-- Worth Visiting Nearby Points Modal (up to 15 nearby/en-route points) -->
+  <div class="ios-modal-backdrop center-modal" id="modalWorthVisiting">
+    <div class="ios-dialog-card worth-dialog">
+      <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
+        <div class="ui-lbl" style="font-weight:800;font-size:15px;"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Warto odwiedzić</span><span class="badge badge-ruby" id="wvModalCount">0</span></div>
+        <div class="row-flex" style="gap:6px;">
+          <button type="button" class="btn btn-xs btn-primary" id="btnAutoFill4"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Dobierz do 4</span></button>
+          <button type="button" class="circle-close-btn" id="wvModalClose" aria-label="Zamknij">×</button>
+        </div>
+      </div>
+      <div class="worth-controls">
+        <div class="row-flex" style="justify-content:space-between;flex-wrap:wrap;">
+          <span class="muted" style="font-weight:700;">Promień od trasy:</span>
+          <div class="chips" id="sugRadiusChips">
+            <button type="button" class="chip" data-sug-rad="15">15 km</button>
+            <button type="button" class="chip active" data-sug-rad="25">25 km</button>
+            <button type="button" class="chip" data-sug-rad="40">40 km</button>
+          </div>
+        </div>
+        <div class="chips" id="sugScopeChips">
+          <button type="button" class="chip active" data-sug-scope="rpo">Ten sam opiekun</button>
+          <button type="button" class="chip" data-sug-scope="kr">Ten sam sektor</button>
+          <button type="button" class="chip" data-sug-scope="all">Wszystkie w okolicy</button>
+        </div>
+      </div>
+      <div class="worth-list" id="enRouteSugList"></div>
+    </div>
+  </div>
+
   <!-- Lightweight Store Notes Preview Modal (opens over map) -->
   <div class="ios-modal-backdrop center-modal" id="modalStoreNotes">
     <div class="ios-dialog-card store-notes-dialog">
@@ -1551,7 +1608,7 @@
         <button type="button" class="circle-close-btn" id="btnUpdModalClose" aria-label="Zamknij">×</button>
       </div>
       <div class="row-flex" style="margin-bottom:6px;flex-wrap:wrap;">
-        <span class="badge badge-ruby" id="updModalBadge">v1.4.1 → v1.4.2</span>
+        <span class="badge badge-ruby" id="updModalBadge">v1.4.2 → v1.4.3</span>
         <span class="muted" id="updModalDate"></span>
       </div>
       <div class="muted" style="font-size:12px;">Twoja baza punktów (.json), notatki Feedback i zapisane hotele pozostaną bezpieczne.</div>
@@ -1582,7 +1639,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.4.1';
+      var APP_VERSION = '1.4.2';
       function paintRangeFill(el) {
         if (!el || el.type !== 'range') return;
         var min = parseFloat(el.min); if (isNaN(min)) min = 0;
@@ -1613,8 +1670,7 @@
             state.startPoint = { label: 'GPS: ' + lbl, lat: lat, lon: lon, src: 'gps' };
             state.dayGeoms = {};
             if (map) {
-              if (gpsMarker) map.removeLayer(gpsMarker);
-              gpsMarker = L.circleMarker([lat, lon], { radius: 8, fillColor: '#007aff', color: '#ffffff', weight: 3, fillOpacity: 0.95 }).addTo(map);
+              if (gpsMarker) { map.removeLayer(gpsMarker); gpsMarker = null; }
               if (recenterMap) map.setView([lat, lon], 11);
             }
             saveUiState(); renderAll();
@@ -1694,6 +1750,7 @@
 
         // En-route suggestions
         suggestScope: 'rpo',
+        suggestRadiusKm: 25,
 
         // Route stops & geometry
         stops: [],                // [{ storeId, day, visitMin, visited }]
@@ -1932,6 +1989,7 @@
             hotelThresholdKm: state.hotelThresholdKm,
             hotelSearchAnchor: state.hotelSearchAnchor,
             suggestScope: state.suggestScope,
+            suggestRadiusKm: state.suggestRadiusKm,
             colorMapByFeedback: state.colorMapByFeedback,
             stops: state.stops,
             hotels: state.hotels,
@@ -2974,36 +3032,67 @@
           var pE = estRoad(chain[e].lat, chain[e].lon, chain[e + 1].lat, chain[e + 1].lon);
           edgeKm.push(pE.km); edgeMin.push(pE.min);
         }
-        var scope = state.suggestScope || 'rpo', cands = [];
+
+        var scope = state.suggestScope || 'rpo';
+        var radKm = Math.max(10, Math.min(60, Number(state.suggestRadiusKm) || 25));
+        var corrLimit = Math.min(25, Math.round(radKm * 0.72));
+        var cands = [];
+
         for (var si = 0; si < state.stores.length; si++) {
           var cand = state.stores[si];
           if (inSet[cand.id] || !isValidCoord(cand.lat, cand.lon)) continue;
           if (scope === 'rpo' && Object.keys(refRpoIds).length > 0 && !refRpoIds[String(cand.rpoId)]) continue;
           if (scope === 'kr' && Object.keys(refKrs).length > 0 && !refKrs[normStr(cand.kr)]) continue;
+
           var minStopKm = 1e9;
-          for (var os = 0; os < ordered.length; os++) { var ds = haversineKm(ordered[os].lat, ordered[os].lon, cand.lat, cand.lon); if (ds < minStopKm) minStopKm = ds; }
+          var nearStopId = '';
+          for (var os = 0; os < ordered.length; os++) {
+            var ds = haversineKm(ordered[os].lat, ordered[os].lon, cand.lat, cand.lon);
+            if (ds < minStopKm) { minStopKm = ds; nearStopId = ordered[os].id; }
+          }
           var corrKm = 1e9;
-          for (var cp = 0; cp < corrPts.length - 1; cp++) { var dc = distPointToSegKm(cand.lat, cand.lon, corrPts[cp][0], corrPts[cp][1], corrPts[cp + 1][0], corrPts[cp + 1][1]); if (dc < corrKm) corrKm = dc; }
-          if (corrKm > 22 && minStopKm > 16) continue;
+          for (var cp = 0; cp < corrPts.length - 1; cp++) {
+            var dc = distPointToSegKm(cand.lat, cand.lon, corrPts[cp][0], corrPts[cp][1], corrPts[cp + 1][0], corrPts[cp + 1][1]);
+            if (dc < corrKm) corrKm = dc;
+          }
+
+          var inRadius = (minStopKm <= radKm);
+          var inCorridor = (chain.length >= 2 && corrKm <= corrLimit);
+          if (!inRadius && !inCorridor) continue;
+
           var bestDk = 1e9, bestDm = 1e9;
-          if (chain.length <= 1) { var d0 = estRoad(ordered[0].lat, ordered[0].lon, cand.lat, cand.lon); bestDk = d0.km; bestDm = d0.min; }
-          else {
+          if (chain.length <= 1) {
+            var d0 = estRoad(ordered[0].lat, ordered[0].lon, cand.lat, cand.lon);
+            bestDk = d0.km; bestDm = d0.min;
+          } else {
             for (var e2 = 0; e2 < chain.length - 1; e2++) {
               var dA = estRoad(chain[e2].lat, chain[e2].lon, cand.lat, cand.lon);
               var dB = estRoad(cand.lat, cand.lon, chain[e2 + 1].lat, chain[e2 + 1].lon);
               var dk = Math.max(0, dA.km + dB.km - edgeKm[e2]), dm = Math.max(0, dA.min + dB.min - edgeMin[e2]);
               if (minStopKm > 0.4) {
-                var exK = Math.max(1.2, corrKm * 0.55), exM = Math.max(3, Math.round(exK * 1.2 + 2));
+                var exK = Math.max(1.2, Math.min(minStopKm, corrKm) * 0.55), exM = Math.max(3, Math.round(exK * 1.2 + 2));
                 if (dk < exK) dk = exK; if (dm < exM) dm = exM;
               }
               if (dk < bestDk) { bestDk = dk; bestDm = dm; }
             }
           }
-          if (bestDk > 28 || bestDm > 30) continue;
-          cands.push({ store: cand, addKm: Number(bestDk.toFixed(1)), addMin: Math.round(bestDm), tag: minStopKm <= 6 ? 'near' : 'corridor' });
+          var maxDetour = inRadius ? (radKm * 2.4 + 14) : (corrLimit * 2.0 + 10);
+          if (bestDk > maxDetour) continue;
+
+          var nearRoadKm = Math.max(1, Math.round(minStopKm * 1.25));
+          var score = inRadius ? (minStopKm * 1.15 + bestDk * 0.35) : (bestDk * 0.9 + corrKm * 0.8 + 8);
+          cands.push({
+            store: cand,
+            nearKm: nearRoadKm,
+            nearStopId: nearStopId,
+            addKm: Number(bestDk.toFixed(1)),
+            addMin: Math.round(bestDm),
+            tag: inRadius ? 'near' : 'corridor',
+            score: score
+          });
         }
-        cands.sort(function (a, b) { return (a.addMin + a.addKm * 0.65) - (b.addMin + b.addKm * 0.65); });
-        return cands.slice(0, maxCount || 5);
+        cands.sort(function (a, b) { return a.score - b.score; });
+        return cands.slice(0, maxCount || 15);
       }
 
       /* ======================================================================
@@ -3489,13 +3578,23 @@
           }
         }
 
-        // Start marker
+        // Start marker: subtle non-blocking blue dot for GPS, compact 26px Home/HQ pin for fixed start
         var sp = getEffectiveStart();
         if (sp) {
-          var hIco = L.divIcon({ className: '', html: '<div class="rp-pin-home" title="' + esc(sp.label) + '"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></div>', iconSize: [34, 34], iconAnchor: [17, 17] });
-          L.marker([sp.lat, sp.lon], { icon: hIco, zIndexOffset: 700 })
-            .bindPopup('<div class="ios-pop"><div class="ios-pop-head"><div class="ios-pop-title">🏠 Punkt Start / Meta</div></div><div class="ios-pop-row">' + esc(sp.label) + '</div></div>', { closeButton: false })
-            .addTo(markerLayer);
+          if (sp.src === 'gps' || state.startMode === 'gps') {
+            if (gpsMarker) { map.removeLayer(gpsMarker); gpsMarker = null; }
+            var gpsIco = L.divIcon({ className: '', html: '<div class="rp-pin-gps"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+            L.marker([sp.lat, sp.lon], { icon: gpsIco, interactive: false, zIndexOffset: 620 }).addTo(markerLayer);
+          } else {
+            var isHq = (sp.src === 'hq' || state.startMode === 'hq');
+            var pinSvg = isHq ? '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="9" y1="14" x2="9" y2="14.01"/><line x1="15" y1="14" x2="15" y2="14.01"/></svg>' : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>';
+            var pinCls = 'rp-pin-home' + (isHq ? ' rp-pin-hq' : '');
+            var cleanStartLbl = String(sp.label || '').replace(/^[🏠🏛️🏢📍🗺️📌\uFE0F\s]+/, '');
+            var hIco = L.divIcon({ className: '', html: '<div class="' + pinCls + '" title="' + esc(cleanStartLbl) + '">' + pinSvg + '</div>', iconSize: [26, 26], iconAnchor: [13, 13] });
+            L.marker([sp.lat, sp.lon], { icon: hIco, zIndexOffset: 680 })
+              .bindPopup('<div class="ios-pop"><div class="ios-pop-head"><div class="ios-pop-title">' + pinSvg + '<span>' + (isHq ? 'Centrala (HQ)' : 'Punkt Start / Meta') + '</span></div></div><div class="ios-pop-row">' + esc(cleanStartLbl) + '</div></div>', { closeButton: false })
+              .addTo(markerLayer);
+          }
         }
 
         // Hotel markers
@@ -3506,11 +3605,11 @@
           var hGUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5);
           L.marker([hObj.lat, hObj.lon], { icon: hotIco, zIndexOffset: 750 })
             .bindPopup(
-              '<div class="ios-pop"><div class="ios-pop-head"><div class="ios-pop-title">🏨 Nocleg: D' + nightIdx + ' → D' + (nightIdx + 1) + '</div></div>' +
+              '<div class="ios-pop"><div class="ios-pop-head"><div class="ios-pop-title"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Nocleg: D' + nightIdx + ' → D' + (nightIdx + 1) + '</span></div></div>' +
               '<div class="ios-pop-rows"><div class="ios-pop-row"><strong>' + esc(hObj.name) + '</strong></div>' +
-              (hObj.address ? '<div class="ios-pop-row">📍 ' + esc(hObj.address) + '</div>' : '') +
-              (hObj.phone ? '<div class="ios-pop-row">📞 <a href="tel:' + esc(hObj.phone) + '" style="color:var(--blue);font-weight:700;">' + esc(hObj.phone) + '</a></div>' : '') +
-              '</div><a class="btn btn-sm btn-blue btn-block" href="' + hGUrl + '" target="_blank" rel="noopener">🧭 Nawiguj do hotelu</a></div>',
+              (hObj.address ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span>' + esc(hObj.address) + '</span></div>' : '') +
+              (hObj.phone ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span><a href="tel:' + esc(hObj.phone) + '" style="color:var(--blue);font-weight:700;">' + esc(hObj.phone) + '</a></div>' : '') +
+              '</div><a class="btn btn-sm btn-blue btn-block" href="' + hGUrl + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Nawiguj do hotelu</span></a></div>',
               { closeButton: false }
             ).addTo(markerLayer);
         }
@@ -3602,38 +3701,86 @@
         else { actW.style.display = 'none'; }
       }
 
+      function openWorthVisitingModal() {
+        renderEnRouteSuggestions(computeSchedulePlan());
+        var modal = document.getElementById('modalWorthVisiting');
+        if (modal) modal.classList.add('visible');
+      }
+
+      function closeWorthVisitingModal() {
+        var modal = document.getElementById('modalWorthVisiting');
+        if (modal) modal.classList.remove('visible');
+      }
+
       function renderEnRouteSuggestions(plan) {
-        var card = document.getElementById('enRouteSugCard');
+        var pillBtn = document.getElementById('btnOpenWorthVisiting');
+        var pillCnt = document.getElementById('worthVisitCnt');
+        var modalCnt = document.getElementById('wvModalCount');
         var listEl = document.getElementById('enRouteSugList');
         var btnAuto = document.getElementById('btnAutoFill4');
-        if (!card || !listEl) return;
-        if (!plan || plan.totalStops === 0) { card.style.display = 'none'; return; }
-        card.style.display = 'block';
+        if (!pillBtn || !listEl) return;
+
+        if (!plan || plan.totalStops === 0) {
+          pillBtn.style.display = 'none';
+          closeWorthVisitingModal();
+          return;
+        }
+        pillBtn.style.display = 'flex';
 
         var v = getV();
+        var curRad = Number(state.suggestRadiusKm) || 25;
+        document.querySelectorAll('#sugRadiusChips .chip').forEach(function (c) {
+          c.classList.toggle('active', parseInt(c.getAttribute('data-sug-rad'), 10) === curRad);
+        });
         document.querySelectorAll('#sugScopeChips .chip').forEach(function (c) {
           var sc = c.getAttribute('data-sug-scope');
           c.classList.toggle('active', sc === (state.suggestScope || 'rpo'));
           if (sc === 'rpo') c.textContent = 'Ten sam ' + v.l3Short;
           else if (sc === 'kr') c.textContent = 'Ten sam ' + v.l1Short;
         });
-        var rem = Math.max(0, 4 - state.stops.length);
-        if (btnAuto) { btnAuto.style.display = rem > 0 ? 'inline-flex' : 'none'; btnAuto.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Dobierz +' + rem + '</span>'; }
 
-        var sugs = computeEnRouteSuggestions(plan, 5);
+        var rem = Math.max(0, 4 - state.stops.length);
+        if (btnAuto) {
+          btnAuto.style.display = rem > 0 ? 'inline-flex' : 'none';
+          btnAuto.innerHTML = '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Dobierz +' + rem + '</span>';
+        }
+
+        var sugs = computeEnRouteSuggestions(plan, 15);
+        if (pillCnt) pillCnt.textContent = String(sugs.length);
+        if (modalCnt) modalCnt.textContent = String(sugs.length);
+
         if (sugs.length === 0) {
-          listEl.innerHTML = '<div class="muted">Brak dodatkowych punktów w korytarzu ≤25 km. Przełącz na <strong>Wszystkie w okolicy</strong>.</div>';
+          listEl.innerHTML = '<div class="card-soft muted" style="text-align:center;padding:16px 10px;margin-bottom:0;">Brak dodatkowych punktów w promieniu ' + curRad + ' km. Zwiększ promień do <strong>40 km</strong> lub przełącz na <strong>Wszystkie w okolicy</strong>.</div>';
           return;
         }
+
         listEl.innerHTML = sugs.map(function (it) {
           var s = it.store;
-          var cls = it.addKm <= 10 ? 'badge-ok' : (it.addKm <= 18 ? 'badge-blue' : 'badge-warn');
-          return '<div class="sug-row"><div class="sug-info"><div class="sug-title">' + esc(s.id) + ' — ' + esc(s.city) + '</div>' +
-            '<div class="sug-sub"><span class="badge ' + cls + '">+' + it.addKm + ' km • +' + it.addMin + ' min</span>' +
-            '<span class="badge">' + (it.tag === 'near' ? '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Blisko celu' : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><path d="M8.2 16.5C10.5 13 13.5 13 15.8 9.5"/><circle cx="18" cy="6" r="2.3"/></svg> Po drodze') + '</span></div></div>' +
-            '<button type="button" class="btn btn-xs btn-primary" data-add-sug="' + esc(s.id) + '">+ Dodaj</button></div>';
+          var fbSug = getStoreFeedbackStats(s.id);
+          var cls = it.nearKm <= 12 ? 'badge-ok' : (it.nearKm <= 25 ? 'badge-blue' : 'badge-warn');
+          var distTag = it.tag === 'near'
+            ? ('<span class="badge ' + cls + '"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> ~' + it.nearKm + ' km od celu</span>')
+            : ('<span class="badge badge-blue"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><path d="M8.2 16.5C10.5 13 13.5 13 15.8 9.5"/><circle cx="18" cy="6" r="2.3"/></svg> Po drodze</span>');
+          var detourTag = '<span class="badge">+' + it.addKm + ' km • +' + it.addMin + ' min</span>';
+          var fbDotHtml = fbSug.latest
+            ? ('<span class="badge ' + FB_META[fbSug.latest.sentiment].badge + '" data-sug-fb="' + esc(s.id) + '" style="cursor:pointer;gap:4px;" title="Pokaż notatki">' + FB_META[fbSug.latest.sentiment].dot + fbSug.count + '</span>')
+            : '';
+          return '<div class="sug-row">' +
+            '<div class="sug-info">' +
+              '<div class="sug-title">' + esc(s.id) + ' — ' + esc(s.city || '') + '</div>' +
+              '<div class="muted" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(s.address || '—') + (s.kr ? (' • ' + esc(v.l1Short) + ': ' + esc(s.kr)) : '') + '</div>' +
+              '<div class="sug-sub">' + distTag + detourTag + fbDotHtml + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-xs btn-primary" data-add-sug="' + esc(s.id) + '">+ Dodaj</button>' +
+          '</div>';
         }).join('');
-        listEl.querySelectorAll('[data-add-sug]').forEach(function (b) { b.onclick = function () { toggleStopInRoute(b.getAttribute('data-add-sug')); }; });
+
+        listEl.querySelectorAll('[data-add-sug]').forEach(function (b) {
+          b.onclick = function () { toggleStopInRoute(b.getAttribute('data-add-sug')); };
+        });
+        listEl.querySelectorAll('[data-sug-fb]').forEach(function (b) {
+          b.onclick = function (ev) { ev.stopPropagation(); openStoreNotesModal(b.getAttribute('data-sug-fb')); };
+        });
       }
 
       function renderTimeline(plan) {
@@ -4383,7 +4530,8 @@
           navigator.geolocation.getCurrentPosition(function (pos) {
             var lat = pos.coords.latitude, lon = pos.coords.longitude;
             if (gpsMarker) map.removeLayer(gpsMarker);
-            gpsMarker = L.circleMarker([lat, lon], { radius: 8, fillColor: '#007aff', color: '#ffffff', weight: 3, fillOpacity: 0.95 }).addTo(map);
+            var gDotIco = L.divIcon({ className: '', html: '<div class="rp-pin-gps"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+            gpsMarker = L.marker([lat, lon], { icon: gDotIco, interactive: false, zIndexOffset: 620 }).addTo(map);
             map.setView([lat, lon], 11);
           }, function () { map.setView([52.05, 19.35], 6); showToast('Widok całej Polski (brak GPS).', ''); }, { timeout: 6000 });
         };
@@ -4478,7 +4626,17 @@
           addBatchNumbersToRoute(inpNum.value); inpNum.value = ''; ddStep.classList.remove('visible');
         };
 
-        // En-route suggestions
+        // Worth Visiting modal & filters
+        document.getElementById('btnOpenWorthVisiting').onclick = openWorthVisitingModal;
+        document.getElementById('wvModalClose').onclick = closeWorthVisitingModal;
+        document.getElementById('modalWorthVisiting').onclick = function (e) { if (e.target === this) closeWorthVisitingModal(); };
+        document.querySelectorAll('#sugRadiusChips .chip').forEach(function (ch) {
+          ch.onclick = function () {
+            state.suggestRadiusKm = parseInt(ch.getAttribute('data-sug-rad'), 10) || 25;
+            saveUiState();
+            renderEnRouteSuggestions(computeSchedulePlan());
+          };
+        });
         document.querySelectorAll('#sugScopeChips .chip').forEach(function (ch) {
           ch.onclick = function () { state.suggestScope = ch.getAttribute('data-sug-scope') || 'rpo'; saveUiState(); renderEnRouteSuggestions(computeSchedulePlan()); };
         });
