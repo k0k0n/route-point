@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* ==========================================================================
-       ROAD BUDDY v1.4.0 — DESIGN SYSTEM UI
+       ROAD BUDDY v1.4.1 — DESIGN SYSTEM UI
        • Wielowarstwowy półprzezroczysty interfejs z miękkim rozmyciem i cieniem
        • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz (parametry w Ustawieniach)
        • Nowoczesne przełączniki i suwaki kapsułowe z dynamicznym wypełnieniem
@@ -901,6 +901,14 @@
     }
 
 
+
+    /* Lightweight Store Notes Preview Modal */
+    .store-notes-dialog { width: 100%; max-width: 420px; max-height: 78dvh; display: flex; flex-direction: column; }
+    .store-notes-list { flex: 1; overflow-y: auto; margin: 10px 0 12px; padding-right: 2px; overscroll-behavior: contain; }
+    .store-notes-list .fb-note-card:last-child { margin-bottom: 0; }
+    .pop-fb-badge-btn { cursor: pointer; font-family: inherit; transition: transform 0.12s ease, filter 0.12s ease; }
+    .pop-fb-badge-btn:active { transform: scale(0.95); }
+
     /* Automatic Update Notification (Floating Pill & Gear Dot) */
     #btnSettingsGear { position: relative; }
     .gear-upd-dot {
@@ -1021,7 +1029,7 @@
         </svg>
       </span>
       <span class="brand-name">Road Buddy</span>
-      <span class="brand-ver">v1.4.0</span>
+      <span class="brand-ver">v1.4.1</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -1255,7 +1263,7 @@
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div style="min-width:0;">
           <div class="row-flex" style="gap:6px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.4.0</span>
+            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.4.1</span>
             <span class="badge badge-ok" id="settingsVerBadge">Aktualna</span>
           </div>
           <div class="muted" id="settingsUpdSub">Offline-first • Dane i Feedback lokalnie</div>
@@ -1486,6 +1494,22 @@
     </div>
   </div>
 
+  <!-- Lightweight Store Notes Preview Modal (opens over map) -->
+  <div class="ios-modal-backdrop center-modal" id="modalStoreNotes">
+    <div class="ios-dialog-card store-notes-dialog">
+      <div class="row-flex" style="justify-content:space-between;margin-bottom:4px;">
+        <div class="ui-lbl" style="font-weight:800;font-size:15px;min-width:0;"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg><span id="snModalTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Notatki punktu</span></div>
+        <button type="button" class="circle-close-btn" id="snModalClose" aria-label="Zamknij">×</button>
+      </div>
+      <div class="row-flex" style="justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:2px;">
+        <div class="muted" id="snModalAddr" style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+        <span class="badge badge-ruby" id="snModalCount">0 notatek</span>
+      </div>
+      <div class="store-notes-list" id="snModalList"></div>
+      <button type="button" class="btn btn-primary btn-block" id="snModalAddNew">+ Dodaj nową notatkę</button>
+    </div>
+  </div>
+
   <!-- Feedback Note Modal -->
   <div class="ios-modal-backdrop center-modal" id="modalFeedbackNote">
     <div class="ios-dialog-card">
@@ -1527,7 +1551,7 @@
         <button type="button" class="circle-close-btn" id="btnUpdModalClose" aria-label="Zamknij">×</button>
       </div>
       <div class="row-flex" style="margin-bottom:6px;flex-wrap:wrap;">
-        <span class="badge badge-ruby" id="updModalBadge">v1.4.0 → v1.4.1</span>
+        <span class="badge badge-ruby" id="updModalBadge">v1.4.1 → v1.4.2</span>
         <span class="muted" id="updModalDate"></span>
       </div>
       <div class="muted" style="font-size:12px;">Twoja baza punktów (.json), notatki Feedback i zapisane hotele pozostaną bezpieczne.</div>
@@ -1558,7 +1582,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.4.0';
+      var APP_VERSION = '1.4.1';
       function paintRangeFill(el) {
         if (!el || el.type !== 'range') return;
         var min = parseFloat(el.min); if (isNaN(min)) min = 0;
@@ -2026,6 +2050,95 @@
         return out;
       }
 
+
+      var storeNotesModalStoreId = '';
+
+      function renderStoreNotesModal() {
+        if (!storeNotesModalStoreId) return;
+        var st = storeById[storeNotesModalStoreId];
+        var fbSt = getStoreFeedbackStats(storeNotesModalStoreId);
+        var v = getV();
+        var titleEl = document.getElementById('snModalTitle');
+        var addrEl = document.getElementById('snModalAddr');
+        var cntEl = document.getElementById('snModalCount');
+        var listEl = document.getElementById('snModalList');
+        if (!listEl) return;
+
+        var stCity = st ? (st.city || '') : (fbSt.latest ? (fbSt.latest.city || '') : '');
+        var stAddr = st ? (st.address || '') : (fbSt.latest ? (fbSt.latest.address || '') : '');
+        var stKr = st ? (st.kr || '') : (fbSt.latest ? (fbSt.latest.kr || '') : '');
+        if (titleEl) titleEl.textContent = storeNotesModalStoreId + (stCity ? (' — ' + stCity) : '');
+        if (addrEl) addrEl.textContent = (stAddr || '—') + (stKr ? (' • ' + v.l1Short + ': ' + stKr) : '');
+        if (cntEl) {
+          cntEl.textContent = fbSt.count + (fbSt.count === 1 ? ' notatka' : (fbSt.count >= 2 && fbSt.count <= 4 ? ' notatki' : ' notatek'));
+          cntEl.className = 'badge ' + (fbSt.latest ? FB_META[fbSt.latest.sentiment].badge : '');
+        }
+
+        if (fbSt.list.length === 0) {
+          listEl.innerHTML = '<div class="card-soft muted" style="text-align:center;padding:16px 10px;margin-bottom:0;">Brak notatek dla tego punktu. Dodaj pierwszą przyciskiem poniżej.</div>';
+          return;
+        }
+
+        listEl.innerHTML = fbSt.list.map(function (n) {
+          var meta = FB_META[n.sentiment] || FB_META.neu;
+          return '<div class="fb-note-card ' + esc(n.sentiment) + '">' +
+            '<div class="fb-note-head">' +
+              '<span class="badge ' + meta.badge + '" style="gap:5px;">' + meta.dot + '<span>' + meta.label + '</span></span>' +
+              '<span class="ui-lbl muted" style="font-size:10.5px;"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>' + esc(fmtDatePl(n.createdAt)) + '</span></span>' +
+            '</div>' +
+            '<div class="fb-note-text">' + esc(n.text) + '</div>' +
+            '<div class="fb-note-foot">' +
+              '<span>' + (n.updatedAt && n.updatedAt !== n.createdAt ? ('Edytowano: ' + esc(fmtDatePl(n.updatedAt))) : '') + '</span>' +
+              '<div class="row-flex" style="gap:4px;">' +
+                '<button type="button" class="btn btn-xs" data-sn-edit="' + esc(n.id) + '" title="Edytuj"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg><span>Edytuj</span></button>' +
+                '<button type="button" class="btn btn-xs btn-danger" data-sn-del="' + esc(n.id) + '" title="Usuń"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('[data-sn-edit]').forEach(function (b) {
+          b.onclick = function () {
+            var note = state.feedbackNotes.find(function (x) { return x.id === b.getAttribute('data-sn-edit'); });
+            if (note) openFeedbackModal(note.storeId, note.id);
+          };
+        });
+        listEl.querySelectorAll('[data-sn-del]').forEach(function (b) {
+          b.onclick = async function () {
+            var ok = await showIosConfirm({ title: 'Usunąć notatkę?', message: 'Wpis zostanie trwale usunięty z historii Feedbacku.', okText: 'Usuń', danger: true });
+            if (!ok) return;
+            var id = b.getAttribute('data-sn-del');
+            state.feedbackNotes = state.feedbackNotes.filter(function (x) { return x.id !== id; });
+            await saveFeedbackDb();
+            renderAll();
+            refreshStoreNotesModalIfOpen();
+            showToast('Usunięto notatkę.', '');
+          };
+        });
+      }
+
+      function openStoreNotesModal(storeId) {
+        if (!storeId) return;
+        storeNotesModalStoreId = String(storeId);
+        state.fbSelectedStoreId = storeNotesModalStoreId;
+        renderStoreNotesModal();
+        var modal = document.getElementById('modalStoreNotes');
+        if (modal) modal.classList.add('visible');
+      }
+
+      function closeStoreNotesModal() {
+        var modal = document.getElementById('modalStoreNotes');
+        if (modal) modal.classList.remove('visible');
+        storeNotesModalStoreId = '';
+      }
+
+      function refreshStoreNotesModalIfOpen() {
+        var modal = document.getElementById('modalStoreNotes');
+        if (modal && modal.classList.contains('visible') && storeNotesModalStoreId) {
+          renderStoreNotesModal();
+        }
+      }
+
       function openFeedbackModal(storeId, editNoteId) {
         var st = storeById[storeId];
         var existing = editNoteId ? state.feedbackNotes.find(function (x) { return x.id === editNoteId; }) : null;
@@ -2093,6 +2206,7 @@
         closeFeedbackModal();
         await saveFeedbackDb();
         renderAll();
+        refreshStoreNotesModalIfOpen();
       }
 
       function exportFeedbackCsv() {
@@ -3242,7 +3356,7 @@
         var v = getV();
         var fbSt = getStoreFeedbackStats(s.id);
         var fbBadge = fbSt.latest
-          ? '<span class="badge ' + FB_META[fbSt.latest.sentiment].badge + '" style="gap:5px;">' + FB_META[fbSt.latest.sentiment].dot + '<span>' + fbSt.count + (fbSt.count === 1 ? ' notatka' : ' not.') + '</span></span>'
+          ? '<button type="button" class="badge pop-fb-badge-btn ' + FB_META[fbSt.latest.sentiment].badge + '" id="popFeedbackBadge" title="Pokaż notatki tego punktu" style="gap:5px;">' + FB_META[fbSt.latest.sentiment].dot + '<span>' + fbSt.count + (fbSt.count === 1 ? ' notatka' : ' not.') + '</span></button>'
           : '';
         var gUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5);
         var wUrl = 'https://waze.com/ul?ll=' + s.lat.toFixed(5) + ',' + s.lon.toFixed(5) + '&navigate=yes';
@@ -3263,11 +3377,10 @@
               (s.kr ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></span><span><strong>' + esc(v.l1Short) + ':</strong> ' + esc(s.kr) + (s.rpoName ? ' • <strong>' + esc(v.l3Short) + ':</strong> ' + esc(s.rpoName) : '') + '</span></div>' : '') +
               (s.isPlanned ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="badge badge-warn">' + esc(s.invTypeRaw || 'Otwarcie') + ' • ' + esc(s.invDate || '') + '</span></div>' : '') +
               (dFromStart ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span><span><strong>Od startu:</strong> ~' + Math.round(dFromStart.km) + ' km (' + fmtDuration(dFromStart.min) + ')</span></div>' : '') +
-              (fbSt.latest ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg></span><span style="color:var(--text);">„' + esc(fbSt.latest.text.slice(0, 75)) + (fbSt.latest.text.length > 75 ? '…' : '') + '”</span></div>' : '') +
             '</div>' +
             '<div class="grid-2">' +
-              '<button type="button" class="btn btn-sm ' + (inRoute ? 'btn-danger' : 'btn-primary') + '" id="popToggleStop">' + (inRoute ? '✕ Z trasy' : '➕ Do trasy') + '</button>' +
-              '<button type="button" class="btn btn-sm" id="popFeedbackBtn">' + SVG_NOTE_SM + '<span>Notatka' + (fbSt.count > 0 ? (' (' + fbSt.count + ')') : '') + '</span></button>' +
+              '<button type="button" class="btn btn-sm ' + (inRoute ? 'btn-danger' : 'btn-primary') + '" id="popToggleStop">' + (inRoute ? '✕ Z trasy' : '+ Do trasy') + '</button>' +
+              '<button type="button" class="btn btn-sm ' + (fbSt.latest ? (fbSt.latest.sentiment === 'pos' ? 'btn-ok' : (fbSt.latest.sentiment === 'neg' ? 'btn-danger' : 'btn-warn')) : '') + '" id="popFeedbackBtn">' + (fbSt.latest ? (FB_META[fbSt.latest.sentiment].dot + '<span>' + (fbSt.count === 1 ? 'Pokaż notatkę' : ('Notatki (' + fbSt.count + ')')) + '</span>') : (SVG_NOTE_SM + '<span>+ Notatka</span>')) + '</button>' +
             '</div>' +
             '<div class="ios-pop-nav-grid">' +
               '<a class="btn btn-sm btn-blue" href="' + gUrl + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Google Maps</span></a>' +
@@ -3289,7 +3402,13 @@
           if (bFb) bFb.onclick = function () {
             map.closePopup();
             state.fbSelectedStoreId = s.id;
-            openFeedbackModal(s.id, '');
+            if (getStoreFeedbackStats(s.id).count > 0) openStoreNotesModal(s.id);
+            else openFeedbackModal(s.id, '');
+          };
+          var bFbBadge = el.querySelector('#popFeedbackBadge');
+          if (bFbBadge) bFbBadge.onclick = function () {
+            map.closePopup();
+            openStoreNotesModal(s.id);
           };
         }, 15);
       }
@@ -3567,7 +3686,7 @@
                 '<select data-stop-dur="' + it.stopIdx + '" data-picker-title="Czas wizyty">' + visitOpts + '</select>' +
                 '<button type="button" class="btn btn-xs" data-stop-up="' + it.stopIdx + '">▲</button>' +
                 '<button type="button" class="btn btn-xs" data-stop-down="' + it.stopIdx + '">▼</button>' +
-                '<button type="button" class="btn btn-xs ' + fbBtnCls + '" data-stop-fb="' + esc(st.id) + '" title="Dodaj notatkę Feedback">' + fbBtnTxt + '</button>' +
+                '<button type="button" class="btn btn-xs ' + fbBtnCls + '" data-stop-fb="' + esc(st.id) + '" title="' + (fbSt.count > 0 ? 'Pokaż notatki Feedback' : 'Dodaj notatkę Feedback') + '">' + fbBtnTxt + '</button>' +
                 '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener" title="Nawiguj w Google Maps"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Maps</span></a>' +
                 '<a class="btn btn-xs" href="' + wUrl + '" target="_blank" rel="noopener" title="Nawiguj w Waze"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Waze</span></a>' +
                 '<button type="button" class="btn btn-xs btn-danger" data-stop-del="' + it.stopIdx + '" style="margin-left:auto;">✕</button>' +
@@ -3635,7 +3754,7 @@
         wrap.querySelectorAll('[data-stop-up]').forEach(function (b) { b.onclick = function () { var idx = parseInt(b.getAttribute('data-stop-up'), 10); if (idx > 0) { var t = state.stops[idx - 1]; state.stops[idx - 1] = state.stops[idx]; state.stops[idx] = t; state.dayGeoms = {}; saveUiState(); renderAll(); } }; });
         wrap.querySelectorAll('[data-stop-down]').forEach(function (b) { b.onclick = function () { var idx = parseInt(b.getAttribute('data-stop-down'), 10); if (idx >= 0 && idx < state.stops.length - 1) { var t = state.stops[idx + 1]; state.stops[idx + 1] = state.stops[idx]; state.stops[idx] = t; state.dayGeoms = {}; saveUiState(); renderAll(); } }; });
         wrap.querySelectorAll('[data-stop-del]').forEach(function (b) { b.onclick = function () { var idx = parseInt(b.getAttribute('data-stop-del'), 10); if (idx >= 0) { state.stops.splice(idx, 1); state.dayGeoms = {}; saveUiState(); renderAll(); } }; });
-        wrap.querySelectorAll('[data-stop-fb]').forEach(function (b) { b.onclick = function () { openFeedbackModal(b.getAttribute('data-stop-fb'), ''); }; });
+        wrap.querySelectorAll('[data-stop-fb]').forEach(function (b) { b.onclick = function () { var sid = b.getAttribute('data-stop-fb'); if (getStoreFeedbackStats(sid).count > 0) openStoreNotesModal(sid); else openFeedbackModal(sid, ''); }; });
         wrap.querySelectorAll('[data-zoom-stop]').forEach(function (el) {
           el.onclick = function () { var st = storeById[el.getAttribute('data-zoom-stop')]; if (st && map) { setMobileSheet('closed'); map.setView([st.lat, st.lon], Math.max(map.getZoom(), 12)); openStorePopup(st); } };
         });
@@ -4103,9 +4222,12 @@
         });
         storeHits.forEach(function (s) {
           var isIn = !!inRoute[s.id];
+          var fbSr = getStoreFeedbackStats(s.id);
+          var fbSrCls = fbSr.latest ? (fbSr.latest.sentiment === 'pos' ? 'btn-ok' : (fbSr.latest.sentiment === 'neg' ? 'btn-danger' : 'btn-warn')) : '';
+          var fbSrTxt = fbSr.latest ? (FB_META[fbSr.latest.sentiment].dot + ' ' + fbSr.count) : SVG_NOTE_SM;
           html += '<div class="sr-item" data-sr-id="' + esc(s.id) + '"><div class="sr-main"><div class="sr-title">' + esc(s.id) + ' — ' + esc(s.city) + '</div><div class="sr-sub">' + esc(s.address || '—') + (s.kr ? ' • ' + esc(s.kr) : '') + '</div></div>' +
             '<div class="row-flex" style="gap:4px;">' +
-              '<button type="button" class="btn btn-xs" data-sr-fb="' + esc(s.id) + '" title="Notatka Feedback">' + SVG_NOTE_SM + '</button>' +
+              '<button type="button" class="btn btn-xs ' + fbSrCls + '" data-sr-fb="' + esc(s.id) + '" title="' + (fbSr.count > 0 ? 'Pokaż notatki Feedback' : 'Dodaj notatkę Feedback') + '">' + fbSrTxt + '</button>' +
               '<button type="button" class="btn btn-xs ' + (isIn ? 'btn-danger' : 'btn-primary') + '" data-sr-toggle="' + esc(s.id) + '">' + (isIn ? '✓' : '+ Trasa') + '</button>' +
             '</div></div>';
         });
@@ -4113,7 +4235,7 @@
         box.classList.add('visible');
         box.querySelectorAll('[data-sr-kr]').forEach(function (el) { el.onclick = function () { addSectorToRoute(el.getAttribute('data-sr-kr')); collapseTopSearch(); }; });
         box.querySelectorAll('[data-sr-toggle]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); toggleStopInRoute(b.getAttribute('data-sr-toggle')); runTopSearch(document.getElementById('searchInput').value); }; });
-        box.querySelectorAll('[data-sr-fb]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); collapseTopSearch(); openFeedbackModal(b.getAttribute('data-sr-fb'), ''); }; });
+        box.querySelectorAll('[data-sr-fb]').forEach(function (b) { b.onclick = function (ev) { ev.stopPropagation(); collapseTopSearch(); var sid = b.getAttribute('data-sr-fb'); if (getStoreFeedbackStats(sid).count > 0) openStoreNotesModal(sid); else openFeedbackModal(sid, ''); }; });
         box.querySelectorAll('[data-sr-id]').forEach(function (el) {
           el.onclick = function () {
             var st = storeById[el.getAttribute('data-sr-id')];
@@ -4431,6 +4553,11 @@
         document.getElementById('fbModalCancel').onclick = closeFeedbackModal;
         document.getElementById('fbModalSave').onclick = saveFeedbackFromModal;
         document.getElementById('modalFeedbackNote').onclick = function (e) { if (e.target === this) closeFeedbackModal(); };
+        document.getElementById('snModalClose').onclick = closeStoreNotesModal;
+        document.getElementById('modalStoreNotes').onclick = function (e) { if (e.target === this) closeStoreNotesModal(); };
+        document.getElementById('snModalAddNew').onclick = function () {
+          if (storeNotesModalStoreId) openFeedbackModal(storeNotesModalStoreId, '');
+        };
 
         // Settings / Data Import Controls
         document.getElementById('fileJsonInput').onchange = function (e) {

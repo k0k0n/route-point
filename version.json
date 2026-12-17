@@ -1,6 +1,6 @@
 {
   "app": "Road Buddy",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "date": "2026-12-17",
-  "notes": "• 🏷️ Nowa nazwa aplikacji: Road Buddy (z pełnym zachowaniem dotychczasowej bazy punktów, notatek Feedback i ulubionych hoteli).\n• ✨ Jeszcze prostszy, 2-krokowy moduł Plan: Krok 1 (Start GPS + wybór punktów) i Krok 2 (przeliczenie trasy, Google Maps/Waze i harmonogram).\n• ⚙️ Wszystkie ustawienia zaawansowane trasy (źródło startu, godziny pracy, czas wizyt, próg hoteli, pogoda i korki) przeniesione do Ustawień (zębatka) — koniec ze zdublowanym suwakiem hotelu.\n• 🕘 Nowe domyślne parametry dnia pracy: 09:00–17:00 (8h) oraz czas wizyty 2h (120 min), z szybkimi przyciskami 60 / 90 / 120 min i opcjami do 180 min na liście przystanków."
+  "notes": "• 📝 Podgląd zapisanych notatek prosto z karty punktu: po kliknięciu „Pokaż notatkę” (lub licznika w nagłówku) otwiera się lekkie okno nad mapą z pełną listą notatek dla tego punktu, opcjami Edytuj / Usuń i przyciskiem „+ Dodaj nową notatkę”.\n• 🔎 Ta sama wygoda na liście trasy i w górnej wyszukiwarce: przy punktach z notatkami widać kolor oceny i liczbę wpisów, a kliknięcie otwiera najpierw podgląd notatek zamiast pustego formularza.\n• ✨ Czystsza karta punktu na mapie — bez uciętego podglądu treści na starcie."
 }
