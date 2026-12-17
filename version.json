@@ -1,6 +1,6 @@
 {
   "app": "Route-Point",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "date": "2026-12-17",
-  "notes": "• 🧭 Wyraźne przyciski nawigacji Google Maps + Waze od razu w Kroku 2 (pod przyciskiem „Przelicz drogi, pogodę i korki”), w nagłówkach każdej dniówki, przy każdym punkcie (Maps / Waze) oraz na karcie wybranego hotelu.\n• 📍 Naprawiona nawigacja Google Maps przy 1 punkcie lub braku GPS z przeglądarki (Google Maps samo startuje z bieżącej pozycji telefonu).\n• 🔔 Automatyczne powiadomienia o aktualizacjach (iOS 26 Liquid Glass): sprawdzanie w tle przy starcie i powrocie z tła, pływający szklany baner z opisem zmian, czerwona kropka na ikonie Ustawień oraz okno „Co nowego” z pewnym przeładowaniem PWA bez utraty danych i Feedbacku."
+  "notes": "• 🧭 Nawigacja Google Maps + Waze w Kroku 2 (pod przyciskiem przeliczania), w nagłówkach dniówek, przy każdym punkcie i na karcie hotelu.\n• 🔔 Automatyczne powiadomienia o aktualizacjach: sprawdzanie w tle, pływający baner z opisem zmian, czerwona kropka na ikonie Ustawień oraz okno „Co nowego” z bezpiecznym przeładowaniem PWA.\n• 🧹 Uporządkowane, neutralne etykiety i opisy w ustawieniach oraz kodzie aplikacji."
 }

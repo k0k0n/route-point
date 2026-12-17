@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* ==========================================================================
-       ROUTE-POINT v1.3.0 — PEŁNY DESIGN SYSTEM iOS 26 LIQUID GLASS
-       • Wielowarstwowe szkło z refrakcją, Specular Rim i efektem Liquid Lens
+       ROUTE-POINT v1.3.2 — DESIGN SYSTEM UI
+       • Wielowarstwowy półprzezroczysty interfejs z miękkim rozmyciem i cieniem
        • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz -> 3. Zaawansowane
-       • Szklane przełączniki Liquid Toggle i suwaki kapsułowe z żywym wypełnieniem
+       • Nowoczesne przełączniki i suwaki kapsułowe z dynamicznym wypełnieniem
        • @media (hover: hover) chroni ekrany dotykowe przed przyklejonym :hover
        ========================================================================== */
     :root {
@@ -164,7 +164,7 @@
     }
     body.dark-theme .ui-plan-dot { border-color: #f3f4f8; background: #1c1c1e; }
 
-    /* iOS 26 Liquid Glass Leaflet Zoom (+/-) */
+    /* Floating Glass Leaflet Zoom (+/-) */
     .leaflet-top.leaflet-left { top: calc(70px + var(--sat)) !important; left: 12px !important; z-index: 620 !important; }
     .leaflet-top.leaflet-left .leaflet-control { margin: 0 !important; }
     .leaflet-control-zoom {
@@ -193,7 +193,7 @@
     .leaflet-control-zoom a:active { background: var(--primary-soft) !important; transform: scale(0.92); }
     .leaflet-control-zoom a.leaflet-disabled { opacity: 0.35 !important; }
 
-    /* Top Floating iOS 26 Liquid Glass Bar */
+    /* Top Floating Glass Bar */
     .topbar {
       position: fixed; top: calc(12px + var(--sat)); left: 12px; right: 12px;
       z-index: 800; display: flex; align-items: center; gap: 8px;
@@ -221,7 +221,7 @@
       background: var(--primary-soft); padding: 2px 7px; border-radius: 999px;
     }
 
-    /* Expandable iOS 26 Liquid Glass Search Orb -> Pill */
+    /* Expandable Floating Search Orb -> Pill */
     .search-wrap {
       position: relative; margin-left: auto;
       width: 46px; flex: 0 0 46px; min-width: 46px;
@@ -303,7 +303,7 @@
       box-shadow: var(--shadow-lens);
     }
 
-    /* Sleek Single-Line iOS 26 Liquid Glass Pick Pill */
+    /* Sleek Single-Line Floating Pick Pill */
     .pick-banner {
       display: none; position: fixed; top: calc(66px + var(--sat)); left: 50%;
       transform: translateX(-50%); z-index: 790;
@@ -437,7 +437,7 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Mobile Bottom 2-Pill Liquid Glass Dock */
+    /* Mobile Bottom 2-Pill Floating Dock */
     .mobile-dock {
       display: none; position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(12px + var(--sab)); z-index: 760; gap: 10px; align-items: center; pointer-events: none;
@@ -532,7 +532,7 @@
     .badge-bad { background: var(--danger-soft); color: var(--danger); border-color: rgba(207, 61, 75, 0.26); }
     .badge-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(0, 122, 255, 0.22); }
 
-    /* Chips & Liquid Glass Buttons */
+    /* Chips & Translucent Buttons */
     .chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
       display: inline-flex; align-items: center; gap: 6px;
@@ -581,7 +581,7 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .row-flex { display: flex; align-items: center; gap: 6px; }
 
-    /* Form Controls, iOS 26 Capsule Sliders & Liquid Toggle Switches */
+    /* Form Controls, Capsule Sliders & Toggle Switches */
     label.flbl { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
     input[type="text"], input[type="url"], input[type="number"], input[type="time"] {
       width: 100%; border: 0.5px solid var(--lg-rim-subtle);
@@ -838,7 +838,7 @@
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* Symmetrical iOS 26 Liquid Glass Map Popup Card */
+    /* Symmetrical Floating Map Popup Card */
     .leaflet-popup-content-wrapper {
       border-radius: 24px !important;
       background-color: var(--lg-glass-modal) !important;
@@ -861,7 +861,7 @@
     .ios-pop-ico { width: 16px; display: inline-flex; justify-content: center; padding-top: 2px; flex-shrink: 0; color: var(--text-muted); }
     .ios-pop-nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
 
-    /* Universal iOS 26 Liquid Glass Select Sheet & Modals */
+    /* Universal Floating Select Sheet & Modals */
     .ios-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 920;
       background: rgba(12, 16, 28, 0.34);
@@ -911,7 +911,7 @@
     }
 
 
-    /* Automatic Update Notification (iOS 26 Liquid Glass Pill & Gear Dot) */
+    /* Automatic Update Notification (Floating Pill & Gear Dot) */
     #btnSettingsGear { position: relative; }
     .gear-upd-dot {
       display: none; position: absolute; top: 5px; right: 5px;
@@ -948,7 +948,7 @@
       white-space: pre-line; max-height: 220px; overflow-y: auto;
     }
 
-    /* Toast — Frosted iOS 26 Liquid Glass default + Semantic Success / Warn / Error */
+    /* Toast — Frosted Glass default + Semantic Success / Warn / Error */
     .toast {
       position: fixed; bottom: calc(82px + var(--sab)); left: 50%;
       transform: translateX(-50%) translateY(14px); z-index: 960;
@@ -1031,7 +1031,7 @@
         </svg>
       </span>
       <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.3.1</span>
+      <span class="brand-ver">v1.3.2</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -1063,14 +1063,14 @@
     </div>
   </header>
 
-  <!-- Sleek Single-Line iOS 18 Liquid Glass Pick Banner -->
+  <!-- Sleek Single-Line Floating Pick Banner -->
   <div class="pick-banner" id="pickBanner">
     <span class="pick-dot" aria-hidden="true"></span>
     <span class="pick-txt" id="pickBannerTxt">Zaznaczaj na mapie (0)</span>
     <button type="button" class="pick-done-btn" id="btnExitPickBanner">Gotowe</button>
   </div>
 
-  <!-- Automatic iOS 26 Liquid Glass Update Notification Banner -->
+  <!-- Automatic Update Notification Banner -->
   <div class="update-banner" id="updateNotifBanner" role="status" aria-live="polite">
     <span class="upd-ico" aria-hidden="true"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/></svg></span>
     <div class="upd-body">
@@ -1160,7 +1160,7 @@
           <input type="checkbox" id="chkShowPlanned" checked />
         </label>
         <label class="check-row">
-          <span>Tryb ciemny (iOS 26 Liquid Glass)</span>
+          <span>Tryb ciemny</span>
           <input type="checkbox" id="chkDarkTheme" />
         </label>
         <details style="margin-top:6px;">
@@ -1172,7 +1172,7 @@
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div style="min-width:0;">
           <div class="row-flex" style="gap:6px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:12px;">Route-Point PWA v1.3.1</span>
+            <span style="font-weight:800;font-size:12px;">Route-Point PWA v1.3.2</span>
             <span class="badge badge-ok" id="settingsVerBadge">Aktualna</span>
           </div>
           <div class="muted" id="settingsUpdSub">Offline-first • Dane i Feedback lokalnie</div>
@@ -1490,7 +1490,7 @@
     </button>
   </nav>
 
-  <!-- Universal iOS 18 Liquid Glass Select Sheet -->
+  <!-- Universal Floating Select Sheet -->
   <div class="ios-modal-backdrop" id="modalIosSelectSheet">
     <div class="ios-sheet-card" id="iosSelectSheetCard">
       <div class="ios-sheet-head">
@@ -1507,7 +1507,7 @@
     </div>
   </div>
 
-  <!-- iOS 18 Liquid Glass Feedback Note Modal -->
+  <!-- Feedback Note Modal -->
   <div class="ios-modal-backdrop center-modal" id="modalFeedbackNote">
     <div class="ios-dialog-card">
       <div class="row-flex" style="justify-content:space-between;margin-bottom:8px;">
@@ -1540,7 +1540,7 @@
     </div>
   </div>
 
-  <!-- iOS 26 Liquid Glass Update "Co nowego" Modal -->
+  <!-- Update "Co nowego" Modal -->
   <div class="ios-modal-backdrop center-modal" id="modalUpdateInfo">
     <div class="ios-dialog-card">
       <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
@@ -1548,7 +1548,7 @@
         <button type="button" class="circle-close-btn" id="btnUpdModalClose" aria-label="Zamknij">×</button>
       </div>
       <div class="row-flex" style="margin-bottom:6px;flex-wrap:wrap;">
-        <span class="badge badge-ruby" id="updModalBadge">v1.3.1 → v1.3.2</span>
+        <span class="badge badge-ruby" id="updModalBadge">v1.3.2 → v1.3.3</span>
         <span class="muted" id="updModalDate"></span>
       </div>
       <div class="muted" style="font-size:12px;">Twoja baza punktów (.json), notatki Feedback i zapisane hotele pozostaną bezpieczne.</div>
@@ -1560,7 +1560,7 @@
     </div>
   </div>
 
-  <!-- Custom iOS 18 Liquid Glass Confirm Dialog -->
+  <!-- Custom Confirm Dialog -->
   <div class="ios-modal-backdrop center-modal" id="modalIosDialog">
     <div class="ios-dialog-card">
       <div style="font-weight:800;font-size:15px;margin-bottom:6px;" id="iosDialogTitle">Potwierdź</div>
@@ -1579,7 +1579,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.3.1';
+      var APP_VERSION = '1.3.2';
       function paintRangeFill(el) {
         if (!el || el.type !== 'range') return;
         var min = parseFloat(el.min); if (isNaN(min)) min = 0;
@@ -2162,7 +2162,7 @@
       }
 
       /* ======================================================================
-         3. UNIVERSAL iOS 18 LIQUID GLASS SELECT SHEET & CONFIRM DIALOG
+         3. UNIVERSAL SELECT SHEET & CONFIRM DIALOG
          ====================================================================== */
       var activeSelectEl = null;
 
@@ -3254,7 +3254,7 @@
         state.dayGeoms = {}; saveUiState(); renderAll(); optimizeRoute(true);
       }
 
-      /* Symmetrical iOS 18 Liquid Glass Store Popup (with Feedback status & Note button!) */
+      /* Symmetrical Store Popup (with Feedback status & Note button!) */
       function openStorePopup(s) {
         var inIdx = state.stops.findIndex(function (x) { return x.storeId === s.id; });
         var inRoute = inIdx >= 0;
