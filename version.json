@@ -1,6 +1,6 @@
 {
-  "app": "Route-Point",
-  "version": "1.3.2",
+  "app": "Road Buddy",
+  "version": "1.4.0",
   "date": "2026-12-17",
-  "notes": "• 🧭 Nawigacja Google Maps + Waze w Kroku 2 (pod przyciskiem przeliczania), w nagłówkach dniówek, przy każdym punkcie i na karcie hotelu.\n• 🔔 Automatyczne powiadomienia o aktualizacjach: sprawdzanie w tle, pływający baner z opisem zmian, czerwona kropka na ikonie Ustawień oraz okno „Co nowego” z bezpiecznym przeładowaniem PWA.\n• 🧹 Uporządkowane, neutralne etykiety i opisy w ustawieniach oraz kodzie aplikacji."
+  "notes": "• 🏷️ Nowa nazwa aplikacji: Road Buddy (z pełnym zachowaniem dotychczasowej bazy punktów, notatek Feedback i ulubionych hoteli).\n• ✨ Jeszcze prostszy, 2-krokowy moduł Plan: Krok 1 (Start GPS + wybór punktów) i Krok 2 (przeliczenie trasy, Google Maps/Waze i harmonogram).\n• ⚙️ Wszystkie ustawienia zaawansowane trasy (źródło startu, godziny pracy, czas wizyt, próg hoteli, pogoda i korki) przeniesione do Ustawień (zębatka) — koniec ze zdublowanym suwakiem hotelu.\n• 🕘 Nowe domyślne parametry dnia pracy: 09:00–17:00 (8h) oraz czas wizyty 2h (120 min), z szybkimi przyciskami 60 / 90 / 120 min i opcjami do 180 min na liście przystanków."
 }

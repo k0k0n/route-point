@@ -1,13 +1,14 @@
 {
-  "name": "Route-Point — Planer Tras",
-  "short_name": "Route-Point",
-  "description": "Mobilny planer tras terenowych z harmonogramem wizyt, noclegami i nawigacją.",
-  "start_url": "./index.html",
+  "name": "Road Buddy — Planer Tras i Feedback",
+  "short_name": "Road Buddy",
+  "description": "Planer tras dziennych z nawigacją Google Maps/Waze, bazą hoteli i modułem Feedback.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#f4f5f9",
+  "orientation": "portrait",
+  "background_color": "#f2f2f7",
   "theme_color": "#c94a61",
+  "lang": "pl",
   "icons": [
     {
       "src": "./icon-192.png",

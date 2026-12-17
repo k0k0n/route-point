@@ -7,17 +7,17 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Route-Point" />
-  <title>Route-Point — Planer Tras i Feedback</title>
+  <meta name="apple-mobile-web-app-title" content="Road Buddy" />
+  <title>Road Buddy — Planer Tras i Feedback</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* ==========================================================================
-       ROUTE-POINT v1.3.2 — DESIGN SYSTEM UI
+       ROAD BUDDY v1.4.0 — DESIGN SYSTEM UI
        • Wielowarstwowy półprzezroczysty interfejs z miękkim rozmyciem i cieniem
-       • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz -> 3. Zaawansowane
+       • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz (parametry w Ustawieniach)
        • Nowoczesne przełączniki i suwaki kapsułowe z dynamicznym wypełnieniem
        • @media (hover: hover) chroni ekrany dotykowe przed przyklejonym :hover
        ========================================================================== */
@@ -482,17 +482,7 @@
       background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft);
     }
     .gps-live-dot.ok { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
-    .adv-details { padding: 0 !important; overflow: hidden; }
-    .adv-summary {
-      list-style: none; cursor: pointer; padding: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      user-select: none; -webkit-user-select: none;
-    }
-    .adv-summary::-webkit-details-marker { display: none; }
-    .adv-summary-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .adv-chev { display: inline-flex; color: var(--text-muted); transition: transform 0.22s var(--ease-spring); }
-    .adv-details[open] .adv-chev { transform: rotate(180deg); color: var(--primary); }
-    .adv-body { padding: 10px 12px 12px; border-top: 0.5px solid var(--lg-stroke); }
+
 
     /* Cards & Step Headers */
     .card {
@@ -1021,7 +1011,7 @@
 
   <!-- Top Floating Bar -->
   <header class="topbar">
-    <div class="brand-pill" title="Route-Point — Planer Tras i Feedback">
+    <div class="brand-pill" title="Road Buddy — Planer Tras i Feedback">
       <span class="brand-ico" aria-hidden="true">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="6" cy="18" r="2.5"/>
@@ -1030,8 +1020,8 @@
           <circle cx="18" cy="6.5" r="1.3" fill="#c94a61" stroke="none"/>
         </svg>
       </span>
-      <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.3.2</span>
+      <span class="brand-name">Road Buddy</span>
+      <span class="brand-ver">v1.4.0</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -1136,17 +1126,110 @@
       </div>
 
       <div class="card">
-        <div class="step-head" style="margin-bottom:6px;">
-          <div class="step-title"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Próg noclegu i mapa</span></div>
+        <div class="step-head" style="margin-bottom:8px;">
+          <div class="step-title"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>Parametry trasy i pracy</span></div>
+          <span class="badge" id="settingsRouteSummary">GPS • 09:00–17:00 • 2h</span>
         </div>
+
+        <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
+          <label class="flbl" for="selStartMode" style="margin:0;">Punkt startowy</label>
+          <button type="button" class="btn btn-xs" id="btnToggleAllScope" title="Pokaż wszystkie punkty na mapie mimo wybranego profilu"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9A13 13 0 0 1 12 3z"/></svg><span>Wszyscy</span></button>
+        </div>
+        <div style="margin-bottom:7px;">
+          <select id="selStartMode" data-picker-title="Skąd wyjeżdżasz?">
+            <option value="gps" selected>Moja bieżąca lokalizacja GPS (domyślnie)</option>
+            <option value="rpo">Dom wybranego opiekuna</option>
+            <option value="koo">Dom wybranego dyrektora</option>
+            <option value="hq">Centrala firmy (HQ)</option>
+            <option value="custom">Własne miasto / kod / Lat, Lon</option>
+            <option value="map">Wskaż punkt startowy na mapie</option>
+            <option value="first">Start od pierwszego punktu (bez dojazdu)</option>
+          </select>
+        </div>
+
+        <div id="startRpoWrap" style="display:none;margin-bottom:8px;">
+          <select id="selStartRpo" data-picker-title="Wybierz opiekuna (filtruje mapę)"></select>
+        </div>
+        <div id="startKooWrap" style="display:none;margin-bottom:8px;">
+          <select id="selStartKoo" data-picker-title="Wybierz dyrekcję (filtruje mapę)"></select>
+        </div>
+        <div id="startCustomWrap" style="display:none;margin-bottom:8px;">
+          <div class="row-flex">
+            <input type="text" id="inpCustomStart" placeholder="np. Kraków, 30-552 lub 50.06, 19.94" />
+            <button type="button" class="btn btn-xs btn-primary" id="btnApplyCustomStart">✓</button>
+          </div>
+        </div>
+        <div id="startActionWrap" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-sm btn-blue btn-block" id="btnRunStartAction"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><line x1="12" y1="2.2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.8" y2="12"/></svg><span>Pobierz mój GPS jako start</span></button>
+        </div>
+        <div class="muted" id="lblStartSummary" style="margin-bottom:10px;font-weight:600;">Start: oczekiwanie na GPS</div>
+
+        <div class="grid-3" style="margin-bottom:7px;">
+          <div>
+            <label class="flbl" for="inpStartTime">Godz. startu</label>
+            <input type="time" id="inpStartTime" value="09:00" />
+          </div>
+          <div>
+            <label class="flbl" for="inpVisitMin">Wizyta (min)</label>
+            <input type="number" id="inpVisitMin" min="10" max="240" step="5" value="120" />
+          </div>
+          <div>
+            <label class="flbl" for="selDaysMode">Liczba dni</label>
+            <select id="selDaysMode" data-picker-title="Liczba dni trasy">
+              <option value="auto" selected>Auto (limit h)</option>
+              <option value="1">1 dzień</option>
+              <option value="2">2 dni</option>
+              <option value="3">3 dni</option>
+              <option value="4">4 dni</option>
+              <option value="5">5 dni</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="chips" id="visitQuickChips" style="margin-bottom:8px;">
+          <button type="button" class="chip" data-qvis="60">60 min (1h)</button>
+          <button type="button" class="chip" data-qvis="90">90 min</button>
+          <button type="button" class="chip active" data-qvis="120">120 min (2h)</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div>
+            <label class="flbl" for="inpMaxDayHours">Maks. dzień pracy (h)</label>
+            <input type="number" id="inpMaxDayHours" min="4" max="16" step="0.5" value="8" />
+          </div>
+          <div>
+            <label class="flbl" for="inpNextDayTime">Wyjazd z hotelu</label>
+            <input type="time" id="inpNextDayTime" value="09:00" />
+          </div>
+        </div>
+
         <div class="slider-wrap">
           <div class="slider-head">
-            <span>Sugeruj hotel powyżej dystansu</span>
+            <span class="ui-lbl"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Sugeruj hotel powyżej</span></span>
             <span class="badge badge-ruby" id="lblHotelKmSettings">200 km</span>
           </div>
           <input type="range" id="sldHotelKmSettings" min="80" max="350" step="10" value="200" />
         </div>
-        <div style="margin-top:10px;margin-bottom:6px;">
+
+        <label class="check-row" style="padding:4px 0;">
+          <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Powrót do punktu startu (pętla)</span></span>
+          <input type="checkbox" id="chkReturnHome" checked />
+        </label>
+        <label class="check-row" style="padding:4px 0;">
+          <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Pogoda na żywo (Open-Meteo)</span></span>
+          <input type="checkbox" id="chkLiveWeather" checked />
+        </label>
+        <label class="check-row" style="padding:4px 0 0;">
+          <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Korki i godziny szczytu (korekta ETA)</span></span>
+          <input type="checkbox" id="chkTrafficModel" checked />
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="step-head" style="margin-bottom:6px;">
+          <div class="step-title"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Mapa, wygląd i hotele</span></div>
+        </div>
+        <div style="margin-bottom:6px;">
           <label class="flbl" for="selMapLayer">Podkład mapy</label>
           <select id="selMapLayer" data-picker-title="Wybierz podkład mapy">
             <option value="esri" selected>Esri World Street (domyślna)</option>
@@ -1172,7 +1255,7 @@
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div style="min-width:0;">
           <div class="row-flex" style="gap:6px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:12px;">Route-Point PWA v1.3.2</span>
+            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.4.0</span>
             <span class="badge badge-ok" id="settingsVerBadge">Aktualna</span>
           </div>
           <div class="muted" id="settingsUpdSub">Offline-first • Dane i Feedback lokalnie</div>
@@ -1323,110 +1406,6 @@
           <!-- Harmonogram dniówek + wyszukiwarka hoteli -->
           <div id="timelineWrap"></div>
 
-          <!-- KROK 3: ZAAWANSOWANE USTAWIENIA TRASY (START, GODZINY PRACY, HOTELE, POGODA) -->
-          <details class="card adv-details" id="planAdvDetails">
-            <summary class="adv-summary">
-              <div class="step-title"><span class="step-num">3</span><span>Zaawansowane ustawienia</span></div>
-              <div class="adv-summary-right">
-                <span class="badge" id="planAdvSummary">GPS • 08:00 • 60m</span>
-                <span class="adv-chev" aria-hidden="true"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
-              </div>
-            </summary>
-            <div class="adv-body">
-              <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
-                <label class="flbl" for="selStartMode" style="margin:0;">Punkt startowy</label>
-                <button type="button" class="btn btn-xs" id="btnToggleAllScope" title="Pokaż wszystkie punkty na mapie mimo wybranego profilu"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9A13 13 0 0 1 12 3z"/></svg><span>Wszyscy</span></button>
-              </div>
-              <div style="margin-bottom:7px;">
-                <select id="selStartMode" data-picker-title="Skąd wyjeżdżasz?">
-                  <option value="gps" selected>Moja bieżąca lokalizacja GPS (domyślnie)</option>
-                  <option value="rpo">Dom wybranego opiekuna</option>
-                  <option value="koo">Dom wybranego dyrektora</option>
-                  <option value="hq">Centrala firmy (HQ)</option>
-                  <option value="custom">Własne miasto / kod / Lat, Lon</option>
-                  <option value="map">Wskaż punkt startowy na mapie</option>
-                  <option value="first">Start od pierwszego punktu (bez dojazdu)</option>
-                </select>
-              </div>
-
-              <div id="startRpoWrap" style="display:none;margin-bottom:8px;">
-                <select id="selStartRpo" data-picker-title="Wybierz opiekuna (filtruje mapę)"></select>
-              </div>
-              <div id="startKooWrap" style="display:none;margin-bottom:8px;">
-                <select id="selStartKoo" data-picker-title="Wybierz dyrekcję (filtruje mapę)"></select>
-              </div>
-              <div id="startCustomWrap" style="display:none;margin-bottom:8px;">
-                <div class="row-flex">
-                  <input type="text" id="inpCustomStart" placeholder="np. Kraków, 30-552 lub 50.06, 19.94" />
-                  <button type="button" class="btn btn-xs btn-primary" id="btnApplyCustomStart">✓</button>
-                </div>
-              </div>
-              <div id="startActionWrap" style="margin-bottom:8px;">
-                <button type="button" class="btn btn-sm btn-blue btn-block" id="btnRunStartAction"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><line x1="12" y1="2.2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.8" y2="12"/></svg><span>Pobierz mój GPS jako start</span></button>
-              </div>
-              <div class="muted" id="lblStartSummary" style="margin-bottom:10px;font-weight:600;">Start: oczekiwanie na GPS</div>
-
-              <div class="grid-3" style="margin-bottom:7px;">
-                <div>
-                  <label class="flbl" for="inpStartTime">Godz. startu</label>
-                  <input type="time" id="inpStartTime" value="08:00" />
-                </div>
-                <div>
-                  <label class="flbl" for="inpVisitMin">Wizyta (min)</label>
-                  <input type="number" id="inpVisitMin" min="10" max="240" step="5" value="60" />
-                </div>
-                <div>
-                  <label class="flbl" for="selDaysMode">Liczba dni</label>
-                  <select id="selDaysMode" data-picker-title="Liczba dni trasy">
-                    <option value="auto" selected>Auto (limit h)</option>
-                    <option value="1">1 dzień</option>
-                    <option value="2">2 dni</option>
-                    <option value="3">3 dni</option>
-                    <option value="4">4 dni</option>
-                    <option value="5">5 dni</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="chips" id="visitQuickChips" style="margin-bottom:8px;">
-                <button type="button" class="chip" data-qvis="45">45 min</button>
-                <button type="button" class="chip active" data-qvis="60">60 min</button>
-                <button type="button" class="chip" data-qvis="90">90 min</button>
-              </div>
-
-              <div class="grid-2" style="margin-bottom:6px;">
-                <div>
-                  <label class="flbl" for="inpMaxDayHours">Maks. dzień pracy (h)</label>
-                  <input type="number" id="inpMaxDayHours" min="4" max="16" step="0.5" value="9.5" />
-                </div>
-                <div>
-                  <label class="flbl" for="inpNextDayTime">Wyjazd z hotelu</label>
-                  <input type="time" id="inpNextDayTime" value="08:00" />
-                </div>
-              </div>
-
-              <div class="slider-wrap">
-                <div class="slider-head">
-                  <span class="ui-lbl"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Sugeruj hotel powyżej</span></span>
-                  <span class="badge badge-ruby" id="lblHotelKmPlan">200 km</span>
-                </div>
-                <input type="range" id="sldHotelKmPlan" min="80" max="350" step="10" value="200" />
-              </div>
-
-              <label class="check-row" style="padding:4px 0;">
-                <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Powrót do punktu startu (pętla)</span></span>
-                <input type="checkbox" id="chkReturnHome" checked />
-              </label>
-              <label class="check-row" style="padding:4px 0;">
-                <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Pogoda na żywo (Open-Meteo)</span></span>
-                <input type="checkbox" id="chkLiveWeather" checked />
-              </label>
-              <label class="check-row" style="padding:4px 0 0;">
-                <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Korki i godziny szczytu (korekta ETA)</span></span>
-                <input type="checkbox" id="chkTrafficModel" checked />
-              </label>
-            </div>
-          </details>
         </div>
       </section>
 
@@ -1548,7 +1527,7 @@
         <button type="button" class="circle-close-btn" id="btnUpdModalClose" aria-label="Zamknij">×</button>
       </div>
       <div class="row-flex" style="margin-bottom:6px;flex-wrap:wrap;">
-        <span class="badge badge-ruby" id="updModalBadge">v1.3.2 → v1.3.3</span>
+        <span class="badge badge-ruby" id="updModalBadge">v1.4.0 → v1.4.1</span>
         <span class="muted" id="updModalDate"></span>
       </div>
       <div class="muted" style="font-size:12px;">Twoja baza punktów (.json), notatki Feedback i zapisane hotele pozostaną bezpieczne.</div>
@@ -1579,7 +1558,7 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.3.2';
+      var APP_VERSION = '1.4.0';
       function paintRangeFill(el) {
         if (!el || el.type !== 'range') return;
         var min = parseFloat(el.min); if (isNaN(min)) min = 0;
@@ -1620,7 +1599,7 @@
           }, function () {
             _gpsFetchInFlight = false;
             renderAll();
-            if (!silent) showToast('Nie udało się pobrać GPS — zezwól na lokalizację lub zmień start w Kroku 3.', 'warn');
+            if (!silent) showToast('Nie udało się pobrać GPS — zezwól na lokalizację lub zmień start w Ustawieniach.', 'warn');
             resolve(false);
           }, { enableHighAccuracy: false, timeout: 7500, maximumAge: 60000 });
         });
@@ -1673,10 +1652,10 @@
 
         // Schedule & Weather & Traffic
         returnToStart: true,
-        startTime: '08:00',
-        nextDayStartTime: '08:00',
-        defaultVisitMin: 60,
-        maxDayHours: 9.5,
+        startTime: '09:00',
+        nextDayStartTime: '09:00',
+        defaultVisitMin: 120,
+        maxDayHours: 8,
         daysMode: 'auto',
         useLiveWeather: true,
         useTrafficModel: true,
@@ -1813,7 +1792,7 @@
       }
 
       function parseTimeToMin(hhmm) {
-        var p = String(hhmm || '08:00').split(':');
+        var p = String(hhmm || '09:00').split(':');
         return (parseInt(p[0], 10) || 8) * 60 + (parseInt(p[1], 10) || 0);
       }
 
@@ -1908,7 +1887,7 @@
       function saveUiState() {
         try {
           localStorage.setItem('routepoint_ui_v1', JSON.stringify({
-            uiVer: 130,
+            uiVer: 140,
             dataUrl: state.dataUrl,
             startMode: state.startMode,
             startRpoId: state.startRpoId,
@@ -2154,7 +2133,7 @@
         var a = document.createElement('a');
         var stamp = new Date().toISOString().slice(0, 10);
         a.href = url;
-        a.download = 'Route-Point_Feedback_' + stamp + '.csv';
+        a.download = 'Road-Buddy_Feedback_' + stamp + '.csv';
         document.body.appendChild(a);
         a.click();
         setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
@@ -2486,7 +2465,7 @@
         state.startMode = 'rpo';
         state.startRpoId = 'OP-1';
         resolveStartPointFromMode(true);
-        state.stops = ['104', '108', '109', '105'].map(function (id) { return { storeId: id, day: 1, visitMin: 60, visited: false }; });
+        state.stops = ['104', '108', '109', '105'].map(function (id) { return { storeId: id, day: 1, visitMin: state.defaultVisitMin || 120, visited: false }; });
         closeSettingsDrop();
         optimizeRoute(false);
         openMainTab('plan');
@@ -2743,7 +2722,7 @@
         var n = orderedStops.length;
         if (n === 0) return;
         var sp = getEffectiveStart();
-        var maxMin = Math.max(240, (Number(state.maxDayHours) || 9.5) * 60);
+        var maxMin = Math.max(240, (Number(state.maxDayHours) || 8) * 60);
         if (state.daysMode !== 'auto') {
           var targetDays = Math.min(n, Math.max(1, parseInt(state.daysMode, 10) || 1));
           var weights = [], totW = 0;
@@ -2842,7 +2821,7 @@
             dayNum: realDayNum, color: DAY_COLORS[(realDayNum - 1) % DAY_COLORS.length],
             origin: origin, destination: destination, startMin: dayStartTime, endMin: curTime, endLeg: endLeg,
             km: dayKm, driveMin: dayDrive, visitMin: dayVisit, totalMin: dayDrive + dayVisit,
-            overtime: (dayDrive + dayVisit) > ((Number(state.maxDayHours) || 9.5) * 60 + 5),
+            overtime: (dayDrive + dayVisit) > ((Number(state.maxDayHours) || 8) * 60 + 5),
             stops: timelineStops, nextHotel: nextHotel
           });
         }
@@ -3570,7 +3549,7 @@
             var wUrl = 'https://waze.com/ul?ll=' + st.lat.toFixed(5) + ',' + st.lon.toFixed(5) + '&navigate=yes';
             var dayOpts = '';
             for (var dc = 1; dc <= Math.min(6, totalDaysCount + 1); dc++) dayOpts += '<option value="' + dc + '"' + (dc === d.dayNum ? ' selected' : '') + '>D' + dc + '</option>';
-            var visitOpts = [15, 30, 45, 60, 75, 90, 120].map(function (vm) { return '<option value="' + vm + '"' + (vm === it.visitMin ? ' selected' : '') + '>' + vm + 'm</option>'; }).join('');
+            var visitOpts = [15, 30, 45, 60, 75, 90, 120, 150, 180].map(function (vm) { return '<option value="' + vm + '"' + (vm === it.visitMin ? ' selected' : '') + '>' + vm + 'm</option>'; }).join('');
             var fbBtnCls = fbSt.latest ? (fbSt.latest.sentiment === 'pos' ? 'btn-ok' : (fbSt.latest.sentiment === 'neg' ? 'btn-danger' : 'btn-warn')) : '';
             var fbBtnTxt = fbSt.latest ? (FB_META[fbSt.latest.sentiment].dot + ' ' + fbSt.count) : SVG_NOTE_SM;
 
@@ -3883,10 +3862,12 @@
         if (qDot) qDot.classList.toggle('ok', !!(sp || state.startMode === 'first'));
         var qBtn = document.getElementById('btnQuickGpsRefresh');
         if (qBtn) qBtn.style.display = (state.startMode === 'gps' || !sp) ? 'inline-flex' : 'none';
-        var advSum = document.getElementById('planAdvSummary');
-        if (advSum) {
+        var setSum = document.getElementById('settingsRouteSummary');
+        if (setSum) {
           var modeShort = state.startMode === 'gps' ? 'GPS' : (state.startMode === 'rpo' ? v.l3Short : (state.startMode === 'koo' ? v.l4Short : (state.startMode === 'hq' ? 'HQ' : (state.startMode === 'first' ? '1. pkt' : 'Własny'))));
-          advSum.textContent = modeShort + ' • ' + state.startTime + ' • ' + state.defaultVisitMin + 'm • ' + state.maxDayHours + 'h';
+          var endClock = fmtMinToTime(parseTimeToMin(state.startTime) + Math.round((Number(state.maxDayHours) || 8) * 60));
+          var visLbl = (Number(state.defaultVisitMin) % 60 === 0) ? (Math.round(state.defaultVisitMin / 60) + 'h') : (state.defaultVisitMin + 'm');
+          setSum.textContent = modeShort + ' • ' + state.startTime + '–' + endClock + ' • ' + visLbl;
         }
 
         // Settings & Sync
@@ -3911,8 +3892,6 @@
         document.getElementById('chkColorByFeedbackSettings').checked = !!state.colorMapByFeedback;
         document.getElementById('fbLegendPill').classList.toggle('visible', !!state.colorMapByFeedback);
         document.getElementById('selMapLayer').value = state.mapLayer;
-        var slP = document.getElementById('sldHotelKmPlan'); slP.value = thrKm; paintRangeFill(slP);
-        document.getElementById('lblHotelKmPlan').textContent = thrKm + ' km';
         var slS = document.getElementById('sldHotelKmSettings'); slS.value = thrKm; paintRangeFill(slS);
         document.getElementById('lblHotelKmSettings').textContent = thrKm + ' km';
         document.querySelectorAll('#visitQuickChips .chip').forEach(function (c) {
@@ -4200,7 +4179,7 @@
       function copyPlanText() {
         var plan = computeSchedulePlan();
         if (plan.days.length === 0) { showToast('Brak punktów na trasie.', 'warn'); return; }
-        var lines = ['🗺️ PLAN TRASY (Route-Point) — ' + plan.totalStops + ' pkt • ' + Math.round(plan.totalKm) + ' km • ' + fmtDuration(plan.totalDriveMin + plan.totalVisitMin)];
+        var lines = ['PLAN TRASY (Road Buddy) — ' + plan.totalStops + ' pkt • ' + Math.round(plan.totalKm) + ' km • ' + fmtDuration(plan.totalDriveMin + plan.totalVisitMin)];
         plan.days.forEach(function (d, di) {
           lines.push('\n📅 DZIEŃ ' + d.dayNum + ' (' + fmtMinToTime(d.startMin) + '–' + fmtMinToTime(d.endMin) + ' • ' + Math.round(d.km) + ' km)');
           if (d.origin) lines.push('  ' + fmtMinToTime(d.startMin) + '  ' + d.origin.label);
@@ -4342,17 +4321,17 @@
           };
         }
 
-        document.getElementById('inpStartTime').onchange = function (e) { state.startTime = e.target.value || '08:00'; saveUiState(); renderAll(); };
-        document.getElementById('inpNextDayTime').onchange = function (e) { state.nextDayStartTime = e.target.value || '08:00'; saveUiState(); renderAll(); };
-        document.getElementById('inpVisitMin').onchange = function (e) { state.defaultVisitMin = Math.max(10, Math.min(240, parseInt(e.target.value, 10) || 60)); saveUiState(); renderAll(); };
+        document.getElementById('inpStartTime').onchange = function (e) { state.startTime = e.target.value || '09:00'; saveUiState(); renderAll(); };
+        document.getElementById('inpNextDayTime').onchange = function (e) { state.nextDayStartTime = e.target.value || '09:00'; saveUiState(); renderAll(); };
+        document.getElementById('inpVisitMin').onchange = function (e) { state.defaultVisitMin = Math.max(10, Math.min(240, parseInt(e.target.value, 10) || 120)); saveUiState(); renderAll(); };
         document.querySelectorAll('#visitQuickChips .chip').forEach(function (ch) {
           ch.onclick = function () {
-            state.defaultVisitMin = parseInt(ch.getAttribute('data-qvis'), 10) || 60;
+            state.defaultVisitMin = parseInt(ch.getAttribute('data-qvis'), 10) || 120;
             state.stops.forEach(function (s) { s.visitMin = state.defaultVisitMin; });
             saveUiState(); renderAll();
           };
         });
-        document.getElementById('inpMaxDayHours').onchange = function (e) { state.maxDayHours = Math.max(4, Math.min(16, parseFloat(e.target.value) || 9.5)); saveUiState(); renderAll(); };
+        document.getElementById('inpMaxDayHours').onchange = function (e) { state.maxDayHours = Math.max(4, Math.min(16, parseFloat(e.target.value) || 8)); saveUiState(); renderAll(); };
         document.getElementById('selDaysMode').onchange = function (e) { state.daysMode = e.target.value; saveUiState(); };
         document.getElementById('chkReturnHome').onchange = function (e) { state.returnToStart = e.target.checked; state.dayGeoms = {}; saveUiState(); renderAll(); };
         document.getElementById('chkLiveWeather').onchange = function (e) { state.useLiveWeather = e.target.checked; saveUiState(); if (state.useLiveWeather) fetchLiveWeatherForRoute(true); else { state.weatherInfo = null; renderAll(); } };
@@ -4364,7 +4343,6 @@
           state.hotelThresholdKm = v;
           saveUiState(); renderAll();
         }
-        document.getElementById('sldHotelKmPlan').oninput = function (e) { onHotelKmSlider(e.target.value); };
         document.getElementById('sldHotelKmSettings').oninput = function (e) { onHotelKmSlider(e.target.value); };
 
         // Step 2: Direct Number / Batch Add
@@ -4530,7 +4508,7 @@
           var ban = document.getElementById('updateNotifBanner');
           var tEl = document.getElementById('updBannerTitle');
           var sEl = document.getElementById('updBannerSub');
-          if (tEl) tEl.textContent = 'Nowa wersja Route-Point v' + info.version;
+          if (tEl) tEl.textContent = 'Nowa wersja Road Buddy v' + info.version;
           if (sEl) {
             var cleanNote = String(info.notes || '').replace(/\s+/g, ' ').trim();
             sEl.textContent = cleanNote ? (cleanNote.slice(0, 68) + (cleanNote.length > 68 ? '…' : '')) : ('Masz v' + APP_VERSION + ' — kliknij, aby zaktualizować');
@@ -4547,7 +4525,7 @@
           document.getElementById('updModalDate').textContent = pendingUpdate.date ? ('Wydanie: ' + pendingUpdate.date) : '';
           document.getElementById('updModalNotes').textContent = (pendingUpdate.notes && String(pendingUpdate.notes).trim())
             ? String(pendingUpdate.notes).trim()
-            : 'Poprawki stabilności, wyglądu i wydajności aplikacji Route-Point.';
+            : 'Poprawki stabilności, wyglądu i wydajności aplikacji Road Buddy.';
           document.getElementById('modalUpdateInfo').classList.add('visible');
         }
 
@@ -4571,7 +4549,7 @@
             if (window.caches && typeof caches.keys === 'function') {
               var cKeys = await caches.keys();
               for (var ci = 0; ci < cKeys.length; ci++) {
-                if (cKeys[ci].indexOf('route-point-pwa') === 0) {
+                if (cKeys[ci].indexOf('route-point-pwa') === 0 || cKeys[ci].indexOf('road-buddy-pwa') === 0) {
                   try { await caches.delete(cKeys[ci]); } catch (e2) {}
                 }
               }
@@ -4592,7 +4570,7 @@
               showUpdateNotification(j, !!interactive);
               if (interactive) openUpdateModal();
             } else if (interactive) {
-              showToast('Masz najnowszą wersję Route-Point v' + APP_VERSION + '.', 'success');
+              showToast('Masz najnowszą wersję Road Buddy v' + APP_VERSION + '.', 'success');
             }
           } catch (e) {
             if (interactive) showToast('Tryb offline — brak połączenia z serwerem.', 'warn');
@@ -4641,6 +4619,17 @@
             Object.assign(state, u);
             if (!u.uiVer || Number(u.uiVer) < 101) state.mapLayer = 'esri';
             if (!u.uiVer || Number(u.uiVer) < 130) { if (!u.startMode || (u.startMode === 'rpo' && !u.startRpoId)) { state.startMode = 'gps'; state.startPoint = null; } }
+            if (!u.uiVer || Number(u.uiVer) < 140) {
+              if (!u.startTime || u.startTime === '08:00') state.startTime = '09:00';
+              if (!u.nextDayStartTime || u.nextDayStartTime === '08:00') state.nextDayStartTime = '09:00';
+              if (!u.maxDayHours || Number(u.maxDayHours) === 9.5) state.maxDayHours = 8;
+              if (!u.defaultVisitMin || Number(u.defaultVisitMin) === 60) {
+                state.defaultVisitMin = 120;
+                if (Array.isArray(state.stops)) {
+                  state.stops.forEach(function (st) { if (Number(st.visitMin) === 60) st.visitMin = 120; });
+                }
+              }
+            }
             if (u.profileKey && !u.startRpoId && !u.startKooId) {
               if (String(u.profileKey).indexOf('rpo:') === 0) { state.startMode = 'rpo'; state.startRpoId = String(u.profileKey).slice(4); }
               else if (String(u.profileKey).indexOf('koo:') === 0) { state.startMode = 'koo'; state.startKooId = String(u.profileKey).slice(4); }
