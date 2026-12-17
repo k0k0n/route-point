@@ -1,6 +1,6 @@
 {
   "app": "Route-Point",
-  "version": "1.2.1",
-  "date": "2026-12-16",
-  "notes": "• ✨ Monochromatyczne ikony wektorowe (SF Symbols) w górnym pasku, dolnych pigułkach (Plan | Feedback) i głównych akcjach — koniec z pstrokatymi emoji.\n• 🔎 Rozwijana lupka wyszukiwania: domyślnie kompaktowa szklana ikona, rozwijana płynnie w pełny pasek po kliknięciu.\n• 🧹 Czystsza mapa: usunięty pływający przycisk „Zaznaczaj” z mapy (zostaje w Plan → Krok 2) oraz usunięty zdublowany przycisk motywu z górnego paska (zostaje w Ustawieniach ⚙️).\n• 🎨 Subtelniejszy styl ocen Feedback: stonowane, pastelowe kropki statusu z miękką poświatą zamiast krzykliwych emoji — spójne z motywem iOS 18 Liquid Glass."
+  "version": "1.3.0",
+  "date": "2026-12-17",
+  "notes": "• 🧭 Przebudowany i uproszczony moduł Plan (szybki start z GPS):\n  — Domyślny punkt startowy to teraz bieżąca lokalizacja GPS (z paskiem statusu i odświeżaniem 1-klikiem w Kroku 1).\n  — Nowy Krok 1: od razu wpisujesz numery/miasta punktów (jeden lub kilka) albo zaznaczasz na mapie + propozycje po drodze.\n  — Nowy Krok 2: przeliczenie trasy, pogody, korków i natychmiastowy widok harmonogramu dniówek i hoteli.\n  — Nowy Krok 3 (zwijana karta): ustawienia zaawansowane — zmiana źródła startu, godziny pracy, czas wizyt, dniówki, próg noclegów i przełączniki.\n• 🫧 Pełny motyw iOS 26 Liquid Glass (jasny i ciemny, telefon i laptop): wielowarstwowe szkło z refrakcją, Specular Rim, szklane przełączniki Liquid Toggle, suwaki kapsułowe z żywym wypełnieniem, pełne szkło we wszystkich kartach/modalach/dymkach oraz brak przyklejonego :hover na ekranach dotykowych.\n• ✨ 100% monochromatycznych ikon wektorowych (SF Symbols) i posprzątany CSS bez duplikatów."
 }

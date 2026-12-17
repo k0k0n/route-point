@@ -15,57 +15,130 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     /* ==========================================================================
-       ROUTE-POINT v1.2.0 — iOS 18 LIQUID GLASS (PRZYGASZONY RUBIN)
+       ROUTE-POINT v1.3.0 — PEŁNY DESIGN SYSTEM iOS 26 LIQUID GLASS
+       • Wielowarstwowe szkło z refrakcją, Specular Rim i efektem Liquid Lens
+       • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz -> 3. Zaawansowane
+       • Szklane przełączniki Liquid Toggle i suwaki kapsułowe z żywym wypełnieniem
+       • @media (hover: hover) chroni ekrany dotykowe przed przyklejonym :hover
        ========================================================================== */
     :root {
       --bg: #f2f2f7;
-      --glass-bg: rgba(255, 255, 255, 0.78);
-      --glass-panel: rgba(246, 246, 251, 0.88);
-      --glass-card: rgba(255, 255, 255, 0.92);
-      --glass-solid: #ffffff;
-      --glass-border: rgba(255, 255, 255, 0.88);
+      --lg-blur: blur(26px) saturate(210%);
+      --lg-blur-heavy: blur(34px) saturate(225%);
+      --lg-glass: rgba(255, 255, 255, 0.74);
+      --lg-glass-strong: rgba(252, 252, 255, 0.85);
+      --lg-glass-panel: rgba(244, 245, 251, 0.80);
+      --lg-glass-card: rgba(255, 255, 255, 0.76);
+      --lg-glass-card-inner: rgba(255, 255, 255, 0.64);
+      --lg-glass-modal: rgba(249, 250, 254, 0.86);
+      --lg-glass-well: rgba(118, 118, 128, 0.10);
+      --lg-glass-well-focus: rgba(255, 255, 255, 0.96);
+      --lg-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.46) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.22) 100%);
+      --lg-sheen-card: linear-gradient(165deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.18) 100%);
+      --lg-rim: rgba(255, 255, 255, 0.88);
+      --lg-rim-subtle: rgba(255, 255, 255, 0.68);
+      --lg-stroke: rgba(20, 22, 30, 0.09);
+
+      --glass-bg: var(--lg-glass);
+      --glass-panel: var(--lg-glass-panel);
+      --glass-card: var(--lg-glass-card);
+      --glass-solid: var(--lg-glass-strong);
+      --glass-border: var(--lg-rim);
       --hairline: rgba(60, 60, 67, 0.11);
-      --input-well: rgba(118, 118, 128, 0.10);
+      --input-well: var(--lg-glass-well);
+
       --text: #1c1c1e;
-      --text-muted: #63636a;
+      --text-muted: #5a5a63;
       --primary: #c94a61;
       --primary-soft: rgba(201, 74, 97, 0.13);
-      --ruby-grad: linear-gradient(180deg, #e0657c 0%, #c94a61 55%, #b1384f 100%);
-      --success: #2e9e5b;
-      --success-soft: rgba(46, 158, 91, 0.13);
-      --warn: #c78f20;
-      --warn-soft: rgba(212, 155, 39, 0.15);
-      --danger: #cf4a54;
-      --danger-soft: rgba(207, 74, 84, 0.13);
+      --ruby-grad: linear-gradient(135deg, #e27186 0%, #c94a61 58%, #ad354c 100%);
+      --success: #1f8a3d;
+      --success-soft: rgba(46, 158, 91, 0.14);
+      --warn: #b7791f;
+      --warn-soft: rgba(212, 155, 39, 0.16);
+      --danger: #cf3d4b;
+      --danger-soft: rgba(207, 61, 75, 0.14);
       --blue: #007aff;
       --blue-soft: rgba(0, 122, 255, 0.13);
-      --shadow-pill: 0 10px 28px rgba(18, 22, 30, 0.13), 0 2px 6px rgba(18, 22, 30, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-      --shadow-float: 0 18px 44px rgba(18, 22, 30, 0.17), 0 4px 12px rgba(18, 22, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.88);
-      --radius-xl: 26px;
+
+      --shadow-pill:
+        0 10px 28px rgba(18, 22, 34, 0.14),
+        0 2px 6px rgba(18, 22, 34, 0.06),
+        inset 0 1.25px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.44);
+      --shadow-float:
+        0 22px 54px rgba(18, 22, 34, 0.16),
+        0 4px 14px rgba(18, 22, 34, 0.08),
+        inset 0 1.25px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.36);
+      --shadow-card:
+        0 4px 16px rgba(18, 22, 34, 0.055),
+        0 1px 2px rgba(18, 22, 34, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.88);
+      --shadow-lens:
+        0 6px 18px rgba(201, 74, 97, 0.34),
+        0 1px 4px rgba(18, 22, 34, 0.08),
+        inset 0 1.25px 0 rgba(255, 255, 255, 0.42);
+
+      --radius-xl: 28px;
       --radius-lg: 20px;
       --sidebar-w: 420px;
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
       --font-ios: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      color-scheme: light;
     }
 
     body.dark-theme {
-      --bg: #101115;
-      --glass-bg: rgba(28, 29, 36, 0.80);
-      --glass-panel: rgba(24, 25, 32, 0.90);
-      --glass-card: rgba(36, 37, 46, 0.92);
-      --glass-solid: #1e1f26;
-      --glass-border: rgba(255, 255, 255, 0.15);
+      --bg: #0f1015;
+      --lg-glass: rgba(26, 27, 35, 0.72);
+      --lg-glass-strong: rgba(30, 31, 40, 0.84);
+      --lg-glass-panel: rgba(20, 21, 28, 0.82);
+      --lg-glass-card: rgba(34, 36, 46, 0.74);
+      --lg-glass-card-inner: rgba(42, 44, 56, 0.64);
+      --lg-glass-modal: rgba(26, 27, 36, 0.88);
+      --lg-glass-well: rgba(255, 255, 255, 0.085);
+      --lg-glass-well-focus: rgba(48, 50, 64, 0.94);
+      --lg-sheen: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.015) 48%, rgba(255, 255, 255, 0.07) 100%);
+      --lg-sheen-card: linear-gradient(165deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.01) 55%, rgba(255, 255, 255, 0.05) 100%);
+      --lg-rim: rgba(255, 255, 255, 0.20);
+      --lg-rim-subtle: rgba(255, 255, 255, 0.13);
+      --lg-stroke: rgba(255, 255, 255, 0.11);
+
       --hairline: rgba(255, 255, 255, 0.11);
-      --input-well: rgba(255, 255, 255, 0.085);
       --text: #f3f4f8;
-      --text-muted: #9ca3b4;
-      --primary-soft: rgba(201, 74, 97, 0.25);
+      --text-muted: #a4abbc;
+      --primary: #e57389;
+      --primary-soft: rgba(229, 115, 137, 0.22);
+      --ruby-grad: linear-gradient(135deg, #ef8ea0 0%, #d65e75 58%, #b9445b 100%);
+      --success: #30d158;
+      --success-soft: rgba(48, 209, 88, 0.18);
+      --warn: #ffb340;
+      --warn-soft: rgba(255, 159, 10, 0.18);
+      --danger: #ff5c66;
+      --danger-soft: rgba(255, 69, 58, 0.18);
       --blue: #409cff;
       --blue-soft: rgba(64, 156, 255, 0.18);
-      --shadow-pill: 0 12px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.13);
-      --shadow-float: 0 22px 52px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+
+      --shadow-pill:
+        0 14px 36px rgba(0, 0, 0, 0.54),
+        0 2px 8px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-float:
+        0 24px 60px rgba(0, 0, 0, 0.66),
+        0 4px 16px rgba(0, 0, 0, 0.40),
+        inset 0 1px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      --shadow-card:
+        0 6px 20px rgba(0, 0, 0, 0.30),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      --shadow-lens:
+        0 8px 22px rgba(214, 94, 117, 0.42),
+        0 2px 6px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+      color-scheme: dark;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -80,18 +153,28 @@
     #map { position: fixed; inset: 0; z-index: 1; background: #e8ecf2; }
     body.dark-theme #map { background: #14171f; }
     body.dark-theme .leaflet-tile-pane.dark-tiles { filter: brightness(0.84) contrast(1.06) saturate(0.86); }
-    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.65; }
+    .leaflet-control-attribution { font-size: 9px !important; opacity: 0.62; background: transparent !important; }
 
-    /* iOS 18 Liquid Glass Leaflet Zoom (+/-) */
+    /* Monochrome SVG & Planned Dot Helpers */
+    .ui-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .ui-lbl { display: inline-flex; align-items: center; gap: 6px; }
+    .ui-plan-dot {
+      display: inline-block; width: 9px; height: 9px; border-radius: 50%;
+      background: #ffffff; border: 2px solid #1c1c1e; flex-shrink: 0;
+    }
+    body.dark-theme .ui-plan-dot { border-color: #f3f4f8; background: #1c1c1e; }
+
+    /* iOS 26 Liquid Glass Leaflet Zoom (+/-) */
     .leaflet-top.leaflet-left { top: calc(70px + var(--sat)) !important; left: 12px !important; z-index: 620 !important; }
     .leaflet-top.leaflet-left .leaflet-control { margin: 0 !important; }
     .leaflet-control-zoom {
-      border: 1px solid var(--glass-border) !important;
-      border-radius: 16px !important;
+      border: 1px solid var(--lg-rim) !important;
+      border-radius: 18px !important;
       overflow: hidden !important;
-      background: var(--glass-bg) !important;
-      backdrop-filter: blur(24px) saturate(190%) !important;
-      -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
+      background-color: var(--lg-glass) !important;
+      background-image: var(--lg-sheen) !important;
+      backdrop-filter: var(--lg-blur) !important;
+      -webkit-backdrop-filter: var(--lg-blur) !important;
       box-shadow: var(--shadow-pill) !important;
       display: flex !important;
       flex-direction: column !important;
@@ -101,38 +184,36 @@
       width: 40px !important; height: 40px !important; line-height: 38px !important;
       border-radius: 0 !important; background: transparent !important;
       color: var(--text) !important; border: none !important;
-      border-bottom: 0.5px solid var(--hairline) !important;
+      border-bottom: 0.5px solid var(--lg-stroke) !important;
       font-family: var(--font-ios) !important; font-size: 20px !important; font-weight: 500 !important;
       box-shadow: none !important; transition: background 0.14s ease, transform 0.12s ease !important;
       touch-action: manipulation;
     }
     .leaflet-control-zoom a:last-child { border-bottom: none !important; }
-    .leaflet-control-zoom a:hover { background: var(--input-well) !important; color: var(--primary) !important; }
     .leaflet-control-zoom a:active { background: var(--primary-soft) !important; transform: scale(0.92); }
     .leaflet-control-zoom a.leaflet-disabled { opacity: 0.35 !important; }
-    @media (min-width: 901px) {
-      .leaflet-top.leaflet-left { left: calc(var(--sidebar-w) + 26px) !important; transition: left 0.28s var(--ease-spring); }
-      body.panel-collapsed .leaflet-top.leaflet-left { left: 14px !important; }
-    }
 
-    /* Top Floating Liquid Glass Bar */
+    /* Top Floating iOS 26 Liquid Glass Bar */
     .topbar {
       position: fixed; top: calc(12px + var(--sat)); left: 12px; right: 12px;
-      z-index: 800; display: flex; align-items: center; gap: 8px; pointer-events: none;
+      z-index: 800; display: flex; align-items: center; gap: 8px;
+      pointer-events: none; background: transparent; border: none; box-shadow: none;
     }
     .topbar > * { pointer-events: auto; }
 
     .brand-pill {
       height: 46px; padding: 0 14px 0 7px; border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(200%); -webkit-backdrop-filter: blur(26px) saturate(200%);
-      border: 1px solid var(--glass-border); box-shadow: var(--shadow-pill);
+      background-color: var(--lg-glass);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim); box-shadow: var(--shadow-pill);
+      color: var(--text);
       display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0;
     }
     .brand-ico {
       width: 32px; height: 32px; border-radius: 50%; background: var(--ruby-grad);
       display: inline-flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(201, 74, 97, 0.38); flex-shrink: 0;
+      box-shadow: var(--shadow-lens); flex-shrink: 0;
     }
     .brand-name { font-weight: 800; font-size: 14.5px; letter-spacing: -0.3px; }
     .brand-ver {
@@ -140,36 +221,24 @@
       background: var(--primary-soft); padding: 2px 7px; border-radius: 999px;
     }
 
-    /* Expandable iOS 18 Liquid Glass Search Orb -> Pill */
+    /* Expandable iOS 26 Liquid Glass Search Orb -> Pill */
     .search-wrap {
-      position: relative;
-      margin-left: auto;
-      width: 46px;
-      flex: 0 0 46px;
-      min-width: 46px;
+      position: relative; margin-left: auto;
+      width: 46px; flex: 0 0 46px; min-width: 46px;
       transition: flex 0.26s var(--ease-spring), width 0.26s var(--ease-spring), max-width 0.26s var(--ease-spring);
     }
-    .search-wrap.expanded {
-      flex: 1 1 260px;
-      width: auto;
-      max-width: 420px;
-      min-width: 0;
-    }
+    .search-wrap.expanded { flex: 1 1 260px; width: auto; max-width: 420px; min-width: 0; }
     .search-pill {
       height: 46px; width: 100%; border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(200%); -webkit-backdrop-filter: blur(26px) saturate(200%);
-      border: 1px solid var(--glass-border); box-shadow: var(--shadow-pill);
+      background-color: var(--lg-glass);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim); box-shadow: var(--shadow-pill);
+      color: var(--text);
       display: flex; align-items: center; justify-content: center; gap: 0; padding: 0;
-      cursor: pointer;
-      transition: padding 0.22s var(--ease-spring), gap 0.22s ease;
+      cursor: pointer; transition: padding 0.22s var(--ease-spring), gap 0.22s ease;
     }
-    .search-wrap.expanded .search-pill {
-      justify-content: flex-start;
-      gap: 7px;
-      padding: 0 9px 0 8px;
-      cursor: text;
-    }
+    .search-wrap.expanded .search-pill { justify-content: flex-start; gap: 7px; padding: 0 9px 0 8px; cursor: text; }
     .search-orb-btn {
       width: 36px; height: 36px; border-radius: 50%; border: none;
       background: transparent; color: var(--text); cursor: pointer;
@@ -179,8 +248,7 @@
     .search-orb-btn:active { transform: scale(0.91); }
     .search-wrap.expanded .search-orb-btn { color: var(--primary); width: 30px; height: 30px; }
     .search-pill input.search-field {
-      display: none;
-      flex: 1; min-width: 0; width: auto !important;
+      display: none; flex: 1; min-width: 0; width: auto !important;
       border: none !important; outline: none !important; background: transparent !important;
       box-shadow: none !important; padding: 0 !important; border-radius: 0 !important;
       color: var(--text); font-family: inherit; font-size: 13px; font-weight: 500;
@@ -189,34 +257,36 @@
     .search-pill input.search-field::placeholder { color: var(--text-muted); }
     .search-clear {
       display: none; width: 26px; height: 26px; border-radius: 50%;
-      border: none; background: var(--input-well); color: var(--text-muted);
+      border: 0.5px solid var(--lg-rim-subtle); background: var(--lg-glass-well); color: var(--text-muted);
       font-size: 16px; cursor: pointer; align-items: center; justify-content: center; flex-shrink: 0;
     }
     .search-wrap.expanded .search-clear { display: inline-flex; }
     .search-results {
       display: none; position: absolute; top: 54px; left: 0; right: 0;
       max-height: 360px; overflow-y: auto;
-      background: var(--glass-card);
-      backdrop-filter: blur(28px) saturate(200%); -webkit-backdrop-filter: blur(28px) saturate(200%);
-      border: 1px solid var(--glass-border); border-radius: 20px;
-      box-shadow: var(--shadow-float); padding: 6px; z-index: 840;
+      background-color: var(--lg-glass-strong);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 1px solid var(--lg-rim); border-radius: 22px;
+      box-shadow: var(--shadow-float); padding: 6px; z-index: 840; color: var(--text);
     }
     .search-results.visible { display: block; animation: dropIn 0.18s var(--ease-spring); }
     .sr-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 13px; cursor: pointer; transition: background 0.12s ease;
+      padding: 8px 10px; border-radius: 14px; cursor: pointer; transition: background 0.12s ease;
     }
-    .sr-item:hover { background: var(--input-well); }
+    .sr-item:active { background: var(--lg-glass-well); }
     .sr-main { min-width: 0; flex: 1; }
-    .sr-title { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sr-title { font-weight: 700; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 5px; }
     .sr-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     /* Top Right Actions Pill */
     .top-actions-pill {
       height: 46px; padding: 0 5px; border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(200%); -webkit-backdrop-filter: blur(26px) saturate(200%);
-      border: 1px solid var(--glass-border); box-shadow: var(--shadow-pill);
+      background-color: var(--lg-glass);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim); box-shadow: var(--shadow-pill);
       display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
     }
     .icon-btn {
@@ -226,84 +296,59 @@
       font-size: 16px; transition: background 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
       touch-action: manipulation; user-select: none; -webkit-user-select: none;
     }
-    .icon-btn:hover { background: var(--input-well); }
     .icon-btn:active { transform: scale(0.91); }
     .icon-btn.active {
-      background: var(--ruby-grad); color: #fff;
-      box-shadow: 0 4px 12px rgba(201, 74, 97, 0.38);
+      background: var(--ruby-grad); color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: var(--shadow-lens);
     }
 
-    /* ==========================================================================
-       SLEEK SINGLE-LINE iOS 18 LIQUID GLASS PICK PILL (REPLACES GIANT RED OVAL!)
-       ========================================================================== */
+    /* Sleek Single-Line iOS 26 Liquid Glass Pick Pill */
     .pick-banner {
-      display: none;
-      position: fixed;
-      top: calc(66px + var(--sat));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 790;
-      height: 38px;
-      padding: 0 5px 0 12px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(200%);
-      -webkit-backdrop-filter: blur(26px) saturate(200%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-pill);
-      color: var(--text);
-      font-size: 12px;
-      font-weight: 700;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      max-width: calc(100vw - 24px);
+      display: none; position: fixed; top: calc(66px + var(--sat)); left: 50%;
+      transform: translateX(-50%); z-index: 790;
+      height: 38px; padding: 0 5px 0 12px; border-radius: 999px;
+      background-color: var(--lg-glass-strong);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim); box-shadow: var(--shadow-pill);
+      color: var(--text); font-size: 12px; font-weight: 700;
+      align-items: center; gap: 8px; white-space: nowrap; max-width: calc(100vw - 24px);
     }
     .pick-banner.visible { display: inline-flex; animation: dropIn 0.18s var(--ease-spring); }
     .pick-dot {
       width: 8px; height: 8px; border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 0 3px var(--primary-soft);
-      flex-shrink: 0;
+      background: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); flex-shrink: 0;
     }
     .pick-txt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .pick-done-btn {
-      height: 28px; padding: 0 12px; border-radius: 999px;
-      border: none; background: var(--ruby-grad); color: #ffffff;
-      font-family: inherit; font-weight: 800; font-size: 11.5px;
-      cursor: pointer; flex-shrink: 0;
-      box-shadow: 0 3px 10px rgba(201, 74, 97, 0.32);
+      height: 28px; padding: 0 12px; border-radius: 999px; border: none;
+      background: var(--ruby-grad); color: #ffffff; font-family: inherit;
+      font-weight: 800; font-size: 11.5px; cursor: pointer; flex-shrink: 0;
+      box-shadow: var(--shadow-lens);
     }
     .pick-done-btn:active { transform: scale(0.94); }
 
-    /* Feedback Map Color Legend Pill (shown when Feedback coloring is active) */
+    /* Feedback Map Color Legend Pill */
     .fb-legend-pill {
-      display: none;
-      position: fixed;
-      top: calc(68px + var(--sat));
-      right: 12px;
-      z-index: 630;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(190%);
-      -webkit-backdrop-filter: blur(22px) saturate(190%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--shadow-pill);
-      font-size: 11px; font-weight: 700;
-      align-items: center; gap: 7px;
-      white-space: nowrap;
+      display: none; position: fixed; top: calc(68px + var(--sat)); right: 12px; z-index: 630;
+      padding: 5px 11px; border-radius: 999px;
+      background-color: var(--lg-glass);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim); box-shadow: var(--shadow-pill);
+      color: var(--text); font-size: 11px; font-weight: 700;
+      align-items: center; gap: 8px; white-space: nowrap;
     }
     .fb-legend-pill.visible { display: inline-flex; }
 
-    /* ==========================================================================
-       TOP DROPDOWN SETTINGS / DATA CARD (OPENS FROM GEAR ICON AT THE TOP!)
-       ========================================================================== */
+    /* Top Dropdown Settings & Data Card */
     .settings-backdrop {
       display: none; position: fixed; inset: 0; z-index: 815;
-      background: rgba(15, 23, 42, 0.24);
-      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      background: rgba(12, 16, 28, 0.30);
+      backdrop-filter: blur(10px) saturate(140%); -webkit-backdrop-filter: blur(10px) saturate(140%);
     }
+    body.dark-theme .settings-backdrop { background: rgba(4, 6, 12, 0.54); }
     .settings-backdrop.visible { display: block; animation: fadeIn 0.16s ease; }
 
     .settings-drop-card {
@@ -312,43 +357,41 @@
       max-height: calc(100vh - 86px - var(--sat) - var(--sab));
       max-height: calc(100dvh - 86px - var(--sat) - var(--sab));
       z-index: 825;
-      background: var(--glass-panel);
-      backdrop-filter: blur(30px) saturate(210%); -webkit-backdrop-filter: blur(30px) saturate(210%);
-      border: 1px solid var(--glass-border); border-radius: 24px;
-      box-shadow: var(--shadow-float);
+      background-color: var(--lg-glass-panel);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 1px solid var(--lg-rim); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-float); color: var(--text);
       display: flex; flex-direction: column; overflow: hidden;
       opacity: 0; pointer-events: none;
-      transform: translate3d(0, -14px, 0) scale(0.97);
-      transform-origin: top right;
+      transform: translate3d(0, -14px, 0) scale(0.97); transform-origin: top right;
       transition: opacity 0.2s ease, transform 0.24s var(--ease-spring);
     }
     .settings-drop-card.visible { opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0) scale(1); }
     .settings-drop-head {
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 12px 14px 10px; border-bottom: 0.5px solid var(--hairline); flex-shrink: 0;
+      padding: 12px 14px 10px; border-bottom: 0.5px solid var(--lg-stroke); flex-shrink: 0;
     }
     .settings-drop-title { font-weight: 800; font-size: 14.5px; letter-spacing: -0.2px; display: flex; align-items: center; gap: 7px; }
     .settings-drop-body { flex: 1; overflow-y: auto; padding: 11px 12px 14px; overscroll-behavior: contain; }
     .circle-close-btn {
-      width: 28px; height: 28px; border-radius: 50%; border: none;
-      background: var(--input-well); color: var(--text-muted);
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 0.5px solid var(--lg-rim-subtle); background: var(--lg-glass-well); color: var(--text-muted);
       font-size: 15px; font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
-      transition: background 0.14s ease, transform 0.12s ease;
+      transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
     }
-    .circle-close-btn:hover { background: var(--primary-soft); color: var(--primary); }
     .circle-close-btn:active { transform: scale(0.9); }
 
-    /* ==========================================================================
-       MAIN PLAN / FEEDBACK PANEL (DESKTOP SIDEBAR / MOBILE SHEET ABOVE 2-PILL DOCK)
-       ========================================================================== */
+    /* Main Plan / Feedback Panel (Desktop Sidebar / Mobile Sheet) */
     .panel {
       position: fixed; top: calc(70px + var(--sat)); left: 12px; bottom: calc(12px + var(--sab));
       width: var(--sidebar-w); z-index: 660;
-      background: var(--glass-panel);
-      backdrop-filter: blur(28px) saturate(200%); -webkit-backdrop-filter: blur(28px) saturate(200%);
-      border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
-      box-shadow: var(--shadow-float);
+      background-color: var(--lg-glass-panel);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 1px solid var(--lg-rim); border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-float); color: var(--text);
       display: flex; flex-direction: column; overflow: hidden;
       transition: transform 0.28s var(--ease-spring), opacity 0.2s ease, height 0.26s var(--ease-spring);
     }
@@ -357,28 +400,44 @@
     .sheet-drag-head {
       display: none; padding: 8px 14px 8px; cursor: pointer; user-select: none; touch-action: none;
       flex-direction: column; align-items: center; gap: 5px;
-      border-bottom: 0.5px solid var(--hairline); flex-shrink: 0;
+      border-bottom: 0.5px solid var(--lg-stroke); flex-shrink: 0;
     }
-    .sheet-grab { width: 38px; height: 4.5px; border-radius: 999px; background: rgba(100, 116, 139, 0.36); }
+    .sheet-grab { width: 40px; height: 4.5px; border-radius: 999px; background: rgba(142, 142, 147, 0.44); }
     .sheet-head-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .sheet-head-title { font-weight: 800; font-size: 13.5px; display: flex; align-items: center; gap: 6px; }
 
-    .desktop-tabs { padding: 10px 12px 8px; border-bottom: 0.5px solid var(--hairline); flex-shrink: 0; }
-    .seg-bar-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--input-well); padding: 3px; border-radius: 14px; }
+    .desktop-tabs { padding: 10px 12px 8px; border-bottom: 0.5px solid var(--lg-stroke); flex-shrink: 0; }
+    .seg-bar-2 {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle);
+      padding: 3.5px; border-radius: 16px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.045);
+    }
     .seg-btn {
-      border: none; background: transparent; color: var(--text-muted);
+      border: 0.5px solid transparent; background: transparent; color: var(--text-muted);
       font-family: inherit; font-size: 12.5px; font-weight: 700;
-      padding: 8px 8px; border-radius: 11px; cursor: pointer; transition: all 0.16s ease;
+      padding: 8px 8px; border-radius: 12.5px; cursor: pointer; transition: all 0.2s var(--ease-spring);
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .seg-btn.active { background: var(--glass-solid); color: var(--primary); box-shadow: 0 2px 9px rgba(15, 23, 42, 0.10); }
-    body.dark-theme .seg-btn.active { background: rgba(255, 255, 255, 0.13); color: #ffffff; }
+    .seg-btn.active {
+      background-color: var(--lg-glass-strong);
+      background-image: var(--lg-sheen);
+      border-color: var(--lg-rim);
+      color: var(--primary);
+      box-shadow: 0 4px 14px rgba(18, 22, 34, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+    }
+    body.dark-theme .seg-btn.active {
+      background-color: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
 
     .panel-body { flex: 1; overflow-y: auto; padding: 10px 12px 20px; overscroll-behavior: contain; }
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Mobile Bottom 2-Pill Dock: Plan | Feedback */
+    /* Mobile Bottom 2-Pill Liquid Glass Dock */
     .mobile-dock {
       display: none; position: fixed; left: 50%; transform: translateX(-50%);
       bottom: calc(12px + var(--sab)); z-index: 760; gap: 10px; align-items: center; pointer-events: none;
@@ -386,18 +445,20 @@
     .mobile-dock > * { pointer-events: auto; }
     .dock-pill-btn {
       height: 50px; min-width: 142px; padding: 0 18px; border-radius: 999px;
-      border: 1px solid var(--glass-border); background: var(--glass-bg);
-      backdrop-filter: blur(26px) saturate(200%); -webkit-backdrop-filter: blur(26px) saturate(200%);
+      border: 1px solid var(--lg-rim);
+      background-color: var(--lg-glass);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
       box-shadow: var(--shadow-pill); color: var(--text);
       font-family: inherit; font-size: 13.5px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; gap: 7px;
       cursor: pointer; touch-action: manipulation;
-      transition: transform 0.14s var(--ease-spring), background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      transition: transform 0.14s var(--ease-spring), background 0.18s ease, color 0.16s ease, box-shadow 0.18s ease;
     }
     .dock-pill-btn:active { transform: scale(0.94); }
     .dock-pill-btn.active {
-      background: var(--ruby-grad); color: #ffffff; border-color: rgba(255, 255, 255, 0.34);
-      box-shadow: 0 10px 24px rgba(201, 74, 97, 0.42), inset 0 1px 0 rgba(255,255,255,0.38);
+      background: var(--ruby-grad); color: #ffffff; border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: var(--shadow-lens);
     }
     .dock-pill-btn .dock-cnt {
       font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 999px;
@@ -405,14 +466,51 @@
     }
     .dock-pill-btn.active .dock-cnt { background: rgba(255, 255, 255, 0.25); color: #ffffff; }
 
+    /* Compact GPS Start Strip inside Step 1 & Collapsible Step 3 Accordion */
+    .quick-start-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; margin-bottom: 9px; border-radius: 14px;
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle);
+    }
+    .quick-start-info {
+      display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1;
+      font-size: 11.5px; font-weight: 700; color: var(--text);
+    }
+    .quick-start-info span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gps-live-dot {
+      width: 7.5px; height: 7.5px; border-radius: 50%; flex-shrink: 0;
+      background: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft);
+    }
+    .gps-live-dot.ok { background: var(--success); box-shadow: 0 0 0 3px var(--success-soft); }
+    .adv-details { padding: 0 !important; overflow: hidden; }
+    .adv-summary {
+      list-style: none; cursor: pointer; padding: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      user-select: none; -webkit-user-select: none;
+    }
+    .adv-summary::-webkit-details-marker { display: none; }
+    .adv-summary-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .adv-chev { display: inline-flex; color: var(--text-muted); transition: transform 0.22s var(--ease-spring); }
+    .adv-details[open] .adv-chev { transform: rotate(180deg); color: var(--primary); }
+    .adv-body { padding: 10px 12px 12px; border-top: 0.5px solid var(--lg-stroke); }
+
     /* Cards & Step Headers */
     .card {
-      background: var(--glass-card); border: 0.5px solid var(--hairline);
+      background-color: var(--lg-glass-card);
+      background-image: var(--lg-sheen-card);
+      border: 0.5px solid var(--lg-rim-subtle);
       border-radius: 18px; padding: 12px; margin-bottom: 10px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+      box-shadow: var(--shadow-card); color: var(--text);
+    }
+    .day-card {
+      background-color: var(--lg-glass-card);
+      background-image: var(--lg-sheen-card);
+      border: 0.5px solid var(--lg-rim-subtle);
+      border-radius: 18px; overflow: hidden; margin-bottom: 10px;
+      box-shadow: var(--shadow-card); color: var(--text);
     }
     .card-soft {
-      background: var(--input-well); border: 0.5px solid var(--hairline);
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle);
       border-radius: 14px; padding: 9px 11px; margin-bottom: 9px;
     }
     .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px; }
@@ -424,110 +522,158 @@
     .muted { color: var(--text-muted); font-size: 11.5px; }
 
     .badge {
-      display: inline-flex; align-items: center; gap: 3px; padding: 2.5px 8px; border-radius: 999px;
-      font-size: 10.5px; font-weight: 700; background: var(--input-well); color: var(--text); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 4px; padding: 2.5px 8px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; background: var(--lg-glass-well); color: var(--text); white-space: nowrap;
+      border: 0.5px solid var(--lg-rim-subtle);
     }
-    .badge-ruby { background: var(--primary-soft); color: var(--primary); }
-    .badge-ok { background: var(--success-soft); color: var(--success); }
-    .badge-warn { background: var(--warn-soft); color: var(--warn); }
-    .badge-bad { background: var(--danger-soft); color: var(--danger); }
-    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-ruby { background: var(--primary-soft); color: var(--primary); border-color: rgba(201, 74, 97, 0.24); }
+    .badge-ok { background: var(--success-soft); color: var(--success); border-color: rgba(46, 158, 91, 0.24); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(212, 155, 39, 0.28); }
+    .badge-bad { background: var(--danger-soft); color: var(--danger); border-color: rgba(207, 61, 75, 0.26); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(0, 122, 255, 0.22); }
 
-    /* Chips & Buttons */
+    /* Chips & Liquid Glass Buttons */
     .chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
-      border: 1px solid var(--hairline); background: var(--glass-solid); color: var(--text-muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 0.5px solid var(--lg-rim-subtle);
+      background-color: var(--lg-glass-card-inner); color: var(--text-muted);
       font-family: inherit; font-size: 11.5px; font-weight: 700;
-      padding: 5px 11px; border-radius: 999px; cursor: pointer; transition: all 0.14s ease;
+      padding: 5px 11px; border-radius: 999px; cursor: pointer;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      transition: all 0.16s var(--ease-spring);
     }
-    .chip.active { background: var(--ruby-grad); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(201, 74, 97, 0.30); }
+    body.dark-theme .chip { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12); }
+    .chip.active {
+      background: var(--ruby-grad); color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: var(--shadow-lens);
+    }
+    .chip.active .fb-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45); }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
-      border: 1px solid var(--hairline); background: var(--glass-solid); color: var(--text);
-      font-family: inherit; font-size: 12px; font-weight: 700;
-      padding: 8px 12px; border-radius: 12px; cursor: pointer;
-      transition: transform 0.12s ease, background 0.14s ease, filter 0.14s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: 0.5px solid var(--lg-rim-subtle);
+      background-color: var(--lg-glass-card);
+      background-image: var(--lg-sheen-card);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 700;
+      padding: 8px 12px; border-radius: 13px; cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.14s var(--ease-spring), background 0.14s ease, filter 0.14s ease;
       text-decoration: none; white-space: nowrap; touch-action: manipulation;
     }
-    .btn:hover { background: var(--input-well); }
     .btn:active { transform: scale(0.95); }
     .btn:disabled { opacity: 0.45; pointer-events: none; }
     .btn-primary {
-      background: var(--ruby-grad); color: #fff; border-color: transparent;
-      box-shadow: 0 6px 16px rgba(201, 74, 97, 0.32), inset 0 1px 0 rgba(255,255,255,0.34);
+      background: var(--ruby-grad); color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: var(--shadow-lens);
     }
-    .btn-primary:hover { filter: brightness(1.04); background: var(--ruby-grad); }
-    .btn-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(0, 122, 255, 0.22); }
-    .btn-ok { background: var(--success-soft); color: var(--success); border-color: rgba(22, 163, 74, 0.24); }
-    .btn-warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(217, 119, 6, 0.28); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(220, 38, 38, 0.24); }
-    .btn-xs { padding: 5px 9px; font-size: 11px; border-radius: 9px; }
-    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 10px; }
+    .btn-blue { background: var(--blue-soft); background-image: none; color: var(--blue); border-color: rgba(0, 122, 255, 0.24); box-shadow: none; }
+    .btn-ok { background: var(--success-soft); background-image: none; color: var(--success); border-color: rgba(46, 158, 91, 0.26); box-shadow: none; }
+    .btn-warn { background: var(--warn-soft); background-image: none; color: var(--warn); border-color: rgba(212, 155, 39, 0.28); box-shadow: none; }
+    .btn-danger { background: var(--danger-soft); background-image: none; color: var(--danger); border-color: rgba(207, 61, 75, 0.26); box-shadow: none; }
+    .btn-xs { padding: 5px 9px; font-size: 11px; border-radius: 10px; }
+    .btn-sm { padding: 7px 10px; font-size: 11.5px; border-radius: 11px; }
     .btn-block { width: 100%; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .row-flex { display: flex; align-items: center; gap: 6px; }
 
-    /* Form Controls, Sliders & Switches */
+    /* Form Controls, iOS 26 Capsule Sliders & Liquid Toggle Switches */
     label.flbl { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
-    input[type="text"], input[type="url"], input[type="number"], input[type="time"], select, textarea {
-      width: 100%; border: 1px solid var(--hairline);
-      background: var(--input-well); color: var(--text);
+    input[type="text"], input[type="url"], input[type="number"], input[type="time"] {
+      width: 100%; border: 0.5px solid var(--lg-rim-subtle);
+      background: var(--lg-glass-well); color: var(--text);
       font-family: inherit; font-size: 12.5px; font-weight: 600;
-      padding: 8px 10px; border-radius: 12px; outline: none;
-      transition: border-color 0.14s ease, background 0.14s ease;
+      padding: 8px 10px; border-radius: 13px; outline: none;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
     }
-    textarea { resize: vertical; min-height: 88px; line-height: 1.45; }
+    textarea {
+      width: 100%; border: 0.5px solid var(--lg-rim-subtle);
+      background: var(--lg-glass-well); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 8px 10px; border-radius: 13px; outline: none;
+      resize: vertical; min-height: 88px; line-height: 1.45;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
     select {
-      appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 28px;
+      width: 100%; border: 0.5px solid var(--lg-rim-subtle);
+      background-color: var(--lg-glass-well); color: var(--text);
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 8px 28px 8px 10px; border-radius: 13px; outline: none;
+      appearance: none; -webkit-appearance: none; cursor: pointer;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
       background-repeat: no-repeat; background-position: right 9px center;
+      transition: border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); background: var(--glass-solid); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary); background-color: var(--lg-glass-well-focus);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
 
     .inline-dd {
-      display: none; margin-top: 5px; max-height: 220px; overflow-y: auto;
-      background: var(--glass-solid); border: 1px solid var(--hairline);
-      border-radius: 14px; padding: 4px; box-shadow: 0 8px 20px rgba(15,23,42,0.10);
+      display: none; margin-top: 6px; margin-bottom: 8px; max-height: 220px; overflow-y: auto;
+      background-color: var(--lg-glass-strong);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim); border-radius: 16px; padding: 5px;
+      box-shadow: var(--shadow-card);
     }
     .inline-dd.visible { display: block; }
 
     .slider-wrap { margin: 8px 0 4px; }
-    .slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
     input[type="range"] {
       -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 999px;
-      background: rgba(120, 120, 128, 0.24); outline: none; cursor: pointer;
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle);
+      outline: none; cursor: pointer;
     }
     input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;
-      background: #ffffff; border: 2px solid var(--primary); box-shadow: 0 3px 10px rgba(0,0,0,0.22);
-      cursor: pointer; transition: transform 0.12s ease;
+      -webkit-appearance: none; appearance: none; width: 28px; height: 18px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(238, 240, 246, 0.92) 100%);
+      border: 1.25px solid var(--primary);
+      box-shadow: 0 4px 12px rgba(18, 22, 34, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      cursor: pointer; transition: transform 0.14s var(--ease-spring), box-shadow 0.14s ease;
     }
-    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); }
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.12); box-shadow: 0 5px 16px rgba(201, 74, 97, 0.34); }
+    input[type="range"]::-moz-range-thumb {
+      width: 28px; height: 18px; border-radius: 999px; background: #ffffff;
+      border: 1.25px solid var(--primary); box-shadow: 0 4px 12px rgba(18, 22, 34, 0.22); cursor: pointer;
+    }
 
     .check-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 6px 0; cursor: pointer; font-size: 12px; font-weight: 600;
     }
     .check-row input[type="checkbox"] {
-      -webkit-appearance: none; appearance: none; width: 44px; height: 26px; border-radius: 999px;
-      background: rgba(120, 120, 128, 0.28); position: relative; cursor: pointer; flex-shrink: 0;
-      transition: background 0.2s ease; border: none; outline: none; padding: 0;
+      -webkit-appearance: none; appearance: none; width: 46px; height: 27px; min-width: 46px;
+      border-radius: 999px; background: rgba(120, 120, 128, 0.26);
+      border: 0.5px solid var(--lg-rim-subtle);
+      box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.12);
+      position: relative; cursor: pointer; flex-shrink: 0; padding: 0; margin: 0; outline: none;
+      transition: background 0.24s var(--ease-spring), box-shadow 0.24s ease;
     }
     .check-row input[type="checkbox"]::after {
-      content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%;
-      background: #ffffff; box-shadow: 0 2px 6px rgba(0,0,0,0.24); transition: transform 0.2s var(--ease-spring);
+      content: ""; position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 999px;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f2f7 100%);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      transition: transform 0.24s var(--ease-spring), width 0.16s ease;
     }
-    .check-row input[type="checkbox"]:checked { background: var(--primary); }
-    .check-row input[type="checkbox"]:checked::after { transform: translateX(18px); }
+    .check-row input[type="checkbox"]:active::after { width: 26px; }
+    .check-row input[type="checkbox"]:checked {
+      background: var(--ruby-grad); border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.10), 0 2px 10px rgba(201, 74, 97, 0.30);
+    }
+    .check-row input[type="checkbox"]:checked::after { transform: translateX(19px); }
+    .check-row input[type="checkbox"]:checked:active::after { transform: translateX(15px); }
 
     /* Weather/Traffic & Hotel Alert Banners */
     .env-pill-card {
       display: none;
-      background: linear-gradient(135deg, rgba(0, 122, 255, 0.11) 0%, rgba(56, 189, 248, 0.08) 100%);
-      border: 1px solid rgba(0, 122, 255, 0.22);
+      background: linear-gradient(135deg, rgba(0, 122, 255, 0.12) 0%, rgba(56, 189, 248, 0.08) 100%);
+      border: 0.5px solid rgba(0, 122, 255, 0.26);
       border-radius: 15px; padding: 8px 11px; margin-bottom: 9px;
       align-items: center; justify-content: space-between; gap: 8px;
       font-size: 11.5px; font-weight: 600; flex-wrap: wrap;
@@ -537,7 +683,7 @@
     .hotel-alert-banner {
       display: none;
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(201, 74, 97, 0.12) 100%);
-      border: 1px solid rgba(217, 119, 6, 0.42);
+      border: 0.5px solid rgba(217, 119, 6, 0.42);
       border-radius: 16px; padding: 10px 11px; margin-bottom: 10px;
     }
     .hotel-alert-banner.visible { display: block; animation: dropIn 0.2s var(--ease-spring); }
@@ -545,7 +691,8 @@
     /* En-Route Suggestions */
     .sug-row {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 8px; border-radius: 12px; background: var(--input-well); margin-bottom: 6px;
+      padding: 7px 9px; border-radius: 13px;
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle); margin-bottom: 6px;
     }
     .sug-info { min-width: 0; flex: 1; }
     .sug-title { font-weight: 800; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -553,36 +700,34 @@
 
     /* KPIs & Timeline */
     .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 9px; }
-    .kpi-box { background: var(--input-well); border-radius: 13px; padding: 8px 6px; text-align: center; }
+    .kpi-box {
+      background: var(--lg-glass-well); border: 0.5px solid var(--lg-rim-subtle);
+      border-radius: 14px; padding: 8px 6px; text-align: center;
+    }
     .kpi-val { font-size: 14px; font-weight: 800; letter-spacing: -0.3px; }
     .kpi-lbl { font-size: 10px; font-weight: 700; color: var(--text-muted); }
 
-    .progress-bar-wrap { height: 6px; border-radius: 999px; background: var(--input-well); overflow: hidden; margin: 5px 0 9px; }
+    .progress-bar-wrap { height: 6px; border-radius: 999px; background: var(--lg-glass-well); overflow: hidden; margin: 5px 0 9px; }
     .progress-bar-fill { height: 100%; border-radius: 999px; background: var(--success); transition: width 0.22s ease; }
 
-    .day-card {
-      background: var(--glass-solid); border: 0.5px solid var(--hairline);
-      border-radius: 18px; overflow: hidden; margin-bottom: 10px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
-    }
-    .day-head { padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 0.5px solid var(--hairline); }
+    .day-head { padding: 9px 11px; display: flex; align-items: center; justify-content: space-between; gap: 6px; border-bottom: 0.5px solid var(--lg-stroke); }
     .day-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
     .day-title { font-weight: 800; font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
     .day-stats {
-      display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 11px;
-      background: var(--input-well); border-bottom: 0.5px solid var(--hairline); font-size: 11px; font-weight: 600;
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 11px;
+      background: var(--lg-glass-well); border-bottom: 0.5px solid var(--lg-stroke); font-size: 11px; font-weight: 600; align-items: center;
     }
     .tl-anchor {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       font-size: 11.5px; font-weight: 700; color: var(--text-muted);
-      padding: 6px 11px; background: rgba(118, 118, 128, 0.06); border-bottom: 0.5px solid var(--hairline);
+      padding: 6px 11px; background: rgba(118, 118, 128, 0.06); border-bottom: 0.5px solid var(--lg-stroke);
     }
-    .tl-leg { padding: 3.5px 11px 3.5px 22px; font-size: 10.5px; color: var(--text-muted); font-weight: 600; border-bottom: 0.5px dashed var(--hairline); }
-    .tl-row { padding: 8px 11px; border-bottom: 0.5px solid var(--hairline); }
+    .tl-leg { padding: 3.5px 11px 3.5px 22px; font-size: 10.5px; color: var(--text-muted); font-weight: 600; border-bottom: 0.5px dashed var(--lg-stroke); }
+    .tl-row { padding: 8px 11px; border-bottom: 0.5px solid var(--lg-stroke); }
     .tl-row:last-child { border-bottom: none; }
     .stop-top { display: flex; align-items: flex-start; gap: 8px; }
     .stop-num {
-      width: 22px; height: 22px; border-radius: 50%; color: #fff; font-size: 11px; font-weight: 800;
+      width: 22px; height: 22px; border-radius: 50%; color: #ffffff; font-size: 11px; font-weight: 800;
       display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
     }
     .stop-info { flex: 1; min-width: 0; }
@@ -591,40 +736,39 @@
     .stop-addr { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
     .stop-eta { font-size: 10.5px; font-weight: 800; color: var(--primary); background: var(--primary-soft); padding: 1.5px 7px; border-radius: 999px; white-space: nowrap; }
     .stop-ctrl { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
-    .stop-ctrl select { width: auto; padding: 4px 22px 4px 7px; font-size: 10.5px; border-radius: 8px; }
+    .stop-ctrl select { width: auto; padding: 4px 22px 4px 7px; font-size: 10.5px; border-radius: 9px; }
 
     /* In-App Hotel Card */
     .hotel-card {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.11) 0%, rgba(201, 74, 97, 0.08) 100%);
-      border: 1px solid rgba(217, 119, 6, 0.36); border-radius: 18px; padding: 10px 11px; margin: -2px 0 10px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(201, 74, 97, 0.08) 100%);
+      border: 0.5px solid rgba(217, 119, 6, 0.36); border-radius: 18px; padding: 10px 11px; margin: -2px 0 10px;
+      box-shadow: var(--shadow-card);
     }
     .hotel-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 12.5px; margin-bottom: 7px; }
     .hotel-sug-item {
-      background: var(--glass-solid); border: 0.5px solid var(--hairline);
-      border-radius: 13px; padding: 8px 9px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px;
+      background-color: var(--lg-glass-card);
+      background-image: var(--lg-sheen-card);
+      border: 0.5px solid var(--lg-rim-subtle);
+      border-radius: 14px; padding: 8px 9px; margin-top: 6px; display: flex; flex-direction: column; gap: 5px;
     }
     .hotel-sug-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
     .hotel-sug-name { font-weight: 800; font-size: 12px; }
     .hotel-sug-acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 
-    /* ==========================================================================
-       FEEDBACK MODULE (SENTIMENT SELECTOR, HISTORY CARDS, SELECTED STORE)
-       ========================================================================== */
+    /* Feedback Module */
     .sentiment-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin: 10px 0 12px; }
     .sent-btn {
-      border: 1.5px solid var(--hairline); background: var(--input-well); color: var(--text);
-      border-radius: 15px; padding: 10px 6px; cursor: pointer; font-family: inherit;
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      font-size: 11.5px; font-weight: 800; transition: all 0.15s var(--ease-spring);
+      border: 1.5px solid var(--lg-rim-subtle); background: var(--lg-glass-well); color: var(--text);
+      border-radius: 16px; padding: 11px 6px; cursor: pointer; font-family: inherit;
+      display: flex; flex-direction: column; align-items: center; gap: 7px;
+      font-size: 11.5px; font-weight: 800; transition: all 0.16s var(--ease-spring);
     }
     .sent-btn:active { transform: scale(0.95); }
-    /* Subtle Muted Pastel Feedback Status Dots & Monochrome UI Icons */
-    .ui-svg { display: inline-block; vertical-align: middle; flex-shrink: 0; }
-    .fb-dot {
-      display: inline-block;
-      width: 7.5px; height: 7.5px; border-radius: 50%;
-      flex-shrink: 0; vertical-align: middle;
-    }
+    .sent-btn.active-pos { background: var(--success-soft); border-color: rgba(46, 158, 91, 0.55); color: var(--success); box-shadow: 0 4px 12px rgba(46, 158, 91, 0.14); }
+    .sent-btn.active-neu { background: var(--warn-soft); border-color: rgba(212, 155, 39, 0.55); color: var(--warn); box-shadow: 0 4px 12px rgba(212, 155, 39, 0.14); }
+    .sent-btn.active-neg { background: var(--danger-soft); border-color: rgba(207, 61, 75, 0.55); color: var(--danger); box-shadow: 0 4px 12px rgba(207, 61, 75, 0.14); }
+
+    .fb-dot { display: inline-block; width: 7.5px; height: 7.5px; border-radius: 50%; flex-shrink: 0; vertical-align: middle; }
     .fb-dot.pos { background: #2e9e5b; box-shadow: 0 0 0 2.5px rgba(46, 158, 91, 0.22); }
     .fb-dot.neu { background: #d49b27; box-shadow: 0 0 0 2.5px rgba(212, 155, 39, 0.24); }
     .fb-dot.neg { background: #cf4a54; box-shadow: 0 0 0 2.5px rgba(207, 74, 84, 0.22); }
@@ -633,22 +777,14 @@
     .fb-dot-lg.neu { box-shadow: 0 0 0 4px rgba(212, 155, 39, 0.22); }
     .fb-dot-lg.neg { box-shadow: 0 0 0 4px rgba(207, 74, 84, 0.20); }
     .fb-swatch-trio { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; }
-    .chip { display: inline-flex; align-items: center; gap: 6px; }
-    .chip.active .fb-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45); }
-
-    .sent-btn { gap: 7px; padding: 11px 6px; }
-    .sent-btn.active-pos { background: var(--success-soft); border-color: rgba(46, 158, 91, 0.55); color: var(--success); box-shadow: 0 4px 12px rgba(46, 158, 91, 0.14); }
-    .sent-btn.active-neu { background: var(--warn-soft); border-color: rgba(212, 155, 39, 0.55); color: var(--warn); box-shadow: 0 4px 12px rgba(212, 155, 39, 0.14); }
-    .sent-btn.active-neg { background: var(--danger-soft); border-color: rgba(207, 74, 84, 0.55); color: var(--danger); box-shadow: 0 4px 12px rgba(207, 74, 84, 0.14); }
 
     .fb-note-card {
-      background: var(--glass-solid);
-      border: 0.5px solid var(--hairline);
+      background-color: var(--lg-glass-card);
+      background-image: var(--lg-sheen-card);
+      border: 0.5px solid var(--lg-rim-subtle);
       border-left: 4px solid var(--hairline);
-      border-radius: 15px;
-      padding: 10px 11px;
-      margin-bottom: 8px;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      border-radius: 16px; padding: 10px 11px; margin-bottom: 8px;
+      box-shadow: var(--shadow-card);
     }
     .fb-note-card.pos { border-left-color: var(--success); }
     .fb-note-card.neu { border-left-color: var(--warn); }
@@ -666,8 +802,10 @@
     .map-orbs > * { pointer-events: auto; }
     .orb-btn {
       height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px;
-      border: 1px solid var(--glass-border); background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(190%); -webkit-backdrop-filter: blur(22px) saturate(190%);
+      border: 1px solid var(--lg-rim);
+      background-color: var(--lg-glass);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
       color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 700;
       box-shadow: var(--shadow-pill); cursor: pointer;
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -676,72 +814,76 @@
     .orb-btn.round { width: 44px; padding: 0; }
     .orb-btn:active { transform: scale(0.92); }
     .orb-btn.active {
-      background: var(--ruby-grad); color: #fff; border-color: rgba(255,255,255,0.34);
-      box-shadow: 0 8px 22px rgba(201, 74, 97, 0.44);
+      background: var(--ruby-grad); color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.36);
+      box-shadow: var(--shadow-lens);
     }
 
     /* Custom Map Markers */
     .rp-pin-stop {
-      width: 28px; height: 28px; border-radius: 50%; color: #fff; font-weight: 800; font-size: 12px;
-      border: 2.5px solid #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.34);
+      width: 28px; height: 28px; border-radius: 50%; color: #ffffff; font-weight: 800; font-size: 12px;
+      border: 2.5px solid #ffffff; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
       display: flex; align-items: center; justify-content: center;
     }
     .rp-pin-stop.visited { opacity: 0.72; border-style: dashed; }
     .rp-pin-home {
-      width: 34px; height: 34px; border-radius: 50%; background: #1c1c1e; color: #fff; font-size: 16px;
-      border: 2.5px solid #ffffff; box-shadow: 0 6px 16px rgba(0,0,0,0.38);
+      width: 34px; height: 34px; border-radius: 50%; background: #1c1c1e; color: #ffffff;
+      border: 2.5px solid #ffffff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.38);
       display: flex; align-items: center; justify-content: center;
     }
     .rp-pin-hotel {
       width: 32px; height: 32px; border-radius: 11px;
-      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color: #fff; font-size: 16px;
-      border: 2.5px solid #ffffff; box-shadow: 0 6px 16px rgba(217,119,6,0.45);
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%); color: #ffffff;
+      border: 2.5px solid #ffffff; box-shadow: 0 6px 16px rgba(217, 119, 6, 0.45);
       display: flex; align-items: center; justify-content: center;
     }
 
-    /* Symmetrical iOS 18 Liquid Glass Map Popup Card */
+    /* Symmetrical iOS 26 Liquid Glass Map Popup Card */
     .leaflet-popup-content-wrapper {
-      border-radius: 22px !important;
-      background: var(--glass-card) !important;
-      backdrop-filter: blur(26px) saturate(200%) !important; -webkit-backdrop-filter: blur(26px) saturate(200%) !important;
-      border: 1px solid var(--glass-border) !important; color: var(--text) !important;
+      border-radius: 24px !important;
+      background-color: var(--lg-glass-modal) !important;
+      background-image: var(--lg-sheen) !important;
+      backdrop-filter: var(--lg-blur-heavy) !important; -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+      border: 1px solid var(--lg-rim) !important; color: var(--text) !important;
       box-shadow: var(--shadow-float) !important; padding: 0 !important; overflow: hidden !important;
     }
-    .leaflet-popup-tip { background: var(--glass-solid) !important; box-shadow: 0 4px 10px rgba(0,0,0,0.12) !important; }
+    .leaflet-popup-tip { background: var(--lg-glass-modal) !important; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12) !important; }
     .leaflet-popup-content { margin: 0 !important; width: 278px !important; }
-    .ios-pop { padding: 13px 14px 14px; font-family: var(--font-ios); }
+    .ios-pop { padding: 13px 14px 14px; font-family: var(--font-ios); color: var(--text); }
     .ios-pop-head {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
-      padding-bottom: 9px; margin-bottom: 9px; border-bottom: 0.5px solid var(--hairline);
+      padding-bottom: 9px; margin-bottom: 9px; border-bottom: 0.5px solid var(--lg-stroke);
     }
     .ios-pop-title { font-weight: 800; font-size: 14px; letter-spacing: -0.25px; line-height: 1.25; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .ios-pop-rows { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
     .ios-pop-row { display: flex; align-items: flex-start; gap: 7px; font-size: 12px; color: var(--text-muted); line-height: 1.35; }
     .ios-pop-row strong { color: var(--text); font-weight: 700; }
-    .ios-pop-ico { width: 16px; text-align: center; flex-shrink: 0; }
+    .ios-pop-ico { width: 16px; display: inline-flex; justify-content: center; padding-top: 2px; flex-shrink: 0; color: var(--text-muted); }
     .ios-pop-nav-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
 
-    /* Universal iOS 18 Liquid Glass Select Sheet & Modals */
+    /* Universal iOS 26 Liquid Glass Select Sheet & Modals */
     .ios-modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 920;
-      background: rgba(15, 23, 42, 0.38);
-      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      background: rgba(12, 16, 28, 0.34);
+      backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
       align-items: flex-end; justify-content: center;
       padding: 12px 10px calc(12px + var(--sab));
     }
+    body.dark-theme .ios-modal-backdrop { background: rgba(4, 6, 12, 0.58); }
     .ios-modal-backdrop.center-modal { align-items: center; }
     .ios-modal-backdrop.visible { display: flex; animation: fadeIn 0.16s ease; }
 
     .ios-sheet-card {
       width: 100%; max-width: 440px; max-height: 76dvh;
-      background: var(--glass-panel);
-      backdrop-filter: blur(32px) saturate(210%); -webkit-backdrop-filter: blur(32px) saturate(210%);
-      border: 1px solid var(--glass-border); border-radius: 26px; box-shadow: var(--shadow-float);
-      display: flex; flex-direction: column; overflow: hidden;
+      background-color: var(--lg-glass-modal);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 1px solid var(--lg-rim); border-radius: var(--radius-xl); box-shadow: var(--shadow-float);
+      color: var(--text); display: flex; flex-direction: column; overflow: hidden;
       animation: sheetUp 0.22s var(--ease-spring);
     }
     .ios-sheet-head {
-      padding: 10px 14px 10px; border-bottom: 0.5px solid var(--hairline);
+      padding: 10px 14px 10px; border-bottom: 0.5px solid var(--lg-stroke);
       display: flex; flex-direction: column; align-items: center; gap: 6px; flex-shrink: 0;
     }
     .ios-sheet-head-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -752,35 +894,54 @@
     .ios-opt-btn {
       width: 100%; border: none; background: transparent; color: var(--text);
       font-family: inherit; font-size: 13.5px; font-weight: 600;
-      padding: 11px 12px; border-radius: 13px; cursor: pointer; text-align: left;
+      padding: 11px 12px; border-radius: 14px; cursor: pointer; text-align: left;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background 0.12s ease;
     }
-    .ios-opt-btn:hover { background: var(--input-well); }
+    .ios-opt-btn:active { background: var(--lg-glass-well); }
     .ios-opt-btn.selected { background: var(--primary-soft); color: var(--primary); font-weight: 800; }
     .ios-opt-check { font-size: 15px; font-weight: 900; color: var(--primary); }
 
     .ios-dialog-card {
       width: 100%; max-width: 380px;
-      background: var(--glass-panel);
-      backdrop-filter: blur(32px) saturate(210%); -webkit-backdrop-filter: blur(32px) saturate(210%);
-      border: 1px solid var(--glass-border); border-radius: 26px; box-shadow: var(--shadow-float);
-      padding: 16px; animation: dropIn 0.2s var(--ease-spring);
+      background-color: var(--lg-glass-modal);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur-heavy); -webkit-backdrop-filter: var(--lg-blur-heavy);
+      border: 1px solid var(--lg-rim); border-radius: var(--radius-xl); box-shadow: var(--shadow-float);
+      color: var(--text); padding: 16px; animation: dropIn 0.2s var(--ease-spring);
     }
 
-    /* Toast */
+    /* Toast — Frosted iOS 26 Liquid Glass default + Semantic Success / Warn / Error */
     .toast {
       position: fixed; bottom: calc(82px + var(--sab)); left: 50%;
       transform: translateX(-50%) translateY(14px); z-index: 960;
-      background: rgba(24, 24, 31, 0.92); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      color: #fff; padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
-      box-shadow: 0 12px 28px rgba(0,0,0,0.34); opacity: 0; pointer-events: none;
+      background-color: var(--lg-glass-strong);
+      background-image: var(--lg-sheen);
+      backdrop-filter: var(--lg-blur); -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-rim);
+      color: var(--text); padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      box-shadow: var(--shadow-pill); opacity: 0; pointer-events: none;
       transition: opacity 0.18s ease, transform 0.2s var(--ease-spring);
       max-width: calc(100vw - 28px); text-align: center;
     }
     .toast.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
-    .toast.success { background: rgba(21, 128, 61, 0.95); }
-    .toast.warn { background: rgba(180, 83, 9, 0.95); }
-    .toast.error { background: rgba(185, 28, 28, 0.95); }
+    .toast.success { background-color: rgba(31, 138, 61, 0.90); border-color: rgba(255, 255, 255, 0.32); color: #ffffff; }
+    .toast.warn { background-color: rgba(196, 102, 0, 0.92); border-color: rgba(255, 255, 255, 0.32); color: #ffffff; }
+    .toast.error { background-color: rgba(215, 0, 21, 0.90); border-color: rgba(255, 255, 255, 0.32); color: #ffffff; }
+
+    /* Desktop Layout & Pointer-Only Hover (ZERO stuck grey circles on mobile touch!) */
+    @media (min-width: 901px) {
+      .leaflet-top.leaflet-left { left: calc(var(--sidebar-w) + 26px) !important; transition: left 0.28s var(--ease-spring); }
+      body.panel-collapsed .leaflet-top.leaflet-left { left: 14px !important; }
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .leaflet-control-zoom a:hover { background: var(--lg-glass-well) !important; color: var(--primary) !important; }
+      .icon-btn:hover { background: var(--lg-glass-well); }
+      .circle-close-btn:hover { background: var(--primary-soft); color: var(--primary); }
+      .sr-item:hover { background: var(--lg-glass-well); }
+      .ios-opt-btn:hover { background: var(--lg-glass-well); }
+      .btn:hover { filter: brightness(0.97); }
+      .btn-primary:hover { filter: brightness(1.06); }
+    }
 
     /* Mobile Responsive (2-Pill Bottom Dock + Smooth Sheet Above Dock) */
     @media (max-width: 900px) {
@@ -795,7 +956,7 @@
       .panel {
         top: auto; left: 8px; right: 8px; bottom: calc(72px + var(--sab));
         width: auto; height: 0; opacity: 0; pointer-events: none;
-        transform: translate3d(0, 26px, 0); border-radius: 26px;
+        transform: translate3d(0, 26px, 0); border-radius: var(--radius-xl);
       }
       .panel.sheet-half { height: 55vh; height: 55dvh; opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0); }
       .panel.sheet-full { height: calc(100vh - 144px - var(--sat) - var(--sab)); height: calc(100dvh - 144px - var(--sat) - var(--sab)); opacity: 1; pointer-events: auto; transform: translate3d(0, 0, 0); }
@@ -831,7 +992,7 @@
         </svg>
       </span>
       <span class="brand-name">Route-Point</span>
-      <span class="brand-ver">v1.2.1</span>
+      <span class="brand-ver">v1.3.0</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -886,26 +1047,26 @@
     <div class="settings-drop-body">
       <div class="card">
         <div class="step-head" style="margin-bottom:6px;">
-          <div class="step-title">📂 Baza punktów (.json z TerenOptima)</div>
+          <div class="step-title"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg><span>Baza punktów (.json z TerenOptima)</span></div>
         </div>
         <div class="muted" id="dataSummaryText" style="margin-bottom:8px;">Wgraj plik .json wyeksportowany z TerenOptima (pamiętany offline w IndexedDB — notatki Feedback nie znikają).</div>
         <label class="btn btn-primary btn-block" style="margin-bottom:7px;cursor:pointer;">
-          📁 Wybierz plik .json z urządzenia
+          <svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span>Wybierz plik .json z urządzenia</span>
           <input type="file" id="fileJsonInput" accept=".json,application/json" style="display:none;" />
         </label>
         <details style="margin-top:6px;">
-          <summary style="font-size:11.5px;font-weight:700;color:var(--text-muted);cursor:pointer;">🌐 Opcjonalnie: wczytaj z linku URL</summary>
+          <summary class="ui-lbl" style="font-size:11.5px;font-weight:700;color:var(--text-muted);cursor:pointer;"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9A13 13 0 0 1 12 3z"/></svg><span>Opcjonalnie: wczytaj z linku URL</span></summary>
           <div style="margin-top:7px;">
             <input type="url" id="inpJsonUrl" placeholder="https://.../projekt.json" style="margin-bottom:6px;" />
             <div class="grid-2">
-              <button type="button" class="btn btn-sm btn-primary" id="btnFetchUrl">🌐 Wczytaj</button>
-              <button type="button" class="btn btn-sm" id="btnRefreshSavedUrl">🔄 Odśwież</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btnFetchUrl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9A13 13 0 0 1 12 3z"/></svg><span>Wczytaj</span></button>
+              <button type="button" class="btn btn-sm" id="btnRefreshSavedUrl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Odśwież</span></button>
             </div>
           </div>
         </details>
         <div class="grid-2" style="margin-top:8px;">
-          <button type="button" class="btn btn-xs" id="btnLoadDemoData">✨ Załaduj demo</button>
-          <button type="button" class="btn btn-xs btn-danger" id="btnClearDb">🧹 Wyczyść bazę</button>
+          <button type="button" class="btn btn-xs" id="btnLoadDemoData"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/></svg><span>Załaduj demo</span></button>
+          <button type="button" class="btn btn-xs btn-danger" id="btnClearDb"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>Wyczyść bazę</span></button>
         </div>
       </div>
 
@@ -923,7 +1084,7 @@
 
       <div class="card">
         <div class="step-head" style="margin-bottom:6px;">
-          <div class="step-title">🏨 Próg noclegu i mapa</div>
+          <div class="step-title"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Próg noclegu i mapa</span></div>
         </div>
         <div class="slider-wrap">
           <div class="slider-head">
@@ -942,25 +1103,25 @@
           </select>
         </div>
         <label class="check-row">
-          <span>⚪ Pokazuj planowane otwarcia</span>
+          <span class="ui-lbl"><span class="ui-plan-dot" aria-hidden="true"></span><span>Pokazuj planowane otwarcia</span></span>
           <input type="checkbox" id="chkShowPlanned" checked />
         </label>
         <label class="check-row">
-          <span>Tryb ciemny (iOS Liquid Glass)</span>
+          <span>Tryb ciemny (iOS 26 Liquid Glass)</span>
           <input type="checkbox" id="chkDarkTheme" />
         </label>
         <details style="margin-top:6px;">
-          <summary style="font-size:11.5px;font-weight:700;color:var(--text-muted);cursor:pointer;">⭐ Moje sprawdzone hotele (<span id="favHotelCnt">0</span>)</summary>
+          <summary class="ui-lbl" style="font-size:11.5px;font-weight:700;color:var(--text-muted);cursor:pointer;"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><span>Moje sprawdzone hotele (<span id="favHotelCnt">0</span>)</span></summary>
           <div id="favHotelsList" style="margin-top:7px;"></div>
         </details>
       </div>
 
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div>
-          <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.2.1</div>
+          <div style="font-weight:800;font-size:12px;">Route-Point PWA v1.3.0</div>
           <div class="muted">Offline-first • Dane i Feedback lokalnie</div>
         </div>
-        <button type="button" class="btn btn-xs" id="btnCheckUpdate">🔄 Sprawdź</button>
+        <button type="button" class="btn btn-xs" id="btnCheckUpdate"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>Sprawdź</span></button>
       </div>
     </div>
   </section>
@@ -1003,137 +1164,49 @@
       <!-- TAB 1: PLAN (SILNIK 1:1 Z TERENOPTIMA + SZYBKIE HOTELE) -->
       <section class="tab-pane active" id="pane-plan">
         <div class="card" id="noDataPrompt" style="display:none;text-align:center;padding:20px 14px;">
-          <div style="font-size:30px;margin-bottom:6px;">🗺️</div>
+          <div style="color:var(--primary);margin-bottom:8px;"><svg class="ui-svg" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></div>
           <div style="font-weight:800;font-size:14.5px;margin-bottom:5px;">Wgraj bazę punktów z TerenOptima</div>
-          <div class="muted" style="margin-bottom:13px;">Otwórz zębatkę <strong>⚙️</strong> u góry i wczytaj swój plik <code>.json</code>, aby planować trasy, pogodę, hotele i zbierać Feedback.</div>
+          <div class="muted" style="margin-bottom:13px;">Otwórz ikonę <strong>Ustawień</strong> u góry i wczytaj swój plik <code>.json</code>, aby planować trasy, pogodę, hotele i zbierać Feedback.</div>
           <div class="grid-2">
-            <button type="button" class="btn btn-primary" id="btnPromptOpenGear">⚙️ Wgraj .json</button>
-            <button type="button" class="btn" id="btnPromptLoadDemo">✨ Załaduj demo</button>
+            <button type="button" class="btn btn-primary" id="btnPromptOpenGear"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Wgraj .json</span></button>
+            <button type="button" class="btn" id="btnPromptLoadDemo"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3z"/></svg><span>Załaduj demo</span></button>
           </div>
         </div>
 
         <div id="planMainContent">
-          <!-- KROK 1: PUNKT STARTOWY I PARAMETRY DNIA (1:1 TERENOPTIMA) -->
+          <!-- KROK 1: DOKĄD JEDZIESZ? (DOMYŚLNIE START Z GPS + SZYBKI WYBÓR PUNKTÓW) -->
           <div class="card">
             <div class="step-head">
-              <div class="step-title"><span class="step-num">1</span> Punkt startowy i parametry dnia</div>
-              <button type="button" class="btn btn-xs" id="btnToggleAllScope" title="Pokaż wszystkie punkty na mapie mimo wybranego profilu">🇵🇱 Wszyscy</button>
+              <div class="step-title"><span class="step-num">1</span> Wybierz punkty na trasę</div>
+              <button type="button" class="btn btn-xs btn-danger" id="btnClearRoute"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg><span>Wyczyść</span></button>
             </div>
 
-            <div style="margin-bottom:7px;">
-              <label class="flbl" for="selStartMode">Skąd wyjeżdżasz?</label>
-              <select id="selStartMode" data-picker-title="Skąd wyjeżdżasz?">
-                <option value="rpo">🏠 Dom wybranego opiekuna</option>
-                <option value="koo">🏛️ Dom wybranego dyrektora</option>
-                <option value="hq">🏢 Centrala firmy (HQ)</option>
-                <option value="gps">📍 Moja bieżąca lokalizacja GPS</option>
-                <option value="custom">✏️ Własne miasto / kod / Lat, Lon</option>
-                <option value="map">🗺️ Wskaż punkt startowy na mapie</option>
-                <option value="first">📌 Start od pierwszego punktu (bez dojazdu)</option>
-              </select>
-            </div>
-
-            <div id="startRpoWrap" style="margin-bottom:8px;">
-              <select id="selStartRpo" data-picker-title="Wybierz opiekuna (filtruje mapę)"></select>
-            </div>
-            <div id="startKooWrap" style="display:none;margin-bottom:8px;">
-              <select id="selStartKoo" data-picker-title="Wybierz dyrekcję (filtruje mapę)"></select>
-            </div>
-            <div id="startCustomWrap" style="display:none;margin-bottom:8px;">
-              <div class="row-flex">
-                <input type="text" id="inpCustomStart" placeholder="np. Kraków, 30-552 lub 50.06, 19.94" />
-                <button type="button" class="btn btn-xs btn-primary" id="btnApplyCustomStart">✓</button>
+            <div class="quick-start-strip" id="quickStartStrip">
+              <div class="quick-start-info">
+                <span class="gps-live-dot" id="quickStartDot" aria-hidden="true"></span>
+                <span id="lblQuickStart">Start: GPS (pobieranie...)</span>
               </div>
-            </div>
-            <div id="startActionWrap" style="display:none;margin-bottom:8px;">
-              <button type="button" class="btn btn-sm btn-blue btn-block" id="btnRunStartAction">📍 Pobierz lokalizację</button>
-            </div>
-            <div class="muted" id="lblStartSummary" style="margin-bottom:8px;font-weight:600;">🏠 Start: nie ustawiono</div>
-
-            <div class="grid-3" style="margin-bottom:7px;">
-              <div>
-                <label class="flbl" for="inpStartTime">Godz. startu</label>
-                <input type="time" id="inpStartTime" value="08:00" />
-              </div>
-              <div>
-                <label class="flbl" for="inpVisitMin">Wizyta (min)</label>
-                <input type="number" id="inpVisitMin" min="10" max="240" step="5" value="60" />
-              </div>
-              <div>
-                <label class="flbl" for="selDaysMode">Liczba dni</label>
-                <select id="selDaysMode" data-picker-title="Liczba dni trasy">
-                  <option value="auto" selected>Auto (limit h)</option>
-                  <option value="1">1 dzień</option>
-                  <option value="2">2 dni</option>
-                  <option value="3">3 dni</option>
-                  <option value="4">4 dni</option>
-                  <option value="5">5 dni</option>
-                </select>
-              </div>
+              <button type="button" class="btn btn-xs btn-blue" id="btnQuickGpsRefresh" title="Odśwież bieżącą pozycję GPS"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><line x1="12" y1="2.2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.8" y2="12"/></svg><span>GPS</span></button>
             </div>
 
-            <div class="chips" id="visitQuickChips" style="margin-bottom:8px;">
-              <button type="button" class="chip" data-qvis="45">45 min</button>
-              <button type="button" class="chip active" data-qvis="60">60 min</button>
-              <button type="button" class="chip" data-qvis="90">90 min</button>
-            </div>
-
-            <div class="grid-2" style="margin-bottom:6px;">
-              <div>
-                <label class="flbl" for="inpMaxDayHours">Maks. dzień (h)</label>
-                <input type="number" id="inpMaxDayHours" min="4" max="16" step="0.5" value="9.5" />
-              </div>
-              <div>
-                <label class="flbl" for="inpNextDayTime">Wyjazd z hotelu</label>
-                <input type="time" id="inpNextDayTime" value="08:00" />
-              </div>
-            </div>
-
-            <div class="slider-wrap">
-              <div class="slider-head">
-                <span>🏨 Sugeruj hotel powyżej</span>
-                <span class="badge badge-ruby" id="lblHotelKmPlan">200 km</span>
-              </div>
-              <input type="range" id="sldHotelKmPlan" min="80" max="350" step="10" value="200" />
-            </div>
-
-            <label class="check-row" style="padding:4px 0;">
-              <span>🔁 Powrót do punktu startu (pętla)</span>
-              <input type="checkbox" id="chkReturnHome" checked />
-            </label>
-            <label class="check-row" style="padding:4px 0;">
-              <span>🌦️ Pogoda na żywo (Open-Meteo)</span>
-              <input type="checkbox" id="chkLiveWeather" checked />
-            </label>
-            <label class="check-row" style="padding:4px 0 0;">
-              <span>🚦 Korki i godziny szczytu (korekta ETA)</span>
-              <input type="checkbox" id="chkTrafficModel" checked />
-            </label>
-          </div>
-
-          <!-- KROK 2: WYBIERZ PUNKTY — Z BEZPOŚREDNIM WPISYWANIEM NUMERÓW! -->
-          <div class="card">
-            <div class="step-head">
-              <div class="step-title"><span class="step-num">2</span> Wybierz punkty na trasę</div>
-              <button type="button" class="btn btn-xs btn-danger" id="btnClearRoute">🧹 Wyczyść</button>
-            </div>
-            <div class="grid-2" style="margin-bottom:8px;">
-              <button type="button" class="btn btn-sm btn-primary" id="btnStepPickMap"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Klikaj na mapie</span></button>
-              <button type="button" class="btn btn-sm" id="btnAddNearest4">+ 4 najbliższe</button>
-            </div>
-            <label class="flbl" for="inpStepAddNumber">Wpisz numer (lub kilka po przecinku / spacji) albo miasto:</label>
-            <div class="row-flex">
+            <label class="flbl" for="inpStepAddNumber">Dokąd jedziesz? Wpisz numer (jeden lub kilka po przecinku) albo miasto:</label>
+            <div class="row-flex" style="margin-bottom:8px;">
               <input type="text" id="inpStepAddNumber" placeholder="np. 2172 lub 2172, 1054, 883..." autocomplete="off" />
               <button type="button" class="btn btn-sm btn-primary" id="btnStepAddNumber">+ Dodaj</button>
             </div>
             <div class="inline-dd" id="stepSearchDd"></div>
+
+            <div class="grid-2">
+              <button type="button" class="btn btn-sm btn-primary" id="btnStepPickMap"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Klikaj na mapie</span></button>
+              <button type="button" class="btn btn-sm" id="btnAddNearest4">+ 4 najbliższe</button>
+            </div>
           </div>
 
-          <!-- PROPONOWANE PUNKTY PO DRODZE (1:1 TERENOPTIMA) -->
+          <!-- PROPONOWANE PUNKTY PO DRODZE (widoczne gdy jest min. 1 punkt) -->
           <div class="card" id="enRouteSugCard" style="display:none;">
             <div class="step-head">
-              <div class="step-title">💡 Proponowane punkty po drodze</div>
-              <button type="button" class="btn btn-xs btn-primary" id="btnAutoFill4">⚡ Dobierz do 4</button>
+              <div class="step-title"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span>Proponowane punkty po drodze</span></div>
+              <button type="button" class="btn btn-xs btn-primary" id="btnAutoFill4"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Dobierz do 4</span></button>
             </div>
             <div class="chips" id="sugScopeChips" style="margin-bottom:8px;">
               <button type="button" class="chip active" data-sug-scope="rpo">Ten sam opiekun</button>
@@ -1143,22 +1216,22 @@
             <div id="enRouteSugList" class="muted">Dodaj pierwszy punkt, aby zobaczyć przystanki po drodze.</div>
           </div>
 
-          <!-- KROK 3: ZOPTYMALIZOWANA KOLEJNOŚĆ, POGODA, KORKI I HOTELE -->
+          <!-- KROK 2: PRZELICZ TRASĘ, KOLEJNOŚĆ, POGODA, KORKI I HARMONOGRAM -->
           <div class="card" style="padding:11px;">
             <div class="step-head">
-              <div class="step-title"><span class="step-num">3</span> Zoptymalizowana kolejność</div>
-              <button type="button" class="btn btn-xs" id="btnCopyPlan">📋 Kopiuj</button>
+              <div class="step-title"><span class="step-num">2</span> Przelicz i kolejność trasy</div>
+              <button type="button" class="btn btn-xs" id="btnCopyPlan"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Kopiuj</span></button>
             </div>
 
             <div class="env-pill-card" id="envBanner">
-              <span id="envBannerTxt">🌦️ Pogoda i ruch na trasie</span>
+              <span id="envBannerTxt">Pogoda i ruch na trasie</span>
               <span class="badge badge-blue" id="envBannerBadge">Live</span>
             </div>
 
             <div class="hotel-alert-banner" id="hotelAlertBanner">
-              <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;" id="hotelAlertTitle">🏨 Sugerowany nocleg na trasie</div>
+              <div style="font-weight:800;font-size:12.5px;margin-bottom:4px;" id="hotelAlertTitle">Sugerowany nocleg na trasie</div>
               <div class="muted" style="margin-bottom:8px;" id="hotelAlertDesc"></div>
-              <button type="button" class="btn btn-sm btn-primary btn-block" id="btnSplitAndFindHotels">🏨 Podziel na 2 dni i pokaż hotele</button>
+              <button type="button" class="btn btn-sm btn-primary btn-block" id="btnSplitAndFindHotels"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Podziel na 2 dni i pokaż hotele</span></button>
             </div>
 
             <div class="kpi-grid">
@@ -1184,11 +1257,116 @@
               <div class="progress-bar-wrap"><div class="progress-bar-fill" id="visitedProgressBar" style="width:0%;"></div></div>
             </div>
 
-            <button type="button" class="btn btn-primary btn-block" id="btnOptimizeRoute">⚡ Przelicz drogi, pogodę i korki</button>
+            <button type="button" class="btn btn-primary btn-block" id="btnOptimizeRoute"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Przelicz drogi, pogodę i korki</span></button>
           </div>
 
-          <!-- Multi-Day Timeline + In-App Hotels -->
+          <!-- Harmonogram dniówek + wyszukiwarka hoteli -->
           <div id="timelineWrap"></div>
+
+          <!-- KROK 3: ZAAWANSOWANE USTAWIENIA TRASY (START, GODZINY PRACY, HOTELE, POGODA) -->
+          <details class="card adv-details" id="planAdvDetails">
+            <summary class="adv-summary">
+              <div class="step-title"><span class="step-num">3</span><span>Zaawansowane ustawienia</span></div>
+              <div class="adv-summary-right">
+                <span class="badge" id="planAdvSummary">GPS • 08:00 • 60m</span>
+                <span class="adv-chev" aria-hidden="true"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></span>
+              </div>
+            </summary>
+            <div class="adv-body">
+              <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
+                <label class="flbl" for="selStartMode" style="margin:0;">Punkt startowy</label>
+                <button type="button" class="btn btn-xs" id="btnToggleAllScope" title="Pokaż wszystkie punkty na mapie mimo wybranego profilu"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9A13 13 0 0 1 12 3z"/></svg><span>Wszyscy</span></button>
+              </div>
+              <div style="margin-bottom:7px;">
+                <select id="selStartMode" data-picker-title="Skąd wyjeżdżasz?">
+                  <option value="gps" selected>Moja bieżąca lokalizacja GPS (domyślnie)</option>
+                  <option value="rpo">Dom wybranego opiekuna</option>
+                  <option value="koo">Dom wybranego dyrektora</option>
+                  <option value="hq">Centrala firmy (HQ)</option>
+                  <option value="custom">Własne miasto / kod / Lat, Lon</option>
+                  <option value="map">Wskaż punkt startowy na mapie</option>
+                  <option value="first">Start od pierwszego punktu (bez dojazdu)</option>
+                </select>
+              </div>
+
+              <div id="startRpoWrap" style="display:none;margin-bottom:8px;">
+                <select id="selStartRpo" data-picker-title="Wybierz opiekuna (filtruje mapę)"></select>
+              </div>
+              <div id="startKooWrap" style="display:none;margin-bottom:8px;">
+                <select id="selStartKoo" data-picker-title="Wybierz dyrekcję (filtruje mapę)"></select>
+              </div>
+              <div id="startCustomWrap" style="display:none;margin-bottom:8px;">
+                <div class="row-flex">
+                  <input type="text" id="inpCustomStart" placeholder="np. Kraków, 30-552 lub 50.06, 19.94" />
+                  <button type="button" class="btn btn-xs btn-primary" id="btnApplyCustomStart">✓</button>
+                </div>
+              </div>
+              <div id="startActionWrap" style="margin-bottom:8px;">
+                <button type="button" class="btn btn-sm btn-blue btn-block" id="btnRunStartAction"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><line x1="12" y1="2.2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.8" y2="12"/></svg><span>Pobierz mój GPS jako start</span></button>
+              </div>
+              <div class="muted" id="lblStartSummary" style="margin-bottom:10px;font-weight:600;">Start: oczekiwanie na GPS</div>
+
+              <div class="grid-3" style="margin-bottom:7px;">
+                <div>
+                  <label class="flbl" for="inpStartTime">Godz. startu</label>
+                  <input type="time" id="inpStartTime" value="08:00" />
+                </div>
+                <div>
+                  <label class="flbl" for="inpVisitMin">Wizyta (min)</label>
+                  <input type="number" id="inpVisitMin" min="10" max="240" step="5" value="60" />
+                </div>
+                <div>
+                  <label class="flbl" for="selDaysMode">Liczba dni</label>
+                  <select id="selDaysMode" data-picker-title="Liczba dni trasy">
+                    <option value="auto" selected>Auto (limit h)</option>
+                    <option value="1">1 dzień</option>
+                    <option value="2">2 dni</option>
+                    <option value="3">3 dni</option>
+                    <option value="4">4 dni</option>
+                    <option value="5">5 dni</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="chips" id="visitQuickChips" style="margin-bottom:8px;">
+                <button type="button" class="chip" data-qvis="45">45 min</button>
+                <button type="button" class="chip active" data-qvis="60">60 min</button>
+                <button type="button" class="chip" data-qvis="90">90 min</button>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:6px;">
+                <div>
+                  <label class="flbl" for="inpMaxDayHours">Maks. dzień pracy (h)</label>
+                  <input type="number" id="inpMaxDayHours" min="4" max="16" step="0.5" value="9.5" />
+                </div>
+                <div>
+                  <label class="flbl" for="inpNextDayTime">Wyjazd z hotelu</label>
+                  <input type="time" id="inpNextDayTime" value="08:00" />
+                </div>
+              </div>
+
+              <div class="slider-wrap">
+                <div class="slider-head">
+                  <span class="ui-lbl"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Sugeruj hotel powyżej</span></span>
+                  <span class="badge badge-ruby" id="lblHotelKmPlan">200 km</span>
+                </div>
+                <input type="range" id="sldHotelKmPlan" min="80" max="350" step="10" value="200" />
+              </div>
+
+              <label class="check-row" style="padding:4px 0;">
+                <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Powrót do punktu startu (pętla)</span></span>
+                <input type="checkbox" id="chkReturnHome" checked />
+              </label>
+              <label class="check-row" style="padding:4px 0;">
+                <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/></svg><span>Pogoda na żywo (Open-Meteo)</span></span>
+                <input type="checkbox" id="chkLiveWeather" checked />
+              </label>
+              <label class="check-row" style="padding:4px 0 0;">
+                <span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>Korki i godziny szczytu (korekta ETA)</span></span>
+                <input type="checkbox" id="chkTrafficModel" checked />
+              </label>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -1263,7 +1441,7 @@
         </div>
       </div>
       <div class="ios-sheet-search" id="iosSelectSearchWrap" style="display:none;">
-        <input type="text" id="iosSelectSearchInput" placeholder="🔎 Filtruj listę..." autocomplete="off" />
+        <input type="text" id="iosSelectSearchInput" placeholder="Filtruj listę..." autocomplete="off" />
       </div>
       <div class="ios-sheet-list" id="iosSelectSheetList"></div>
     </div>
@@ -1321,7 +1499,53 @@
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.2.1';
+      var APP_VERSION = '1.3.0';
+      function paintRangeFill(el) {
+        if (!el || el.type !== 'range') return;
+        var min = parseFloat(el.min); if (isNaN(min)) min = 0;
+        var max = parseFloat(el.max); if (isNaN(max)) max = 100;
+        var val = parseFloat(el.value); if (isNaN(val)) val = min;
+        var pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        var isDark = document.body.classList.contains('dark-theme');
+        var trackBg = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(118, 118, 128, 0.18)';
+        var fillCol = isDark ? '#e57389' : '#c94a61';
+        el.style.background = 'linear-gradient(to right, ' + fillCol + ' 0%, ' + fillCol + ' ' + pct.toFixed(1) + '%, ' + trackBg + ' ' + pct.toFixed(1) + '%, ' + trackBg + ' 100%)';
+      }
+
+      var _gpsFetchInFlight = false;
+      function acquireGpsStart(silent, recenterMap) {
+        return new Promise(function (resolve) {
+          if (!navigator.geolocation) {
+            if (!silent) showToast('Brak modułu GPS w tym urządzeniu.', 'warn');
+            resolve(false); return;
+          }
+          if (_gpsFetchInFlight) { resolve(false); return; }
+          _gpsFetchInFlight = true;
+          var qLbl = document.getElementById('lblQuickStart');
+          if (qLbl && state.startMode === 'gps' && !state.startPoint) qLbl.textContent = 'Start: pobieranie GPS...';
+          navigator.geolocation.getCurrentPosition(async function (pos) {
+            _gpsFetchInFlight = false;
+            var lat = Number(pos.coords.latitude.toFixed(5)), lon = Number(pos.coords.longitude.toFixed(5));
+            var lbl = await reverseGeocodeName(lat, lon);
+            state.startPoint = { label: 'GPS: ' + lbl, lat: lat, lon: lon, src: 'gps' };
+            state.dayGeoms = {};
+            if (map) {
+              if (gpsMarker) map.removeLayer(gpsMarker);
+              gpsMarker = L.circleMarker([lat, lon], { radius: 8, fillColor: '#007aff', color: '#ffffff', weight: 3, fillOpacity: 0.95 }).addTo(map);
+              if (recenterMap) map.setView([lat, lon], 11);
+            }
+            saveUiState(); renderAll();
+            if (!silent) showToast('Start z GPS: ' + lbl, 'success');
+            resolve(true);
+          }, function () {
+            _gpsFetchInFlight = false;
+            renderAll();
+            if (!silent) showToast('Nie udało się pobrać GPS — zezwól na lokalizację lub zmień start w Kroku 3.', 'warn');
+            resolve(false);
+          }, { enableHighAccuracy: false, timeout: 7500, maximumAge: 60000 });
+        });
+      }
+
       var DAY_COLORS = ['#c94a61', '#007aff', '#16a34a', '#d97706', '#7c3aed', '#0891b2'];
       var FB_META = {
         pos: { dot: '<span class="fb-dot pos"></span>', label: 'Pozytywna', color: '#2e9e5b', badge: 'badge-ok' },
@@ -1358,7 +1582,7 @@
         dataUrl: '',
 
         // Start & Profile (1:1 TerenOptima style)
-        startMode: 'rpo',         // 'rpo' | 'koo' | 'hq' | 'gps' | 'custom' | 'map' | 'first'
+        startMode: 'gps',         // 'gps' (domyślny) | 'rpo' | 'koo' | 'hq' | 'custom' | 'map' | 'first'
         startRpoId: '',
         startKooId: '',
         showAllScope: false,
@@ -1604,7 +1828,7 @@
       function saveUiState() {
         try {
           localStorage.setItem('routepoint_ui_v1', JSON.stringify({
-            uiVer: 120,
+            uiVer: 130,
             dataUrl: state.dataUrl,
             startMode: state.startMode,
             startRpoId: state.startRpoId,
@@ -2040,6 +2264,7 @@
       async function fetchLiveWeatherForRoute(force) {
         if (!state.useLiveWeather) { state.weatherInfo = null; return null; }
         var pts = [];
+        if (state.startMode === 'gps' && !getEffectiveStart()) { await acquireGpsStart(true, false); }
         var sp = getEffectiveStart();
         if (sp) pts.push({ lat: sp.lat, lon: sp.lon });
         for (var i = 0; i < state.stops.length && pts.length < 5; i++) {
@@ -2148,7 +2373,7 @@
         } catch (err) {
           showToast('Błąd pobierania (' + err.message + '). Wgraj plik lokalnie z urządzenia.', 'error');
         } finally {
-          if (btn) { btn.disabled = false; btn.textContent = '🌐 Wczytaj'; }
+          if (btn) { btn.disabled = false; btn.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="3" y1="12" x2="21" y2="12"/><path d="M12 3a13 13 0 0 1 3.5 9 13 13 0 0 1-3.5 9 13 13 0 0 1-3.5-9A13 13 0 0 1 12 3z"/></svg><span>Wczytaj</span>'; }
         }
       }
 
@@ -2259,6 +2484,9 @@
           } else if (!silent) {
             showToast('Brak zapisanej Centrali (HQ) w pliku .json.', 'warn');
           }
+        } else if (state.startMode === 'gps') {
+          if (!state.startPoint || state.startPoint.src !== 'gps') state.startPoint = null;
+          if (!silent && !state.startPoint) acquireGpsStart(false, false);
         } else if (state.startMode === 'first') {
           state.startPoint = null;
         }
@@ -2740,7 +2968,7 @@
         var plan = computeSchedulePlan();
         if (useOsrmLive !== false) await fetchOsrmDayGeometries(plan);
         saveUiState(); renderAll(); fitMapToRoute();
-        if (btn) { btn.disabled = false; btn.textContent = '⚡ Przelicz drogi, pogodę i korki'; }
+        if (btn) { btn.disabled = false; btn.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Przelicz drogi, pogodę i korki</span>'; }
         showToast('Gotowe: ' + state.stops.length + ' pkt (' + plan.days.length + (plan.days.length === 1 ? ' dzień' : ' dni') + ', ' + Math.round(plan.totalKm) + ' km).', 'success');
       }
 
@@ -2936,7 +3164,7 @@
           '<div class="ios-pop">' +
             '<div class="ios-pop-head">' +
               '<div class="ios-pop-title">' +
-                (s.isPlanned ? '<span>⚪</span>' : '') +
+                (s.isPlanned ? '<span class="ui-plan-dot" aria-hidden="true"></span>' : '') +
                 '<span>' + esc(s.id) + ' — ' + esc(s.city || '') + '</span>' +
                 (inRoute ? '<span class="badge badge-ruby">#' + (inIdx + 1) + '</span>' : '') +
                 fbBadge +
@@ -2944,19 +3172,19 @@
               '<button type="button" class="circle-close-btn" id="popCloseBtn" aria-label="Zamknij">×</button>' +
             '</div>' +
             '<div class="ios-pop-rows">' +
-              '<div class="ios-pop-row"><span class="ios-pop-ico">📍</span><span><strong>Adres:</strong> ' + esc(s.address || '—') + (s.postal ? ' (' + esc(s.postal) + ')' : '') + '</span></div>' +
-              (s.kr ? '<div class="ios-pop-row"><span class="ios-pop-ico">🧭</span><span><strong>' + esc(v.l1Short) + ':</strong> ' + esc(s.kr) + (s.rpoName ? ' • <strong>' + esc(v.l3Short) + ':</strong> ' + esc(s.rpoName) : '') + '</span></div>' : '') +
-              (s.isPlanned ? '<div class="ios-pop-row"><span class="ios-pop-ico">📅</span><span class="badge badge-warn">' + esc(s.invTypeRaw || 'Otwarcie') + ' • ' + esc(s.invDate || '') + '</span></div>' : '') +
-              (dFromStart ? '<div class="ios-pop-row"><span class="ios-pop-ico">🚗</span><span><strong>Od startu:</strong> ~' + Math.round(dFromStart.km) + ' km (' + fmtDuration(dFromStart.min) + ')</span></div>' : '') +
-              (fbSt.latest ? '<div class="ios-pop-row"><span class="ios-pop-ico">📝</span><span style="color:var(--text);">„' + esc(fbSt.latest.text.slice(0, 75)) + (fbSt.latest.text.length > 75 ? '…' : '') + '”</span></div>' : '') +
+              '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span><span><strong>Adres:</strong> ' + esc(s.address || '—') + (s.postal ? ' (' + esc(s.postal) + ')' : '') + '</span></div>' +
+              (s.kr ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg></span><span><strong>' + esc(v.l1Short) + ':</strong> ' + esc(s.kr) + (s.rpoName ? ' • <strong>' + esc(v.l3Short) + ':</strong> ' + esc(s.rpoName) : '') + '</span></div>' : '') +
+              (s.isPlanned ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2.5"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span><span class="badge badge-warn">' + esc(s.invTypeRaw || 'Otwarcie') + ' • ' + esc(s.invDate || '') + '</span></div>' : '') +
+              (dFromStart ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg></span><span><strong>Od startu:</strong> ~' + Math.round(dFromStart.km) + ' km (' + fmtDuration(dFromStart.min) + ')</span></div>' : '') +
+              (fbSt.latest ? '<div class="ios-pop-row"><span class="ios-pop-ico"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/><line x1="8" y1="8.5" x2="16" y2="8.5"/><line x1="8" y1="12.5" x2="13" y2="12.5"/></svg></span><span style="color:var(--text);">„' + esc(fbSt.latest.text.slice(0, 75)) + (fbSt.latest.text.length > 75 ? '…' : '') + '”</span></div>' : '') +
             '</div>' +
             '<div class="grid-2">' +
               '<button type="button" class="btn btn-sm ' + (inRoute ? 'btn-danger' : 'btn-primary') + '" id="popToggleStop">' + (inRoute ? '✕ Z trasy' : '➕ Do trasy') + '</button>' +
               '<button type="button" class="btn btn-sm" id="popFeedbackBtn">' + SVG_NOTE_SM + '<span>Notatka' + (fbSt.count > 0 ? (' (' + fbSt.count + ')') : '') + '</span></button>' +
             '</div>' +
             '<div class="ios-pop-nav-grid">' +
-              '<a class="btn btn-sm btn-blue" href="' + gUrl + '" target="_blank" rel="noopener">🧭 Google Maps</a>' +
-              '<a class="btn btn-sm" href="' + wUrl + '" target="_blank" rel="noopener">🚗 Waze</a>' +
+              '<a class="btn btn-sm btn-blue" href="' + gUrl + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Google Maps</span></a>' +
+              '<a class="btn btn-sm" href="' + wUrl + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg><span>Waze</span></a>' +
             '</div>' +
           '</div>';
 
@@ -3058,7 +3286,7 @@
         // Start marker
         var sp = getEffectiveStart();
         if (sp) {
-          var hIco = L.divIcon({ className: '', html: '<div class="rp-pin-home" title="' + esc(sp.label) + '">🏠</div>', iconSize: [34, 34], iconAnchor: [17, 17] });
+          var hIco = L.divIcon({ className: '', html: '<div class="rp-pin-home" title="' + esc(sp.label) + '"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></div>', iconSize: [34, 34], iconAnchor: [17, 17] });
           L.marker([sp.lat, sp.lon], { icon: hIco, zIndexOffset: 700 })
             .bindPopup('<div class="ios-pop"><div class="ios-pop-head"><div class="ios-pop-title">🏠 Punkt Start / Meta</div></div><div class="ios-pop-row">' + esc(sp.label) + '</div></div>', { closeButton: false })
             .addTo(markerLayer);
@@ -3068,7 +3296,7 @@
         for (var hi = 0; hi < plan.days.length - 1; hi++) {
           var nightIdx = plan.days[hi].dayNum, hObj = state.hotels[String(nightIdx)];
           if (!hObj || !isValidCoord(hObj.lat, hObj.lon)) continue;
-          var hotIco = L.divIcon({ className: '', html: '<div class="rp-pin-hotel" title="Hotel: ' + esc(hObj.name) + '">🏨</div>', iconSize: [32, 32], iconAnchor: [16, 16] });
+          var hotIco = L.divIcon({ className: '', html: '<div class="rp-pin-hotel" title="Hotel: ' + esc(hObj.name) + '"><svg class="ui-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg></div>', iconSize: [32, 32], iconAnchor: [16, 16] });
           var hGUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5);
           L.marker([hObj.lat, hObj.lon], { icon: hotIco, zIndexOffset: 750 })
             .bindPopup(
@@ -3130,12 +3358,15 @@
         var sKoo = document.getElementById('selStartKoo');
         var sMode = document.getElementById('selStartMode');
         if (sMode) {
-          sMode.options[0].textContent = '🏠 Dom wybranego ' + v.l3Short;
-          sMode.options[1].textContent = '🏛️ Dom wybranego ' + v.l4Short;
-          sMode.options[6].textContent = '📌 Start od pierwszego ' + v.unitSingular.toLowerCase();
+          var oRpo = sMode.querySelector('option[value="rpo"]');
+          var oKoo = sMode.querySelector('option[value="koo"]');
+          var oFirst = sMode.querySelector('option[value="first"]');
+          if (oRpo) oRpo.textContent = 'Dom wybranego ' + v.l3Short;
+          if (oKoo) oKoo.textContent = 'Dom wybranego ' + v.l4Short;
+          if (oFirst) oFirst.textContent = 'Start od pierwszego ' + v.unitSingular.toLowerCase();
         }
         if (sRpo) {
-          var hR = '<option value="">🇵🇱 Cała sieć (' + state.stores.length + ' ' + esc(v.unitShort) + ')</option>';
+          var hR = '<option value="">Cała sieć (' + state.stores.length + ' ' + esc(v.unitShort) + ')</option>';
           state.rpos.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pl'); }).forEach(function (r) {
             hR += '<option value="' + esc(r.id) + '">' + esc(r.name) + (r.city ? ' (' + esc(r.city) + ')' : '') + '</option>';
           });
@@ -3143,7 +3374,7 @@
           sRpo.value = state.startRpoId || '';
         }
         if (sKoo) {
-          var hK = '<option value="">🇵🇱 Cała sieć (' + state.stores.length + ' ' + esc(v.unitShort) + ')</option>';
+          var hK = '<option value="">Cała sieć (' + state.stores.length + ' ' + esc(v.unitShort) + ')</option>';
           state.koos.slice().sort(function (a, b) { return String(a.name).localeCompare(String(b.name), 'pl'); }).forEach(function (k) {
             hK += '<option value="' + esc(k.id) + '">' + esc(k.name) + (k.city ? ' (' + esc(k.city) + ')' : '') + '</option>';
           });
@@ -3160,8 +3391,8 @@
         document.getElementById('startCustomWrap').style.display = m === 'custom' ? 'block' : 'none';
         var actW = document.getElementById('startActionWrap');
         var actB = document.getElementById('btnRunStartAction');
-        if (m === 'gps') { actW.style.display = 'block'; actB.textContent = '📍 Pobierz mój GPS jako start'; }
-        else if (m === 'map') { actW.style.display = 'block'; actB.textContent = '🗺️ Kliknij punkt startowy na mapie'; }
+        if (m === 'gps') { actW.style.display = 'block'; actB.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/><line x1="12" y1="2.2" x2="12" y2="5.5"/><line x1="12" y1="18.5" x2="12" y2="21.8"/><line x1="2.2" y1="12" x2="5.5" y2="12"/><line x1="18.5" y1="12" x2="21.8" y2="12"/></svg><span>Pobierz mój GPS jako start</span>'; }
+        else if (m === 'map') { actW.style.display = 'block'; actB.innerHTML = '<svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg><span>Kliknij punkt startowy na mapie</span>'; }
         else { actW.style.display = 'none'; }
       }
 
@@ -3181,7 +3412,7 @@
           else if (sc === 'kr') c.textContent = 'Ten sam ' + v.l1Short;
         });
         var rem = Math.max(0, 4 - state.stops.length);
-        if (btnAuto) { btnAuto.style.display = rem > 0 ? 'inline-flex' : 'none'; btnAuto.textContent = '⚡ Dobierz +' + rem; }
+        if (btnAuto) { btnAuto.style.display = rem > 0 ? 'inline-flex' : 'none'; btnAuto.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Dobierz +' + rem + '</span>'; }
 
         var sugs = computeEnRouteSuggestions(plan, 5);
         if (sugs.length === 0) {
@@ -3193,7 +3424,7 @@
           var cls = it.addKm <= 10 ? 'badge-ok' : (it.addKm <= 18 ? 'badge-blue' : 'badge-warn');
           return '<div class="sug-row"><div class="sug-info"><div class="sug-title">' + esc(s.id) + ' — ' + esc(s.city) + '</div>' +
             '<div class="sug-sub"><span class="badge ' + cls + '">+' + it.addKm + ' km • +' + it.addMin + ' min</span>' +
-            '<span class="badge">' + (it.tag === 'near' ? '📍 Blisko celu' : '🛣️ Po drodze') + '</span></div></div>' +
+            '<span class="badge">' + (it.tag === 'near' ? '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg> Blisko celu' : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><path d="M8.2 16.5C10.5 13 13.5 13 15.8 9.5"/><circle cx="18" cy="6" r="2.3"/></svg> Po drodze') + '</span></div></div>' +
             '<button type="button" class="btn btn-xs btn-primary" data-add-sug="' + esc(s.id) + '">+ Dodaj</button></div>';
         }).join('');
         listEl.querySelectorAll('[data-add-sug]').forEach(function (b) { b.onclick = function () { toggleStopInRoute(b.getAttribute('data-add-sug')); }; });
@@ -3203,7 +3434,7 @@
         var wrap = document.getElementById('timelineWrap');
         if (!wrap) return;
         if (plan.days.length === 0) {
-          wrap.innerHTML = '<div class="card-soft muted" style="text-align:center;padding:16px 12px;">Brak punktów na trasie. Wpisz numery w <strong>Kroku 2</strong>, kliknij <strong>📍 Klikaj na mapie</strong> lub <strong>+ 4 najbliższe</strong>.</div>';
+          wrap.innerHTML = '<div class="card-soft muted" style="text-align:center;padding:16px 12px;">Brak punktów na trasie. Wpisz numery w <strong>Kroku 1</strong>, kliknij <strong>📍 Klikaj na mapie</strong> lub <strong>+ 4 najbliższe</strong>.</div>';
           return;
         }
         var v = getV(), totalDaysCount = Math.max(plan.days.length, parseInt(state.daysMode, 10) || plan.days.length, 2), html = '';
@@ -3212,12 +3443,12 @@
           var d = plan.days[di];
           var navUrls = buildGoogleDayNavUrls(d);
           var navBtns = navUrls.map(function (u, idxU) {
-            return '<a class="btn btn-xs btn-blue" href="' + u + '" target="_blank" rel="noopener">' + (navUrls.length > 1 ? ('🧭 Maps cz.' + (idxU + 1)) : '🧭 Nawiguj dzień') + '</a>';
+            return '<a class="btn btn-xs btn-blue" href="' + u + '" target="_blank" rel="noopener">' + (navUrls.length > 1 ? ('<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Maps cz.' + (idxU + 1)) : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg> Nawiguj dzień') + '</a>';
           }).join(' ');
 
           html += '<div class="day-card">' +
             '<div class="day-head"><div class="day-title"><span class="day-dot" style="background:' + d.color + ';"></span>Dzień ' + d.dayNum + ' <span class="badge">' + d.stops.length + ' ' + esc(v.unitShort) + '</span></div><div class="row-flex" style="gap:4px;">' + navBtns + '</div></div>' +
-            '<div class="day-stats"><span>🛣️ <strong>' + Math.round(d.km) + ' km</strong></span><span>• 🚗 ' + fmtDuration(d.driveMin) + '</span><span>• ⏱️ wizyty ' + fmtDuration(d.visitMin) + '</span><span class="badge ' + (d.overtime ? 'badge-bad' : 'badge-ok') + '" style="margin-left:auto;">' + fmtMinToTime(d.startMin) + '–' + fmtMinToTime(d.endMin) + (d.overtime ? ' ⚠️' : '') + '</span></div>';
+            '<div class="day-stats"><span class="ui-lbl"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.3"/><path d="M8.2 16.5C10.5 13 13.5 13 15.8 9.5"/><circle cx="18" cy="6" r="2.3"/></svg><strong>' + Math.round(d.km) + ' km</strong></span><span class="ui-lbl"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11l1.7-4.3A2 2 0 0 1 8.55 5.5h6.9a2 2 0 0 1 1.85 1.2L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><circle cx="7.2" cy="14" r="1" fill="currentColor" stroke="none"/><circle cx="16.8" cy="14" r="1" fill="currentColor" stroke="none"/></svg>' + fmtDuration(d.driveMin) + '</span><span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>wizyty ' + fmtDuration(d.visitMin) + '</span><span class="badge ' + (d.overtime ? 'badge-bad' : 'badge-ok') + '" style="margin-left:auto;">' + fmtMinToTime(d.startMin) + '–' + fmtMinToTime(d.endMin) + (d.overtime ? ' ⚠️' : '') + '</span></div>';
           if (d.origin) html += '<div class="tl-anchor"><span>' + esc(d.origin.label) + '</span><span>Wyjazd ' + fmtMinToTime(d.startMin) + '</span></div>';
 
           for (var si = 0; si < d.stops.length; si++) {
@@ -3246,7 +3477,7 @@
                 '<button type="button" class="btn btn-xs" data-stop-up="' + it.stopIdx + '">▲</button>' +
                 '<button type="button" class="btn btn-xs" data-stop-down="' + it.stopIdx + '">▼</button>' +
                 '<button type="button" class="btn btn-xs ' + fbBtnCls + '" data-stop-fb="' + esc(st.id) + '" title="Dodaj notatkę Feedback">' + fbBtnTxt + '</button>' +
-                '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener">🧭</a>' +
+                '<a class="btn btn-xs btn-blue" href="' + gUrl + '" target="_blank" rel="noopener" title="Nawiguj"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg></a>' +
                 '<a class="btn btn-xs" href="' + wUrl + '" target="_blank" rel="noopener">W</a>' +
                 '<button type="button" class="btn btn-xs btn-danger" data-stop-del="' + it.stopIdx + '" style="margin-left:auto;">✕</button>' +
               '</div>' +
@@ -3264,7 +3495,7 @@
             var anc = getHotelAnchorCoords(plan, nIdx);
             var gPricesUrl = anc ? ('https://www.google.com/maps/search/hotel/@' + anc.lat.toFixed(5) + ',' + anc.lon.toFixed(5) + ',13z') : '#';
             html += '<div class="hotel-card" id="hotelCard_' + nIdx + '">' +
-              '<div class="hotel-head"><span>🏨 Nocleg: Dzień ' + nIdx + ' → Dzień ' + (nIdx + 1) + '</span>' +
+              '<div class="hotel-head"><span class="ui-lbl"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 18v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5"/><path d="M2 15h20"/><path d="M4 11V8a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v3"/></svg><span>Nocleg: Dzień ' + nIdx + ' → Dzień ' + (nIdx + 1) + '</span></span>' +
               (hObj ? '<button type="button" class="btn btn-xs btn-danger" data-hotel-clear="' + nIdx + '">✕ Usuń</button>' : '<span class="badge badge-warn">Wybierz hotel</span>') + '</div>';
 
             if (hObj) {
@@ -3272,8 +3503,8 @@
               html += '<div class="hotel-sug-item" style="margin-top:0;margin-bottom:7px;border-color:rgba(201,74,97,0.35);">' +
                 '<div class="hotel-sug-top"><div><div class="hotel-sug-name">✓ ' + esc(hObj.name) + '</div>' + (hObj.address ? '<div class="muted" style="font-size:10.5px;">📍 ' + esc(hObj.address) + '</div>' : '') + '</div>' +
                 '<button type="button" class="btn btn-xs ' + (isFavCur ? 'btn-warn' : '') + '" data-hotel-fav-cur="' + nIdx + '">' + (isFavCur ? '⭐' : '☆') + '</button></div>' +
-                '<div class="hotel-sug-acts">' + (hObj.phone ? '<a class="btn btn-xs btn-ok" href="tel:' + esc(hObj.phone) + '">📞 ' + esc(hObj.phone) + '</a>' : '') +
-                '<a class="btn btn-xs btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5) + '" target="_blank" rel="noopener">🧭 Dojazd</a></div></div>';
+                '<div class="hotel-sug-acts">' + (hObj.phone ? '<a class="btn btn-xs btn-ok" href="tel:' + esc(hObj.phone) + '"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>' + esc(hObj.phone) + '</span></a>' : '') +
+                '<a class="btn btn-xs btn-blue" href="https://www.google.com/maps/dir/?api=1&destination=' + hObj.lat.toFixed(5) + ',' + hObj.lon.toFixed(5) + '" target="_blank" rel="noopener"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg><span>Dojazd</span></a></div></div>';
             }
 
             html += '<div class="chips" style="margin-bottom:7px;">' +
@@ -3281,8 +3512,8 @@
               '<button type="button" class="chip' + (state.hotelSearchAnchor === 'mid' ? ' active' : '') + '" data-hanchor="mid" data-hnight="' + nIdx + '">W połowie D' + nIdx + '↔D' + (nIdx + 1) + '</button>' +
             '</div>' +
             '<div class="grid-2" style="margin-bottom:6px;">' +
-              '<button type="button" class="btn btn-sm btn-primary" data-hotel-find="' + nIdx + '">' + (hSug && hSug.loading ? '⏳ Szukam...' : '🔍 Propozycje hoteli') + '</button>' +
-              '<button type="button" class="btn btn-sm" data-hotel-pick="' + nIdx + '">📍 Wskaż na mapie</button>' +
+              '<button type="button" class="btn btn-sm btn-primary" data-hotel-find="' + nIdx + '">' + (hSug && hSug.loading ? 'Szukam...' : '<svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg><span>Propozycje hoteli</span>') + '</button>' +
+              '<button type="button" class="btn btn-sm" data-hotel-pick="' + nIdx + '"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span>Wskaż na mapie</span></button>' +
             '</div>';
 
             if (hSug && hSug.loading) html += '<div class="muted" style="padding:6px 2px;">⏳ Szukam hoteli w okolicy...</div>';
@@ -3293,14 +3524,14 @@
                   '<div class="muted" style="font-size:10.5px;">' + (hs.address ? esc(hs.address) + ' • ' : '') + '<strong style="color:var(--primary);">+' + hs.detourKm + ' km z trasy</strong></div></div>' +
                   '<button type="button" class="btn btn-xs ' + (fav ? 'btn-warn' : '') + '" data-hsug-fav="' + nIdx + ':' + hsi + '">' + (fav ? '⭐' : '☆') + '</button></div>' +
                   '<div class="hotel-sug-acts"><button type="button" class="btn btn-xs btn-primary" data-hsug-pick="' + nIdx + ':' + hsi + '">✓ Wybierz</button>' +
-                  (hs.phone ? '<a class="btn btn-xs btn-ok" href="tel:' + esc(hs.phone) + '">📞 Zadzwoń</a>' : '') +
+                  (hs.phone ? '<a class="btn btn-xs btn-ok" href="tel:' + esc(hs.phone) + '"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg><span>Zadzwoń</span></a>' : '') +
                   '<a class="btn btn-xs" href="https://www.google.com/search?q=' + encodeURIComponent(hs.name + ' ' + (hs.address || '') + ' cena') + '" target="_blank" rel="noopener">Ceny</a></div></div>';
               }).join('');
             } else if (hSug && hSug.error) html += '<div class="muted" style="padding:4px 2px;">' + esc(hSug.error) + '</div>';
 
             html += '<div class="row-flex" style="margin-top:7px;"><input type="text" data-hotel-inp="' + nIdx + '" placeholder="Lub wpisz własny hotel / miasto..." style="padding:6px 9px;font-size:11.5px;" />' +
               '<button type="button" class="btn btn-xs btn-primary" data-hotel-save="' + nIdx + '">✓</button>' +
-              '<a class="btn btn-xs" href="' + gPricesUrl + '" target="_blank" rel="noopener" title="Ceny w Google">🗺️</a></div></div>';
+              '<a class="btn btn-xs" href="' + gPricesUrl + '" target="_blank" rel="noopener" title="Ceny w Google"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg></a></div></div>';
           }
         }
         wrap.innerHTML = html;
@@ -3390,10 +3621,10 @@
             '</div>' +
             '<div class="fb-note-text">' + esc(n.text) + '</div>' +
             '<div class="fb-note-foot">' +
-              '<span>🕒 ' + esc(fmtDatePl(n.createdAt)) + '</span>' +
+              '<span class="ui-lbl"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg><span>' + esc(fmtDatePl(n.createdAt)) + '</span></span>' +
               '<div class="row-flex" style="gap:4px;">' +
-                '<button type="button" class="btn btn-xs" data-fb-edit="' + esc(n.id) + '" title="Edytuj">✏️</button>' +
-                '<button type="button" class="btn btn-xs btn-danger" data-fb-del="' + esc(n.id) + '" title="Usuń">🗑️</button>' +
+                '<button type="button" class="btn btn-xs" data-fb-edit="' + esc(n.id) + '" title="Edytuj"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></button>' +
+                '<button type="button" class="btn btn-xs btn-danger" data-fb-del="' + esc(n.id) + '" title="Usuń"><svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg></button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -3471,7 +3702,7 @@
           var wi = state.weatherInfo;
           envParts.push(wi.icon + ' ' + wi.label + (wi.temp != null ? (' ' + wi.temp + '°C') : ''));
         }
-        if (state.useTrafficModel) envParts.push('🚦 ' + tf.label);
+        if (state.useTrafficModel) envParts.push('Ruch: ' + tf.label);
         if (plan.totalStops > 0 && envParts.length > 0) {
           var totalMult = wMult * tf.mult;
           var pct = Math.round((totalMult - 1) * 100);
@@ -3485,7 +3716,7 @@
         var hAlert = document.getElementById('hotelAlertBanner');
         var thrKm = Number(state.hotelThresholdKm) || 200;
         if (plan.totalStops >= 1 && plan.days.length === 1 && plan.maxFromStartKm >= thrKm) {
-          document.getElementById('hotelAlertTitle').textContent = '🏨 Najdalszy punkt: ' + Math.round(plan.maxFromStartKm) + ' km od startu (próg ' + thrKm + ' km)';
+          document.getElementById('hotelAlertTitle').textContent = 'Najdalszy punkt: ' + Math.round(plan.maxFromStartKm) + ' km od startu (próg ' + thrKm + ' km)';
           document.getElementById('hotelAlertDesc').textContent = (plan.farthestStore ? (plan.farthestStore.id + ' ' + plan.farthestStore.city + ' przekracza próg. ') : '') + 'Podziel trasę na 2 dni i zobacz pobliskie hotele prosto w aplikacji.';
           hAlert.classList.add('visible');
         } else hAlert.classList.remove('visible');
@@ -3499,7 +3730,20 @@
         } else progW.style.display = 'none';
 
         var sp = getEffectiveStart();
-        document.getElementById('lblStartSummary').textContent = sp ? ('🏠 Start: ' + sp.label) : (state.startMode === 'first' ? '📌 Start od pierwszego punktu na trasie' : '🏠 Start: nie ustawiono');
+        var cleanSpLbl = sp ? String(sp.label || '').replace(/^[🏠🏛️🏢📍🗺️📌\uFE0F\s]+/, '') : '';
+        var startTxt = sp ? ('Start: ' + cleanSpLbl) : (state.startMode === 'first' ? 'Start: od pierwszego punktu' : (state.startMode === 'gps' ? 'Start: GPS (stuknij przycisk obok)' : 'Start: nie ustawiono'));
+        document.getElementById('lblStartSummary').textContent = startTxt;
+        var qStartEl = document.getElementById('lblQuickStart');
+        if (qStartEl) qStartEl.textContent = startTxt;
+        var qDot = document.getElementById('quickStartDot');
+        if (qDot) qDot.classList.toggle('ok', !!(sp || state.startMode === 'first'));
+        var qBtn = document.getElementById('btnQuickGpsRefresh');
+        if (qBtn) qBtn.style.display = (state.startMode === 'gps' || !sp) ? 'inline-flex' : 'none';
+        var advSum = document.getElementById('planAdvSummary');
+        if (advSum) {
+          var modeShort = state.startMode === 'gps' ? 'GPS' : (state.startMode === 'rpo' ? v.l3Short : (state.startMode === 'koo' ? v.l4Short : (state.startMode === 'hq' ? 'HQ' : (state.startMode === 'first' ? '1. pkt' : 'Własny'))));
+          advSum.textContent = modeShort + ' • ' + state.startTime + ' • ' + state.defaultVisitMin + 'm • ' + state.maxDayHours + 'h';
+        }
 
         // Settings & Sync
         var dsBadge = document.getElementById('dataStatusBadge');
@@ -3523,9 +3767,9 @@
         document.getElementById('chkColorByFeedbackSettings').checked = !!state.colorMapByFeedback;
         document.getElementById('fbLegendPill').classList.toggle('visible', !!state.colorMapByFeedback);
         document.getElementById('selMapLayer').value = state.mapLayer;
-        document.getElementById('sldHotelKmPlan').value = thrKm;
+        var slP = document.getElementById('sldHotelKmPlan'); slP.value = thrKm; paintRangeFill(slP);
         document.getElementById('lblHotelKmPlan').textContent = thrKm + ' km';
-        document.getElementById('sldHotelKmSettings').value = thrKm;
+        var slS = document.getElementById('sldHotelKmSettings'); slS.value = thrKm; paintRangeFill(slS);
         document.getElementById('lblHotelKmSettings').textContent = thrKm + ' km';
         document.querySelectorAll('#visitQuickChips .chip').forEach(function (c) {
           c.classList.toggle('active', parseInt(c.getAttribute('data-qvis'), 10) === Number(state.defaultVisitMin));
@@ -3732,7 +3976,7 @@
         var html = '';
         sectorHits.slice(0, 3).forEach(function (kr) {
           var cnt = state.stores.filter(function (s) { return s.kr === kr; }).length;
-          html += '<div class="sr-item" data-sr-kr="' + esc(kr) + '"><div class="sr-main"><div class="sr-title">🧭 ' + esc(v.l1Short) + ': ' + esc(kr) + '</div><div class="sr-sub">Dodaj cały sektor (' + cnt + ' ' + esc(v.unitShort) + ')</div></div><button type="button" class="btn btn-xs btn-primary">+ Cały</button></div>';
+          html += '<div class="sr-item" data-sr-kr="' + esc(kr) + '"><div class="sr-main"><div class="sr-title"><svg class="ui-svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg><span>' + esc(v.l1Short) + ': ' + esc(kr) + '</span>' + '</div><div class="sr-sub">Dodaj cały sektor (' + cnt + ' ' + esc(v.unitShort) + ')</div></div><button type="button" class="btn btn-xs btn-primary">+ Cały</button></div>';
         });
         storeHits.forEach(function (s) {
           var isIn = !!inRoute[s.id];
@@ -3803,6 +4047,7 @@
       function applyTheme(dark) {
         state.darkTheme = !!dark;
         document.body.classList.toggle('dark-theme', state.darkTheme);
+        document.querySelectorAll('input[type="range"]').forEach(paintRangeFill);
         document.getElementById('chkDarkTheme').checked = state.darkTheme;
         syncDarkTiles();
         saveUiState();
@@ -3883,6 +4128,12 @@
         document.getElementById('btnExitPickBanner').onclick = function () { state.pickMode = false; state.mapPickTarget = null; syncPickBanner(); };
         document.getElementById('btnFitRoute').onclick = fitMapToRoute;
         document.getElementById('btnMyGps').onclick = function () {
+          if (state.startMode === 'gps') {
+            acquireGpsStart(false, true).then(function (ok) {
+              if (!ok && map) map.setView([52.05, 19.35], 6);
+            });
+            return;
+          }
           if (!navigator.geolocation) { map.setView([52.05, 19.35], 6); return; }
           navigator.geolocation.getCurrentPosition(function (pos) {
             var lat = pos.coords.latitude, lon = pos.coords.longitude;
@@ -3934,18 +4185,18 @@
         };
         document.getElementById('btnRunStartAction').onclick = function () {
           if (state.startMode === 'map') {
-            startMapPickTarget({ type: 'start' }, '🏠 Kliknij start na mapie');
+            startMapPickTarget({ type: 'start' }, 'Kliknij start na mapie');
           } else if (state.startMode === 'gps') {
-            if (!navigator.geolocation) { showToast('Brak GPS w urządzeniu.', 'warn'); return; }
-            navigator.geolocation.getCurrentPosition(async function (pos) {
-              var lat = Number(pos.coords.latitude.toFixed(5)), lon = Number(pos.coords.longitude.toFixed(5));
-              var lbl = await reverseGeocodeName(lat, lon);
-              state.startPoint = { label: '📍 GPS: ' + lbl, lat: lat, lon: lon, src: 'gps' };
-              state.dayGeoms = {}; saveUiState(); renderAll();
-              showToast('Start z GPS: ' + lbl, 'success');
-            }, function () { showToast('Nie udało się pobrać GPS.', 'warn'); }, { timeout: 7000 });
+            acquireGpsStart(false, true);
           }
         };
+        var btnQuickGps = document.getElementById('btnQuickGpsRefresh');
+        if (btnQuickGps) {
+          btnQuickGps.onclick = function () {
+            state.startMode = 'gps';
+            acquireGpsStart(false, true);
+          };
+        }
 
         document.getElementById('inpStartTime').onchange = function (e) { state.startTime = e.target.value || '08:00'; saveUiState(); renderAll(); };
         document.getElementById('inpNextDayTime').onchange = function (e) { state.nextDayStartTime = e.target.value || '08:00'; saveUiState(); renderAll(); };
@@ -4131,6 +4382,7 @@
             var u = JSON.parse(rawUi);
             Object.assign(state, u);
             if (!u.uiVer || Number(u.uiVer) < 101) state.mapLayer = 'esri';
+            if (!u.uiVer || Number(u.uiVer) < 130) { if (!u.startMode || (u.startMode === 'rpo' && !u.startRpoId)) { state.startMode = 'gps'; state.startPoint = null; } }
             if (u.profileKey && !u.startRpoId && !u.startKooId) {
               if (String(u.profileKey).indexOf('rpo:') === 0) { state.startMode = 'rpo'; state.startRpoId = String(u.profileKey).slice(4); }
               else if (String(u.profileKey).indexOf('koo:') === 0) { state.startMode = 'koo'; state.startKooId = String(u.profileKey).slice(4); }
@@ -4173,6 +4425,7 @@
         populateStartSelects();
         renderAll();
         if (state.stores.length > 0) fitMapToRoute();
+        if (state.startMode === 'gps' && (!state.startPoint || state.startPoint.src !== 'gps')) { acquireGpsStart(true, false); }
         if (state.stops.length > 0 && state.useLiveWeather) fetchLiveWeatherForRoute(false);
 
         window.addEventListener('resize', syncDockButtons);
