@@ -1,6 +1,6 @@
 {
   "app": "Road Buddy",
-  "version": "1.4.2",
+  "version": "1.5.0",
   "date": "2026-12-17",
-  "notes": "• 📍 Nowy znacznik pozycji GPS: delikatna, pulsująca niebieska kropka (jak w aplikacjach nawigacyjnych), która nie zasłania pobliskich punktów i przepuszcza kliknięcia. Dla ręcznie wybranego domu lub Centrali (HQ) zostaje subtelna, kompaktowa ikona domu/budynku.\n• 💡 Pigułka „Warto odwiedzić” w Kroku 1 i lekka karta z listą do 15 punktów w pobliżu Twojej trasy: szybki wybór promienia (15 / 25 / 40 km), filtr opiekuna/sektora/okolicy, oznaczenie notatek Feedback i dodawanie kolejnych punktów jednym kliknięciem."
+  "notes": "• 🔐 Obsługa zaszyfrowanych projektów .json (AES-256-GCM + PBKDF2-SHA256) z TerenOptima: przy wgrywaniu pliku z dysku, przeciąganiu lub ładowaniu z linku URL aplikacja otwiera okno hasła i odszyfrowuje bazę lokalnie. Zwykłe pliki .json nadal działają bez zmian.\n• 🛡️ Odcięcie zewnętrznych CDN: biblioteka Leaflet ładuje się lokalnie z folderu ./vendor/ przy ścisłym nagłówku CSP (script-src 'self').\n• ✈️ Tryb ścisły offline w Ustawieniach: jeden przełącznik blokujący wszystkie zewnętrzne zapytania API (OSRM, Open-Meteo, Overpass, Photon, Nominatim) — trasy i hotele lokalne działają w 100% bez wysyłania współrzędnych."
 }

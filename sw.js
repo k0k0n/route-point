@@ -1,4 +1,4 @@
-const CACHE_NAME = 'road-buddy-pwa-v1.4.2';
+const CACHE_NAME = 'road-buddy-pwa-v1.5.0';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -8,9 +8,9 @@ const CORE_ASSETS = [
   './icon-192.png',
   './icon-512.png'
 ];
-const CDN_ASSETS = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'
+const VENDOR_ASSETS = [
+  './vendor/leaflet.css',
+  './vendor/leaflet.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -18,9 +18,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(CORE_ASSETS).catch(() => {});
-      for (const u of CDN_ASSETS) {
+      for (const u of VENDOR_ASSETS) {
         try {
-          const resp = await fetch(u, { mode: 'cors' });
+          const resp = await fetch(u, { cache: 'reload' });
           if (resp && resp.ok) await cache.put(u, resp.clone());
         } catch (e) {}
       }
@@ -75,7 +75,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.origin === self.location.origin || url.hostname === 'unpkg.com') {
+  if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;

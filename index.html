@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#c94a61" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://router.project-osrm.org https://photon.komoot.io https://nominatim.openstreetmap.org https://api.open-meteo.com https://overpass-api.de https://overpass.kumi.systems https://raw.githubusercontent.com https://drive.google.com https://*.googleusercontent.com https://*.github.io; worker-src 'self' blob:; object-src 'none'; base-uri 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,10 +13,10 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
   <style>
     /* ==========================================================================
-       ROAD BUDDY v1.4.2 — DESIGN SYSTEM UI
+       ROAD BUDDY v1.5.0 — DESIGN SYSTEM UI
        • Wielowarstwowy półprzezroczysty interfejs z miękkim rozmyciem i cieniem
        • Uproszczony moduł Plan: Start GPS -> 1. Punkty -> 2. Przelicz (parametry w Ustawieniach)
        • Nowoczesne przełączniki i suwaki kapsułowe z dynamicznym wypełnieniem
@@ -915,6 +916,21 @@
 
 
 
+
+    /* AES-256 Password Field & Visibility Toggle */
+    .pwd-wrap { position: relative; display: flex; align-items: center; }
+    .pwd-wrap input { padding-right: 38px !important; }
+    .pwd-eye-btn {
+      position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+      width: 30px; height: 30px; border-radius: 999px; border: none;
+      background: transparent; color: var(--text-muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 0; touch-action: manipulation;
+    }
+    .pwd-eye-btn.revealed { color: var(--primary); }
+    .pwd-err-txt { display: none; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: var(--danger); }
+    .pwd-err-txt.visible { display: block; }
+
     /* Worth Visiting Pill (Step 1) & Floating Modal List */
     .worth-pill-btn {
       width: 100%; margin-top: 8px; padding: 8px 12px; border-radius: 999px;
@@ -1063,7 +1079,7 @@
         </svg>
       </span>
       <span class="brand-name">Road Buddy</span>
-      <span class="brand-ver">v1.4.2</span>
+      <span class="brand-ver">v1.5.0</span>
     </div>
 
     <div class="search-wrap" id="searchWrap">
@@ -1294,10 +1310,24 @@
         </details>
       </div>
 
+      <div class="card">
+        <div class="step-head" style="margin-bottom:6px;">
+          <div class="step-title"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Bezpieczeństwo i tryb offline</span></div>
+          <span class="badge badge-ok" id="strictOfflineBadge">Standard</span>
+        </div>
+        <label class="check-row" style="padding:4px 0 6px;">
+          <span><strong>Tryb ścisły offline</strong> (blokuj zapytania API)</span>
+          <input type="checkbox" id="chkStrictOffline" />
+        </label>
+        <div class="muted" style="line-height:1.4;">
+          Blokuje OSRM, Open-Meteo, Overpass i geokodery — trasy liczone są w 100% lokalnie bez wysyłania współrzędnych. Obsługa plików zaszyfrowanych <strong>AES-256</strong> z TerenOptima jest zawsze aktywna.
+        </div>
+      </div>
+
       <div class="card-soft" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0;">
         <div style="min-width:0;">
           <div class="row-flex" style="gap:6px;flex-wrap:wrap;">
-            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.4.2</span>
+            <span style="font-weight:800;font-size:12px;">Road Buddy PWA v1.5.0</span>
             <span class="badge badge-ok" id="settingsVerBadge">Aktualna</span>
           </div>
           <div class="muted" id="settingsUpdSub">Offline-first • Dane i Feedback lokalnie</div>
@@ -1608,7 +1638,7 @@
         <button type="button" class="circle-close-btn" id="btnUpdModalClose" aria-label="Zamknij">×</button>
       </div>
       <div class="row-flex" style="margin-bottom:6px;flex-wrap:wrap;">
-        <span class="badge badge-ruby" id="updModalBadge">v1.4.2 → v1.4.3</span>
+        <span class="badge badge-ruby" id="updModalBadge">v1.5.0 → v1.5.1</span>
         <span class="muted" id="updModalDate"></span>
       </div>
       <div class="muted" style="font-size:12px;">Twoja baza punktów (.json), notatki Feedback i zapisane hotele pozostaną bezpieczne.</div>
@@ -1616,6 +1646,29 @@
       <div class="grid-2">
         <button type="button" class="btn" id="btnUpdModalLater">Później</button>
         <button type="button" class="btn btn-primary" id="btnUpdModalInstall">Aktualizuj teraz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AES-256 Encrypted JSON Password Modal -->
+  <div class="ios-modal-backdrop center-modal" id="modalDecryptJson">
+    <div class="ios-dialog-card">
+      <div class="row-flex" style="justify-content:space-between;margin-bottom:6px;">
+        <div class="ui-lbl" style="font-weight:800;font-size:15px;"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Plik zaszyfrowany (AES-256)</span></div>
+        <button type="button" class="circle-close-btn" id="decModalClose" aria-label="Zamknij">×</button>
+      </div>
+      <div class="muted" id="decModalDesc" style="margin-bottom:10px;line-height:1.42;">
+        Ten plik projektu jest zabezpieczony hasłem. Podaj hasło, aby odszyfrować bazę lokalnie w urządzeniu.
+      </div>
+      <label class="flbl" for="inpDecryptPass">Hasło do pliku:</label>
+      <div class="pwd-wrap">
+        <input type="password" id="inpDecryptPass" autocomplete="current-password" placeholder="Wpisz hasło..." />
+        <button type="button" class="pwd-eye-btn" id="btnToggleDecryptPass" title="Pokaż / ukryj hasło" aria-label="Pokaż hasło"><svg class="ui-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div class="pwd-err-txt" id="decModalErr"></div>
+      <div class="grid-2" style="margin-top:12px;">
+        <button type="button" class="btn" id="decModalCancel">Anuluj</button>
+        <button type="button" class="btn btn-primary" id="decModalSubmit">Odszyfruj</button>
       </div>
     </div>
   </div>
@@ -1634,12 +1687,12 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="./vendor/leaflet.js"></script>
   <script>
     (function () {
       'use strict';
 
-      var APP_VERSION = '1.4.2';
+      var APP_VERSION = '1.5.0';
       function paintRangeFill(el) {
         if (!el || el.type !== 'range') return;
         var min = parseFloat(el.min); if (isNaN(min)) min = 0;
@@ -1739,6 +1792,7 @@
         daysMode: 'auto',
         useLiveWeather: true,
         useTrafficModel: true,
+        strictOffline: false,
         weatherInfo: null,
 
         // Hotels
@@ -1919,11 +1973,131 @@
         return { km: raw.km, min: Math.max(1, Math.round(raw.min * wMult * tMult)), baseMin: raw.min, real: !!raw.real };
       }
 
+      function isExternalUrl(url) {
+        try {
+          var u = new URL(String(url || ''), window.location.href);
+          if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+          if (u.origin === window.location.origin) return false;
+          if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return false;
+          return true;
+        } catch (e) { return false; }
+      }
+
       function fetchWithTimeout(url, ms, opts) {
+        if (state.strictOffline && isExternalUrl(url)) {
+          return Promise.reject(new Error('STRICT_OFFLINE'));
+        }
         var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
         var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 7500) : null;
         var cfg = Object.assign({}, opts || {}, ctrl ? { signal: ctrl.signal } : {});
         return fetch(url, cfg).finally(function () { if (timer) clearTimeout(timer); });
+      }
+
+      /* --- AES-256-GCM + PBKDF2-SHA256 Decryption (100% offline Web Crypto API) --- */
+      function base64ToU8(b64) {
+        var bin = atob(String(b64 || ''));
+        var out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function isEncryptedEnvelope(obj) {
+        return !!(obj && obj.encrypted === true && obj.format === 'TO_AES_V1' && typeof obj.data === 'string' && typeof obj.salt === 'string' && typeof obj.iv === 'string');
+      }
+
+      async function decryptJsonEnvelopeAes(env, password) {
+        if (!window.crypto || !window.crypto.subtle) {
+          throw new Error('Brak Web Crypto API (wymagane HTTPS, localhost lub PWA).');
+        }
+        var enc = new TextEncoder();
+        var salt = base64ToU8(env.salt);
+        var iv = base64ToU8(env.iv);
+        var cipher = base64ToU8(env.data);
+        var iter = Number(env.iter) || 250000;
+        var keyMat = await window.crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+        var key = await window.crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
+          keyMat,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        var plainBuf = await window.crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, cipher);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      var pendingDecryptJob = null;
+
+      function openDecryptModal(env, sourceLabel, onSuccessClose) {
+        pendingDecryptJob = { env: env, sourceLabel: sourceLabel || 'projekt.json', onSuccessClose: !!onSuccessClose };
+        var desc = document.getElementById('decModalDesc');
+        var inp = document.getElementById('inpDecryptPass');
+        var err = document.getElementById('decModalErr');
+        var eye = document.getElementById('btnToggleDecryptPass');
+        var btn = document.getElementById('decModalSubmit');
+        if (desc) desc.textContent = 'Plik „' + pendingDecryptJob.sourceLabel + '” jest zaszyfrowany hasłem (AES-256). Podaj hasło, aby załadować bazę.';
+        if (inp) { inp.value = ''; inp.type = 'password'; }
+        if (eye) eye.classList.remove('revealed');
+        if (err) { err.textContent = ''; err.classList.remove('visible'); }
+        if (btn) { btn.disabled = false; btn.textContent = 'Odszyfruj'; }
+        document.getElementById('modalDecryptJson').classList.add('visible');
+        setTimeout(function () { if (inp) inp.focus(); }, 80);
+      }
+
+      function closeDecryptModal() {
+        document.getElementById('modalDecryptJson').classList.remove('visible');
+        var inp = document.getElementById('inpDecryptPass');
+        if (inp) inp.value = '';
+        pendingDecryptJob = null;
+      }
+
+      async function submitDecryptModal() {
+        if (!pendingDecryptJob) return;
+        var inp = document.getElementById('inpDecryptPass');
+        var err = document.getElementById('decModalErr');
+        var btn = document.getElementById('decModalSubmit');
+        var pwd = inp ? inp.value : '';
+        if (!pwd) {
+          if (err) { err.textContent = 'Wpisz hasło do pliku.'; err.classList.add('visible'); }
+          return;
+        }
+        if (btn) { btn.disabled = true; btn.textContent = 'Odszyfrowywanie...'; }
+        if (err) { err.textContent = ''; err.classList.remove('visible'); }
+        try {
+          var plainObj = await decryptJsonEnvelopeAes(pendingDecryptJob.env, pwd);
+          var lbl = pendingDecryptJob.sourceLabel;
+          var shouldClose = pendingDecryptJob.onSuccessClose;
+          closeDecryptModal();
+          if (ingestProjectJson(plainObj, lbl)) {
+            if (shouldClose) {
+              closeSettingsDrop();
+              if (window.innerWidth <= 900) setMobileSheet('closed');
+            }
+          }
+        } catch (e) {
+          if (err) {
+            err.textContent = (e && e.message && e.message.indexOf('Web Crypto') >= 0)
+              ? e.message
+              : 'Nieprawidłowe hasło lub uszkodzony plik.';
+            err.classList.add('visible');
+          }
+          if (inp) { inp.focus(); inp.select(); }
+        } finally {
+          if (btn) { btn.disabled = false; btn.textContent = 'Odszyfruj'; }
+        }
+      }
+
+      function handleIncomingJsonObject(parsed, sourceLabel, closeSettingsOnOk) {
+        if (isEncryptedEnvelope(parsed)) {
+          openDecryptModal(parsed, sourceLabel, closeSettingsOnOk);
+          return true;
+        }
+        var ok = ingestProjectJson(parsed, sourceLabel);
+        if (ok && closeSettingsOnOk) {
+          closeSettingsDrop();
+          if (window.innerWidth <= 900) setMobileSheet('closed');
+        }
+        return ok;
       }
 
       function openDb() {
@@ -1986,6 +2160,7 @@
             daysMode: state.daysMode,
             useLiveWeather: state.useLiveWeather,
             useTrafficModel: state.useTrafficModel,
+            strictOffline: !!state.strictOffline,
             hotelThresholdKm: state.hotelThresholdKm,
             hotelSearchAnchor: state.hotelSearchAnchor,
             suggestScope: state.suggestScope,
@@ -2493,7 +2668,7 @@
       }
 
       async function fetchLiveWeatherForRoute(force) {
-        if (!state.useLiveWeather) { state.weatherInfo = null; return null; }
+        if (!state.useLiveWeather || state.strictOffline) { state.weatherInfo = null; return null; }
         var pts = [];
         if (state.startMode === 'gps' && !getEffectiveStart()) { await acquireGpsStart(true, false); }
         var sp = getEffectiveStart();
@@ -2589,6 +2764,7 @@
       }
 
       async function fetchJsonFromUrl(rawUrl) {
+        if (state.strictOffline) { showToast('Tryb ścisły offline jest aktywny — wgraj plik .json lokalnie z urządzenia.', 'warn'); return; }
         var norm = normalizeDirectUrl(rawUrl);
         if (!norm) { showToast('Wklej poprawny link do pliku .json.', 'warn'); return; }
         state.dataUrl = rawUrl.trim();
@@ -2600,7 +2776,7 @@
           var resp = await fetchWithTimeout(norm + sep + '_t=' + Date.now(), 10000, { cache: 'no-store' });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           var data = await resp.json();
-          if (ingestProjectJson(data, 'Link URL')) closeSettingsDrop();
+          handleIncomingJsonObject(data, 'Link URL', true);
         } catch (err) {
           showToast('Błąd pobierania (' + err.message + '). Wgraj plik lokalnie z urządzenia.', 'error');
         } finally {
@@ -2648,6 +2824,7 @@
         if (!q) return null;
         var ll = parseLatLon(q);
         if (ll) return { lat: ll.lat, lon: ll.lon, label: ll.lat.toFixed(4) + ', ' + ll.lon.toFixed(4) };
+        if (state.strictOffline) { showToast('Tryb ścisły offline — wpisz współrzędne (np. 50.06, 19.94) lub wskaż punkt na mapie.', 'warn'); return null; }
         try {
           var pr = await fetchWithTimeout('https://photon.komoot.io/api/?limit=5&q=' + encodeURIComponent(q + ', Polska'), 6000);
           if (pr.ok) {
@@ -2669,6 +2846,7 @@
       }
 
       async function reverseGeocodeName(lat, lon) {
+        if (state.strictOffline) return lat.toFixed(4) + ', ' + lon.toFixed(4);
         try {
           var r = await fetchWithTimeout('https://photon.komoot.io/reverse?lat=' + lat + '&lon=' + lon, 5000);
           if (r.ok) {
@@ -3131,8 +3309,9 @@
         });
 
         var q = '[out:json][timeout:8];(node["tourism"~"^(hotel|motel|guest_house)$"](around:15000,' + anc.lat.toFixed(5) + ',' + anc.lon.toFixed(5) + ');way["tourism"~"^(hotel|motel|guest_house)$"](around:15000,' + anc.lat.toFixed(5) + ',' + anc.lon.toFixed(5) + '););out center 25;';
-        var urls = ['https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q), 'https://overpass.kumi.systems/api/interpreter?data=' + encodeURIComponent(q)];
-        var gotOv = false;
+        var urls = state.strictOffline ? [] : ['https://overpass-api.de/api/interpreter?data=' + encodeURIComponent(q), 'https://overpass.kumi.systems/api/interpreter?data=' + encodeURIComponent(q)];
+        var gotOv = !!state.strictOffline;
+        if (state.strictOffline) showToast('Tryb ścisły offline — pokazano wyłącznie Twoje sprawdzone hotele lokalne.', 'warn');
         for (var oi = 0; oi < urls.length && !gotOv; oi++) {
           try {
             var r = await fetchWithTimeout(urls[oi], 7500);
@@ -3160,7 +3339,7 @@
             }
           } catch (e) {}
         }
-        if (collected.length < 3) {
+        if (!state.strictOffline && collected.length < 3) {
           try {
             var pr = await fetchWithTimeout('https://photon.komoot.io/api/?q=hotel&lat=' + anc.lat.toFixed(4) + '&lon=' + anc.lon.toFixed(4) + '&limit=8', 6000);
             if (pr.ok) {
@@ -3221,17 +3400,19 @@
         if (state.stops.length === 0) { showToast('Dodaj najpierw punkty do trasy.', 'warn'); return; }
         var btn = document.getElementById('btnOptimizeRoute');
         if (btn) { btn.disabled = true; btn.textContent = '⏳ Liczenie dróg i pogody...'; }
-        if (useOsrmLive !== false) await Promise.all([fetchOsrmMatrixForActivePoints(), fetchLiveWeatherForRoute(false)]);
+        var allowNet = (useOsrmLive !== false && !state.strictOffline);
+        if (allowNet) await Promise.all([fetchOsrmMatrixForActivePoints(), fetchLiveWeatherForRoute(false)]);
         var sp = getEffectiveStart();
         var stopObjs = state.stops.map(function (st) { return { ref: st, store: storeById[st.storeId], visitMin: st.visitMin }; }).filter(function (x) { return !!x.store; });
         var ordered = solveTspOrder(stopObjs, sp, state.returnToStart);
         assignDaysToOrderedStops(ordered);
         state.stops = ordered.map(function (o) { o.ref.day = o.day || o.ref.day || 1; return o.ref; });
         var plan = computeSchedulePlan();
-        if (useOsrmLive !== false) await fetchOsrmDayGeometries(plan);
+        if (allowNet) await fetchOsrmDayGeometries(plan);
+        else state.dayGeoms = {};
         saveUiState(); renderAll(); fitMapToRoute();
         if (btn) { btn.disabled = false; btn.innerHTML = '<svg class="ui-svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 4 14 11.5 14 11 22 20 10 12.5 10 13 2"/></svg><span>Przelicz drogi, pogodę i korki</span>'; }
-        showToast('Gotowe: ' + state.stops.length + ' pkt (' + plan.days.length + (plan.days.length === 1 ? ' dzień' : ' dni') + ', ' + Math.round(plan.totalKm) + ' km).', 'success');
+        showToast('Gotowe: ' + state.stops.length + ' pkt (' + plan.days.length + (plan.days.length === 1 ? ' dzień' : ' dni') + ', ' + Math.round(plan.totalKm) + ' km' + (state.strictOffline ? ' • tryb ścisły offline' : '') + ').', 'success');
       }
 
       function buildWazeUrl(pt) {
@@ -4154,6 +4335,13 @@
         document.getElementById('chkTrafficModel').checked = !!state.useTrafficModel;
         document.getElementById('chkShowPlanned').checked = !!state.showPlanned;
         document.getElementById('chkDarkTheme').checked = !!state.darkTheme;
+        var chkSO = document.getElementById('chkStrictOffline');
+        if (chkSO) chkSO.checked = !!state.strictOffline;
+        var bdgSO = document.getElementById('strictOfflineBadge');
+        if (bdgSO) {
+          bdgSO.textContent = state.strictOffline ? 'Ścisły Offline' : 'Standard';
+          bdgSO.className = 'badge ' + (state.strictOffline ? 'badge-warn' : 'badge-ok');
+        }
         document.getElementById('chkColorByFeedbackTab').checked = !!state.colorMapByFeedback;
         document.getElementById('chkColorByFeedbackSettings').checked = !!state.colorMapByFeedback;
         document.getElementById('fbLegendPill').classList.toggle('visible', !!state.colorMapByFeedback);
@@ -4724,10 +4912,7 @@
           var rd = new FileReader();
           rd.onload = function (ev) {
             try {
-              if (ingestProjectJson(JSON.parse(ev.target.result), f.name.replace(/\.json$/i, ''))) {
-                closeSettingsDrop();
-                if (window.innerWidth <= 900) setMobileSheet('closed');
-              }
+              handleIncomingJsonObject(JSON.parse(ev.target.result), f.name.replace(/\.json$/i, ''), true);
             } catch (err) { showToast('Błąd pliku JSON: ' + err.message, 'error'); }
           };
           rd.readAsText(f, 'utf-8');
@@ -4750,6 +4935,30 @@
         };
         document.getElementById('selMapLayer').onchange = function (e) { setMapLayer(e.target.value); saveUiState(); };
         document.getElementById('chkShowPlanned').onchange = function (e) { state.showPlanned = e.target.checked; saveUiState(); renderAll(); };
+        document.getElementById('chkStrictOffline').onchange = function (e) {
+          state.strictOffline = !!e.target.checked;
+          if (state.strictOffline) state.weatherInfo = null;
+          saveUiState(); renderAll();
+          showToast(
+            state.strictOffline
+              ? 'Włączono Tryb ścisły offline — zablokowano zewnętrzne zapytania API.'
+              : 'Wyłączono Tryb ścisły offline — przywrócono OSRM, pogodę i wyszukiwarkę hoteli.',
+            state.strictOffline ? 'success' : ''
+          );
+        };
+        document.getElementById('btnToggleDecryptPass').onclick = function () {
+          var i = document.getElementById('inpDecryptPass');
+          var show = (i.type === 'password');
+          i.type = show ? 'text' : 'password';
+          this.classList.toggle('revealed', show);
+        };
+        document.getElementById('decModalClose').onclick = closeDecryptModal;
+        document.getElementById('decModalCancel').onclick = closeDecryptModal;
+        document.getElementById('decModalSubmit').onclick = submitDecryptModal;
+        document.getElementById('modalDecryptJson').onclick = function (e) { if (e.target === this) closeDecryptModal(); };
+        document.getElementById('inpDecryptPass').onkeydown = function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); submitDecryptModal(); }
+        };
         var UPDATE_DISMISS_KEY = 'routepoint_dismissed_upd_ver';
         var pendingUpdate = null;
         var lastUpdateCheckTs = 0;
@@ -4888,7 +5097,7 @@
           if (f && f.name.toLowerCase().endsWith('.json')) {
             var rd = new FileReader();
             rd.onload = function (ev) {
-              try { ingestProjectJson(JSON.parse(ev.target.result), f.name.replace(/\.json$/i, '')); closeSettingsDrop(); }
+              try { handleIncomingJsonObject(JSON.parse(ev.target.result), f.name.replace(/\.json$/i, ''), true); }
               catch (err) { showToast('Błąd JSON: ' + err.message, 'error'); }
             };
             rd.readAsText(f, 'utf-8');
